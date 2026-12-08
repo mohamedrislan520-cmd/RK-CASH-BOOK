@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Book Cashbook</title>
+  <style>
+    :root {
+      --bg: #121016;
+      --surface: #1b1722;
+      --surface-2: #241f2e;
+      --border: #322b40;
+      --text: #f5f3f7;
+      --muted: #a69eb5;
+      --accent: #7c5cff;
+      --accent-dark: #6343e6;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
+
+    .app-wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: #2d263a; }
+    .title-box h1 { font-size: 18px; font-weight: 700; }
+    .title-box p { font-size: 12px; color: var(--muted); }
+
+    /* Primary & Action Buttons */
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    /* Search & Filter */
+    .search-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Books List */
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .book-card:hover { border-color: var(--accent); }
+    .book-main { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .book-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(124, 92, 255, 0.18);
+      color: #b7a6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .book-name { font-size: 15px; font-weight: 700; }
+    .book-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .book-bal { font-size: 16px; font-weight: 800; text-align: right; }
+    .pos { color: #4ade80; }
+    .neg { color: #f87171; }
+    .zero { color: var(--muted); }
+
+    /* Summary Card inside Book */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .sum-row.net {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Entries */
+    .date-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: var(--surface-2);
+      color: #d6cfff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .remark { font-size: 14px; color: var(--text); word-break: break-word; }
+    .entry-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .entry-right { text-align: right; flex-shrink: 0; }
+    .entry-amt { font-size: 15px; font-weight: 800; }
+    .entry-bal { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .del-link {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 11px;
+      cursor: pointer;
+      margin-top: 4px;
+      text-decoration: underline;
+    }
+
+    /* Bottom Cash In / Cash Out Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: none;
+      gap: 10px;
+      justify-content: center;
+      z-index: 40;
+    }
+    .bottom-bar.show { display: flex; }
+    .bottom-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-in {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-out {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 16px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .setting-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .setting-item strong { font-size: 14px; display: block; }
+    .setting-item small { font-size: 12px; color: var(--muted); }
+    .toggle-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn.off { background: #3f394d; color: var(--muted); }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c253b;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- BOOKS LIST VIEW -->
+    <div id="booksView">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="title-box">
+            <h1>Your Books</h1>
+            <p>Create & manage multiple cashbooks</p>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="openNewBookModal()">+ New Book</button>
+      </div>
+
+      <input
+        type="text"
+        id="bookSearch"
+        class="search-box"
+        placeholder="Search books by name..."
+        oninput="renderBooks()"
+      />
+
+      <div id="booksContainer"></div>
+    </div>
+
+    <!-- SINGLE BOOK LEDGER VIEW -->
+    <div id="bookDetailView" style="display:none;">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="goBackToBooks()">← Books</button>
+          <div class="title-box">
+            <h1 id="activeBookTitle">Book Name</h1>
+            <p id="activeBookMeta">Ledger</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="openBookSettings()">⚙️ Settings</button>
+      </div>
+
+      <input
+        type="text"
+        id="entrySearch"
+        class="search-box"
+        placeholder="Search by remark or amount..."
+        oninput="renderEntries()"
+      />
+
+      <div class="filter-row">
+        <button class="chip active" id="chipAll" onclick="setTypeFilter('ALL')">All</button>
+        <button class="chip" id="chipIn" onclick="setTypeFilter('IN')">Cash In (+)</button>
+        <button class="chip" id="chipOut" onclick="setTypeFilter('OUT')">Cash Out (-)</button>
+      </div>
+
+      <div class="summary-card">
+        <div class="sum-row net">
+          <span>Net Balance</span>
+          <span id="sumNet">0</span>
+        </div>
+        <div class="sum-row">
+          <span>Total In (+)</span>
+          <span class="pos" id="sumIn" style="font-weight:700;">0</span>
+        </div>
+        <div class="sum-row">
+          <span>Total Out (-)</span>
+          <span class="neg" id="sumOut" style="font-weight:700;">0</span>
+        </div>
+      </div>
+
+      <div id="entriesContainer"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR FOR CASH IN / CASH OUT -->
+  <div class="bottom-bar" id="bottomActionBar">
+    <div class="bottom-inner">
+      <button class="btn-in" onclick="openEntryModal('IN')">+ Cash In</button>
+      <button class="btn-out" onclick="openEntryModal('OUT')">- Cash Out</button>
+    </div>
+  </div>
+
+  <!-- NEW BOOK MODAL -->
+  <div class="overlay" id="newBookModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Create New Book</h3>
+        <button class="icon-btn" onclick="closeModal('newBookModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Book Name</label>
+        <input type="text" id="newBookName" placeholder="e.g. Style 1 Shop, Day Book, Commercial" />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="createBook()">Create Book</button>
+    </div>
+  </div>
+
+  <!-- ADD ENTRY MODAL -->
+  <div class="overlay" id="entryModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="entryModalTitle">Add Cash In</h3>
+        <button class="icon-btn" onclick="closeModal('entryModal')">✕</button>
+      </div>
+      <input type="hidden" id="entryTypeVal" value="IN" />
+      <div class="field">
+        <label>Amount</label>
+        <input type="number" step="any" id="entryAmount" placeholder="0.00" />
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="entryDate" />
+      </div>
+      <div class="field" id="catFieldGroup">
+        <label>Category</label>
+        <select id="entryCategory"></select>
+      </div>
+      <div class="field" id="modeFieldGroup">
+        <label>Payment Mode</label>
+        <select id="entryMode">
+          <option value="Cash">Cash</option>
+          <option value="Bank">Bank</option>
+          <option value="Card">Card</option>
+          <option value="Online">Online</option>
+        </select>
+      </div>
+      <div class="field" id="contactFieldGroup" style="display:none;">
+        <label>Contact / Party</label>
+        <input type="text" id="entryContact" placeholder="Name or phone" />
+      </div>
+      <div class="field">
+        <label>Remark</label>
+        <input type="text" id="entryRemark" placeholder="Enter details..." />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+
+  <!-- BOOK SETTINGS MODAL -->
+  <div class="overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Book Settings</h3>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Rename Book</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="renameBookInput" />
+          <button class="btn-primary" onclick="renameActiveBook()">Save</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Add Category to this Book</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newBookCatInput" placeholder="e.g. Sales, Expense, Salary" />
+          <button class="icon-btn" onclick="addBookCategory()">+ Add</button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Category</strong>
+          <small>Show or hide category selector</small>
+        </div>
+        <button class="toggle-btn" id="toggleCatBtn" onclick="toggleBookField('category')">ON</button>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Payment Mode</strong>
+          <small>Show or hide Cash / Bank / Card</small>
+        </div>
+        <button class="toggle-btn" id="toggleModeBtn" onclick="toggleBookField('paymentMode')">ON</button>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Contact</strong>
+          <small>Show or hide contact / party field</small>
+        </div>
+        <button class="toggle-btn off" id="toggleContactBtn" onclick="toggleBookField('contact')">OFF</button>
+      </div>
+
+      <button
+        class="icon-btn"
+        style="width:100%; margin-top:12px; color:#f87171; border-color:rgba(239,68,68,0.4);"
+        onclick="deleteActiveBook()"
+      >
+        Delete This Book
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'multibook_cashbook_v1';
+
+    function formatDateReadable(isoDate) {
+      if (!isoDate) return '';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTimeLabel() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatNum(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString(undefined, { minimumFractionDigits: num % 1 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
+    }
+
+    const DEFAULT_DATA = {
+      books: [
+        {
+          id: 'b_daybook',
+          name: 'DAY BOOK',
+          createdAt: todayISO(),
+          updatedAt: todayISO(),
+          fields: { category: true, paymentMode: true, contact: false },
+          categories: ['General', 'Sales', 'Expense'],
+          entries: []
+        },
+        {
+          id: 'b_style1',
+          name: 'Style 1 shop',
+          createdAt: todayISO(),
+          updatedAt: todayISO(),
+          fields: { category: true, paymentMode: true, contact: false },
+          categories: ['General', 'Cosmetics', 'Supplier'],
+          entries: []
+        }
+      ]
+    };
+
+    let db = loadDB();
+    let activeBookId = null;
+    let typeFilter = 'ALL';
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.books)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    function getBookStats(book) {
+      let totalIn = 0;
+      let totalOut = 0;
+      (book.entries || []).forEach(e => {
+        if (e.type === 'IN') totalIn += Number(e.amount) || 0;
+        else totalOut += Number(e.amount) || 0;
+      });
+      return {
+        totalIn,
+        totalOut,
+        netBalance: totalIn - totalOut
+      };
+    }
+
+    function renderBooks() {
+      const q = (document.getElementById('bookSearch').value || '').trim().toLowerCase();
+      const container = document.getElementById('booksContainer');
+      const list = db.books.filter(b => b.name.toLowerCase().includes(q));
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No books found. Tap <strong>+ New Book</strong> to create one.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const st = getBookStats(b);
+        const balClass = st.netBalance > 0 ? 'pos' : st.netBalance < 0 ? 'neg' : 'zero';
+        const initial = (b.name || 'B').trim().charAt(0).toUpperCase();
+        return `
+          <div class="book-card" onclick="openBook('${b.id}')">
+            <div class="book-main">
+              <div class="book-badge">${initial}</div>
+              <div>
+                <div class="book-name">${escapeHTML(b.name)}</div>
+                <div class="book-meta">Updated on ${formatDateReadable(b.updatedAt || b.createdAt)} · ${(b.entries || []).length} entries</div>
+              </div>
+            </div>
+            <div class="book-bal ${balClass}">${formatNum(st.netBalance)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBook(bookId) {
+      activeBookId = bookId;
+      typeFilter = 'ALL';
+      document.getElementById('entrySearch').value = '';
+      updateFilterChips();
+      document.getElementById('booksView').style.display = 'none';
+      document.getElementById('bookDetailView').style.display = 'block';
+      document.getElementById('bottomActionBar').classList.add('show');
+      renderActiveBookHeader();
+      renderEntries();
+    }
+
+    function goBackToBooks() {
+      activeBookId = null;
+      document.getElementById('bookDetailView').style.display = 'none';
+      document.getElementById('bottomActionBar').classList.remove('show');
+      document.getElementById('booksView').style.display = 'block';
+      renderBooks();
+    }
+
+    function getActiveBook() {
+      return db.books.find(b => b.id === activeBookId) || null;
+    }
+
+    function renderActiveBookHeader() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('activeBookTitle').textContent = book.name;
+      document.getElementById('activeBookMeta').textContent = `Created on ${formatDateReadable(book.createdAt)}`;
+    }
+
+    function setTypeFilter(t) {
+      typeFilter = t;
+      updateFilterChips();
+      renderEntries();
+    }
+
+    function updateFilterChips() {
+      document.getElementById('chipAll').classList.toggle('active', typeFilter === 'ALL');
+      document.getElementById('chipIn').classList.toggle('active', typeFilter === 'IN');
+      document.getElementById('chipOut').classList.toggle('active', typeFilter === 'OUT');
+    }
+
+    function renderEntries() {
+      const book = getActiveBook();
+      if (!book) return;
+
+      const st = getBookStats(book);
+      const netEl = document.getElementById('sumNet');
+      netEl.textContent = formatNum(st.netBalance);
+      netEl.className = st.netBalance > 0 ? 'pos' : st.netBalance < 0 ? 'neg' : 'zero';
+      document.getElementById('sumIn').textContent = formatNum(st.totalIn);
+      document.getElementById('sumOut').textContent = formatNum(st.totalOut);
+
+      // Compute chronological running balance per entry
+      const chrono = [...(book.entries || [])].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.createdSeq || 0) - (b.createdSeq || 0);
+      });
+
+      let running = 0;
+      const withBalance = chrono.map(e => {
+        running += (e.type === 'IN' ? Number(e.amount) : -Number(e.amount));
+        return { ...e, runningBalance: running };
+      });
+
+      // Newest first for display
+      const q = (document.getElementById('entrySearch').value || '').trim().toLowerCase();
+      const filtered = withBalance.reverse().filter(e => {
+        if (typeFilter !== 'ALL' && e.type !== typeFilter) return false;
+        if (!q) return true;
+        const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const container = document.getElementById('entriesContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">No entries yet. Tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> below.</div>`;
+        return;
+      }
+
+      // Group by date
+      const groups = [];
+      const map = new Map();
+      filtered.forEach(item => {
+        if (!map.has(item.date)) {
+          map.set(item.date, []);
+          groups.push(item.date);
+        }
+        map.get(item.date).push(item);
+      });
+
+      container.innerHTML = groups.map(dateStr => {
+        const itemsHtml = map.get(dateStr).map(e => {
+          const isIn = e.type === 'IN';
+          const tags = [];
+          if (book.fields.category && e.category) tags.push(e.category);
+          if (book.fields.paymentMode && e.paymentMode) tags.push(e.paymentMode);
+          if (book.fields.contact && e.contact) tags.push(e.contact);
+
+          return `
+            <div class="entry-card">
+              <div>
+                ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : ''}
+                <div class="remark">${escapeHTML(e.remark || (isIn ? 'Cash In' : 'Cash Out'))}</div>
+                <div class="entry-time">Entry at ${escapeHTML(e.timeLabel || '')}</div>
+              </div>
+              <div class="entry-right">
+                <div class="entry-amt ${isIn ? 'pos' : 'neg'}">${isIn ? '+' : '-'}${formatNum(e.amount)}</div>
+                <div class="entry-bal">Balance: ${formatNum(e.runningBalance)}</div>
+                <button class="del-link" onclick="deleteEntry('${e.id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `<div class="date-group-title">${formatDateReadable(dateStr)}</div>${itemsHtml}`;
+      }).join('');
+    }
+
+    function openNewBookModal() {
+      document.getElementById('newBookName').value = '';
+      document.getElementById('newBookModal').classList.add('open');
+      setTimeout(() => document.getElementById('newBookName').focus(), 50);
+    }
+
+    function createBook() {
+      const name = (document.getElementById('newBookName').value || '').trim();
+      if (!name) return showToast('Enter a book name');
+
+      const newBook = {
+        id: 'b_' + Date.now(),
+        name,
+        createdAt: todayISO(),
+        updatedAt: todayISO(),
+        fields: { category: true, paymentMode: true, contact: false },
+        categories: ['General', 'Sales', 'Expense'],
+        entries: []
+      };
+
+      db.books.unshift(newBook);
+      saveDB();
+      closeModal('newBookModal');
+      renderBooks();
+      showToast('Book created');
+    }
+
+    function openEntryModal(type) {
+      const book = getActiveBook();
+      if (!book) return;
+
+      document.getElementById('entryTypeVal').value = type;
+      document.getElementById('entryModalTitle').textContent = type === 'IN' ? 'Add Cash In (+)' : 'Add Cash Out (-)';
+      document.getElementById('entryAmount').value = '';
+      document.getElementById('entryDate').value = todayISO();
+      document.getElementById('entryRemark').value = '';
+      document.getElementById('entryContact').value = '';
+
+      // Field visibility from Book Settings
+      document.getElementById('catFieldGroup').style.display = book.fields.category ? 'block' : 'none';
+      document.getElementById('modeFieldGroup').style.display = book.fields.paymentMode ? 'block' : 'none';
+      document.getElementById('contactFieldGroup').style.display = book.fields.contact ? 'block' : 'none';
+
+      const catSel = document.getElementById('entryCategory');
+      const cats = book.categories && book.categories.length ? book.categories : ['General'];
+      catSel.innerHTML = cats.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
+
+      document.getElementById('entryModal').classList.add('open');
+      setTimeout(() => document.getElementById('entryAmount').focus(), 50);
+    }
+
+    function saveEntry() {
+      const book = getActiveBook();
+      if (!book) return;
+
+      const type = document.getElementById('entryTypeVal').value;
+      const amount = parseFloat(document.getElementById('entryAmount').value);
+      const date = document.getElementById('entryDate').value || todayISO();
+      const category = document.getElementById('entryCategory').value;
+      const paymentMode = document.getElementById('entryMode').value;
+      const contact = (document.getElementById('entryContact').value || '').trim();
+      const remark = (document.getElementById('entryRemark').value || '').trim();
+
+      if (!amount || amount <= 0) return showToast('Enter a valid amount');
+
+      book.entries = book.entries || [];
+      book.entries.push({
+        id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        createdSeq: Date.now(),
+        type,
+        amount,
+        date,
+        timeLabel: nowTimeLabel(),
+        category,
+        paymentMode,
+        contact,
+        remark
+      });
+      book.updatedAt = todayISO();
+
+      saveDB();
+      closeModal('entryModal');
+      renderActiveBookHeader();
+      renderEntries();
+      showToast(type === 'IN' ? 'Cash In saved' : 'Cash Out saved');
+    }
+
+    function deleteEntry(entryId) {
+      const book = getActiveBook();
+      if (!book) return;
+      book.entries = (book.entries || []).filter(e => e.id !== entryId);
+      book.updatedAt = todayISO();
+      saveDB();
+      renderEntries();
+      showToast('Entry deleted');
+    }
+
+    function openBookSettings() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('renameBookInput').value = book.name;
+      document.getElementById('newBookCatInput').value = '';
+      refreshToggleButtons(book);
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function refreshToggleButtons(book) {
+      const catBtn = document.getElementById('toggleCatBtn');
+      const modeBtn = document.getElementById('toggleModeBtn');
+      const conBtn = document.getElementById('toggleContactBtn');
+
+      catBtn.textContent = book.fields.category ? 'ON' : 'OFF';
+      catBtn.classList.toggle('off', !book.fields.category);
+
+      modeBtn.textContent = book.fields.paymentMode ? 'ON' : 'OFF';
+      modeBtn.classList.toggle('off', !book.fields.paymentMode);
+
+      conBtn.textContent = book.fields.contact ? 'ON' : 'OFF';
+      conBtn.classList.toggle('off', !book.fields.contact);
+    }
+
+    function toggleBookField(fieldKey) {
+      const book = getActiveBook();
+      if (!book) return;
+      book.fields[fieldKey] = !book.fields[fieldKey];
+      saveDB();
+      refreshToggleButtons(book);
+      renderEntries();
+    }
+
+    function renameActiveBook() {
+      const book = getActiveBook();
+      if (!book) return;
+      const val = (document.getElementById('renameBookInput').value || '').trim();
+      if (!val) return showToast('Enter a name');
+      book.name = val;
+      book.updatedAt = todayISO();
+      saveDB();
+      renderActiveBookHeader();
+      showToast('Book renamed');
+    }
+
+    function addBookCategory() {
+      const book = getActiveBook();
+      if (!book) return;
+      const val = (document.getElementById('newBookCatInput').value || '').trim();
+      if (!val) return showToast('Enter a category');
+      book.categories = book.categories || [];
+      if (!book.categories.includes(val)) {
+        book.categories.push(val);
+        saveDB();
+      }
+      document.getElementById('newBookCatInput').value = '';
+      showToast('Category added');
+    }
+
+    function deleteActiveBook() {
+      const book = getActiveBook();
+      if (!book) return;
+      db.books = db.books.filter(b => b.id !== book.id);
+      saveDB();
+      closeModal('settingsModal');
+      goBackToBooks();
+      showToast('Book deleted');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str);
+    }
+
+    renderBooks();
+  </script>
+</body>
+</html>
