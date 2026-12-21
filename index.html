@@ -25,7 +25,7 @@
       --red-bg: rgba(239, 68, 68, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 112px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 120px; }
 
     /* PIN LOCK SCREEN */
     .lock-screen {
@@ -166,20 +166,35 @@
       border-radius: 12px;
       padding: 11px 14px;
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .chip {
+
+    /* Horizontal Quick Filter Chips Row */
+    .quick-filters-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .quick-filters-scroll::-webkit-scrollbar { display: none; }
+    .q-filter-btn {
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .q-filter-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #d6cfff; }
 
     .add-book-banner {
       background: var(--surface);
@@ -300,7 +315,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 14px 14px 10px;
       margin-bottom: 12px;
     }
     .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
@@ -311,18 +326,28 @@
       font-size: 16px;
       font-weight: 800;
     }
-    .view-reports-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: #b7a6ff;
+    .summary-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+    .summary-sub-btn {
+      background: none;
+      border: none;
+      padding: 9px 6px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
+    .summary-sub-btn.reports-btn { color: #b7a6ff; border-right: 1px solid var(--border); }
+    .summary-sub-btn.coach-btn { color: #f472b6; }
+
     .entries-count-hint { text-align: center; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
     .date-group-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 8px; }
     .entry-card {
@@ -335,11 +360,13 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+      cursor: pointer;
     }
+    .entry-card:hover { border-color: var(--accent); }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .tag {
       background: var(--surface-2);
-      color: #d6cfff;
+      color: #93b4ff;
       font-size: 11px;
       font-weight: 600;
       padding: 2px 8px;
@@ -355,11 +382,88 @@
       padding: 3px 8px;
       border-radius: 8px;
     }
-    .entry-time { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .entry-time { font-size: 11px; color: #b7a6ff; margin-top: 6px; }
     .entry-right { text-align: right; flex-shrink: 0; }
     .entry-amt { font-size: 15px; font-weight: 800; }
     .entry-bal { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .del-link { background: none; border: none; color: #f87171; font-size: 11px; cursor: pointer; margin-top: 4px; text-decoration: underline; }
+
+    /* Entry Details Screen */
+    .entry-detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-top: 3px solid var(--red);
+    }
+    .entry-detail-card.in-type { border-top-color: var(--green); }
+    .ed-top-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .ed-big-amt { font-size: 24px; font-weight: 800; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .ed-remark { font-size: 14px; color: var(--text); margin-bottom: 12px; }
+    .ed-edit-btn {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #b7a6ff;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ed-meta-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .ed-add-fields-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .whatsapp-share-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Edit Entry Type Pills */
+    .type-toggle-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .type-pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .type-pill-btn.active-in { background: var(--green); border-color: var(--green); color: #fff; }
+    .type-pill-btn.active-out { background: var(--red); border-color: var(--red); color: #fff; }
 
     /* Add Entry Screen */
     .datetime-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -735,7 +839,28 @@
       white-space: nowrap;
     }
 
-    /* Bottom Cash In / Cash Out Bar */
+    /* Floating Mic + Bottom Cash In / Cash Out Bar */
+    .floating-voice-btn {
+      position: fixed;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #7c5cff);
+      border: 3px solid var(--bg);
+      color: #fff;
+      font-size: 22px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 43;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .floating-voice-btn.show { display: flex; }
+
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -859,7 +984,7 @@
     }
     .toast {
       position: fixed;
-      bottom: 88px;
+      bottom: 128px;
       left: 50%;
       transform: translateX(-50%);
       background: #2c253b;
@@ -956,7 +1081,8 @@
           </div>
         </div>
         <div class="detail-actions">
-          <button class="icon-btn" onclick="openReportView()" title="Reports">📄</button>
+          <button class="icon-btn" onclick="openAddMemberModal()" title="Add Member">👤+</button>
+          <button class="icon-btn" onclick="openReportView()" title="PDF / Reports">PDF</button>
           <button class="icon-btn" onclick="toggleMoreMenu(event)" title="More Options">⋮</button>
           <div class="more-menu" id="bookMoreMenu">
             <button class="more-item" onclick="closeMoreMenu(); openBookSettingsView();">📖 Book Settings</button>
@@ -969,10 +1095,27 @@
 
       <input type="text" id="entrySearch" class="search-box" placeholder="Search by remark or amount" oninput="renderEntries()" />
 
-      <div class="filter-row">
-        <button class="chip active" id="chipAll" onclick="setTypeFilter('ALL')">All</button>
-        <button class="chip" id="chipIn" onclick="setTypeFilter('IN')">Cash In (+)</button>
-        <button class="chip" id="chipOut" onclick="setTypeFilter('OUT')">Cash Out (-)</button>
+      <div class="quick-filters-scroll" id="ledgerQuickFilters">
+        <button type="button" class="q-filter-btn" id="qfToggleChip" onclick="cycleEntryTypeFilter()" title="Filter">🎚️</button>
+        <input type="date" id="qfDateInput" class="q-filter-btn" style="padding:6px 10px;" onchange="renderEntries()" title="Select Date" />
+        <select id="qfTypeSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+          <option value="ALL">Entry Type</option>
+          <option value="IN">Cash In (+)</option>
+          <option value="OUT">Cash Out (-)</option>
+        </select>
+        <select id="qfMemberSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+          <option value="ALL">Members</option>
+          <option value="You">You</option>
+        </select>
+        <select id="qfContactSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+          <option value="ALL">Contact</option>
+        </select>
+        <select id="qfCategorySelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+          <option value="ALL">Category</option>
+        </select>
+        <select id="qfModeSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+          <option value="ALL">Payment Mode</option>
+        </select>
       </div>
 
       <div class="summary-card">
@@ -988,11 +1131,131 @@
           <span>Total Out (-)</span>
           <span class="neg" id="sumOut" style="font-weight:700;">0</span>
         </div>
-        <button class="view-reports-btn" onclick="openReportView()">View reports</button>
+        <div class="summary-sub-actions">
+          <button type="button" class="summary-sub-btn reports-btn" onclick="openReportView()">📄 View reports</button>
+          <button type="button" class="summary-sub-btn coach-btn" onclick="openCoachSummary()">✨ Ask coach</button>
+        </div>
       </div>
 
       <div class="entries-count-hint" id="entriesCountHint">Showing 0 entries</div>
       <div id="entriesContainer"></div>
+    </div>
+
+    <!-- 2B. ENTRY DETAILS VIEW -->
+    <div id="entryDetailsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="backToBookDetail()">←</button>
+          <div class="detail-title">
+            <h1>Entry Details</h1>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <span style="color:#4ade80; font-size:16px;" title="Saved">☁️✓</span>
+          <button class="icon-btn" onclick="deleteViewingEntry()" title="Delete Entry">⋮</button>
+        </div>
+      </div>
+
+      <div class="entry-detail-card" id="edCardBox">
+        <div class="ed-top-meta">
+          <span id="edTypeLabel" class="neg" style="font-weight:700;">Cash Out</span>
+          <span id="edDateTimeLabel">On 20 Dec 2026, 6:40 PM</span>
+        </div>
+        <div class="ed-big-amt neg" id="edAmountText">2,000</div>
+        <div class="ed-remark" id="edRemarkText"></div>
+        <div class="tags" id="edTagsBox"></div>
+        <div id="edCustomValsBox" style="margin-top:8px; font-size:12.5px; color:var(--muted);"></div>
+        <div id="edAttachBox" style="display:none; margin-top:8px;" class="attach-chip"></div>
+        <button type="button" class="ed-edit-btn" onclick="openEditEntryView()">✎ Edit entry</button>
+      </div>
+
+      <div class="ed-meta-row">
+        <span style="color:var(--muted);">Created By</span>
+        <div style="text-align:right;">
+          <div style="color:#b7a6ff; font-weight:700;" id="edCreatedByName">You</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="edCreatedAtText"></div>
+        </div>
+      </div>
+
+      <div class="ed-add-fields-box">
+        <div>
+          <strong style="font-size:14px; display:block;">Add more fields</strong>
+          <small style="color:var(--muted); font-size:12px;">Add more details to your entries with custom fields</small>
+        </div>
+        <button type="button" class="btn-outline-accent" style="padding:8px 14px; font-size:12.5px;" onclick="openEntryFieldSettingsView()">Add now</button>
+      </div>
+
+      <button type="button" class="whatsapp-share-btn" onclick="shareCurrentEntry()">💬 Share entry</button>
+    </div>
+
+    <!-- 2C. EDIT ENTRY VIEW -->
+    <div id="editEntryView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openEntryDetailsView(viewingEntryId)">←</button>
+          <div class="detail-title">
+            <h1>Edit Entry</h1>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="icon-btn" style="color:#f87171;" onclick="deleteViewingEntry()" title="Delete Entry">🗑️</button>
+        </div>
+      </div>
+
+      <div class="type-toggle-row">
+        <button type="button" class="type-pill-btn" id="editTypeInBtn" onclick="setEditEntryType('IN')">Cash In</button>
+        <button type="button" class="type-pill-btn active-out" id="editTypeOutBtn" onclick="setEditEntryType('OUT')">Cash Out</button>
+      </div>
+
+      <div class="datetime-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="editDateInput" />
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" id="editTimeInput" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Amount *</label>
+        <input type="number" step="any" id="editAmountInput" />
+      </div>
+
+      <div class="field" id="editContactGroup">
+        <label>Contact (Customer/Supplier)</label>
+        <select id="editContactSelect"></select>
+      </div>
+
+      <div class="field">
+        <label>Remark</label>
+        <div class="remark-wrap">
+          <input type="text" id="editRemarkInput" style="padding-right:40px;" />
+          <button type="button" class="mic-btn" onclick="triggerEditVoiceRemark()">🎤</button>
+        </div>
+      </div>
+
+      <button type="button" class="attach-btn" onclick="openAttachModal()">📎 Attach image or PDF</button>
+      <div id="editAttachedPreviewBox" style="display:none; margin-bottom:12px;" class="attach-chip"></div>
+
+      <div class="field" id="editCatGroup">
+        <label>Category</label>
+        <select id="editCatSelect"></select>
+      </div>
+
+      <div class="field" id="editModeGroup">
+        <label>Payment mode</label>
+        <div class="mode-pills" id="editModePills"></div>
+      </div>
+
+      <div id="editCustomFieldsContainer"></div>
+
+      <div style="margin-bottom:14px;">
+        <button type="button" class="icon-btn" onclick="openEntryFieldSettingsView()">Add more fields</button>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="updateViewingEntry()">Update</button>
     </div>
 
     <!-- 3. ADD CASH IN / CASH OUT ENTRY VIEW -->
@@ -1030,7 +1293,7 @@
         <label>Remark</label>
         <div class="remark-wrap">
           <input type="text" id="entryRemarkInput" placeholder="Enter details..." style="padding-right:40px;" />
-          <button type="button" class="mic-btn" onclick="triggerVoiceRemark()" title="Voice Remark">🎤</button>
+          <button type="button" class="mic-btn" onclick="triggerVoiceRemark()">🎤</button>
         </div>
       </div>
 
@@ -1575,7 +1838,7 @@
         <p style="font-size:13px; color:var(--muted); line-height:1.55;">
           • Switch between businesses at the top and create multiple books.<br/>
           • Open a book and tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> to record entries.<br/>
-          • Attach image or PDF receipts, add remarks, and view Excel/PDF reports.<br/>
+          • Tap any entry to view details, edit, delete, or share via WhatsApp.<br/>
           • Protect your data with your 4-digit PIN lock anytime.
         </p>
       </div>
@@ -1747,7 +2010,9 @@
     </div>
   </div>
 
-  <!-- BOTTOM CASH IN / CASH OUT BAR -->
+  <!-- FLOATING MIC + BOTTOM CASH IN / CASH OUT BAR -->
+  <button type="button" class="floating-voice-btn" id="floatingVoiceBtn" onclick="quickVoiceEntry()" title="Voice Entry">🎤</button>
+
   <div class="bottom-bar" id="bottomActionBar">
     <div class="bottom-inner">
       <button class="btn-in" onclick="openAddEntryScreen('IN')">+ Cash In</button>
@@ -1952,7 +2217,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'rk_cashbook_pro_v5';
+    const STORAGE_KEY = 'rk_cashbook_pro_v6';
     const PIN_KEY = 'rk_cashbook_pin_v1';
 
     /* ---------- 4-DIGIT PIN SYSTEM ---------- */
@@ -2088,13 +2353,26 @@
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
     }
 
+    function formatDateShortSlash(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatDateShortMonth(isoDate) {
+      if (!isoDate) return '';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
     function formatNum(n) {
       const num = Number(n) || 0;
       return num.toLocaleString(undefined, { minimumFractionDigits: num % 1 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
     }
 
-    const DEFAULT_CATEGORIES = ['MY', 'Home Meals', 'Mom', 'Dad', 'SHOP', 'Mistake Adjustment fake entry'];
-    const DEFAULT_MODES = ['Cash', 'Mels', 'STYLE 1', 'CRDT', 'Phone Bills', 'DEPOSIT'];
+    const DEFAULT_CATEGORIES = ['Petrol', 'MY', 'Home Meals', 'Mom', 'Dad', 'SHOP'];
+    const DEFAULT_MODES = ['Cash', 'Weast', 'Mels', 'Online', 'DEPOSIT'];
 
     function makeBook(id, name, createdAt, updatedAt, opts = {}) {
       return {
@@ -2105,7 +2383,7 @@
         fieldConfig: {
           category: { show: true, required: false },
           paymentMode: { show: true, required: false },
-          contact: { show: false, required: false }
+          contact: { show: true, required: false }
         },
         categories: Array.isArray(opts.categories) ? [...opts.categories] : [...DEFAULT_CATEGORIES],
         paymentModes: Array.isArray(opts.modes) ? [...opts.modes] : [...DEFAULT_MODES],
@@ -2139,7 +2417,7 @@
             }),
             makeBook('b_home', 'Others My Hme', '2026-05-01', '2026-06-10', {
               categories: ['Home Meals'],
-              modes: ['Cash', 'Mels', 'Phone Bills']
+              modes: ['Cash', 'Mels', 'Weast']
             }),
             makeBook('b_rdb', 'RDB', '2025-01-10', '2025-05-04', {
               categories: [],
@@ -2147,7 +2425,7 @@
             }),
             makeBook('b_cargills', 'My Cargills', '2026-01-04', '2026-01-04', {
               categories: [],
-              modes: ['Cash', 'CRDT']
+              modes: ['Cash', 'Online']
             }),
             makeBook('b_sampath', 'My Sampath', '2026-10-10', '2026-12-05', {
               categories: Array.from({ length: 6 }, (_, i) => i === 0 ? 'MY' : `Sampath Cat ${i}`),
@@ -2169,12 +2447,14 @@
 
     let db = loadDB();
     let activeBookId = null;
+    let viewingEntryId = null;
     let currentSubView = 'BOOKS';
     let fieldSettingsReturnView = 'SETTINGS';
-    let typeFilter = 'ALL';
     let selectedReportType = 'ALL_ENTRIES';
     let activeEntryType = 'IN';
+    let editEntryType = 'OUT';
     let selectedPaymentMode = 'Cash';
+    let editPaymentMode = 'Cash';
     let pendingAttachment = null;
 
     let optionModalMode = 'ADD_CATEGORY';
@@ -2220,11 +2500,12 @@
     }
 
     const ALL_VIEW_IDS = [
-      'booksView', 'bookDetailView', 'addEntryView', 'entryFieldSettingsView',
-      'categorySettingsView', 'paymentModeSettingsView', 'contactSettingsView',
-      'addContactView', 'importFromBooksView', 'customFieldSettingsView',
-      'addCustomFieldView', 'bookActivityView', 'bookSettingsView',
-      'reportView', 'pdfSettingsView', 'helpTabView', 'appSettingsTabView'
+      'booksView', 'bookDetailView', 'entryDetailsView', 'editEntryView',
+      'addEntryView', 'entryFieldSettingsView', 'categorySettingsView',
+      'paymentModeSettingsView', 'contactSettingsView', 'addContactView',
+      'importFromBooksView', 'customFieldSettingsView', 'addCustomFieldView',
+      'bookActivityView', 'bookSettingsView', 'reportView', 'pdfSettingsView',
+      'helpTabView', 'appSettingsTabView'
     ];
 
     function hideAllViews() {
@@ -2233,11 +2514,13 @@
 
     function refreshBarsVisibility() {
       const cashBar = document.getElementById('bottomActionBar');
+      const voiceBtn = document.getElementById('floatingVoiceBtn');
       const entryBar = document.getElementById('entryFooterBar');
       const mainNav = document.getElementById('mainNavBar');
       const customCta = document.getElementById('addCustomFieldBottomBar');
 
       cashBar.classList.remove('show');
+      voiceBtn.classList.remove('show');
       entryBar.classList.remove('show');
       mainNav.classList.remove('show');
       customCta.classList.remove('show');
@@ -2246,6 +2529,7 @@
 
       if (currentSubView === 'DETAIL' && activeBookId) {
         cashBar.classList.add('show');
+        voiceBtn.classList.add('show');
       } else if (currentSubView === 'ADD_ENTRY' && activeBookId) {
         entryBar.classList.add('show');
       } else if (currentSubView === 'CUSTOM_FIELD_SETTINGS' && activeBookId) {
@@ -2257,6 +2541,7 @@
 
     function switchMainNav(tab) {
       activeBookId = null;
+      viewingEntryId = null;
       document.getElementById('navCashbooks').classList.toggle('active', tab === 'CASHBOOKS');
       document.getElementById('navHelp').classList.toggle('active', tab === 'HELP');
       document.getElementById('navSettings').classList.toggle('active', tab === 'SETTINGS');
@@ -2370,14 +2655,48 @@
 
     function openBook(bookId) {
       activeBookId = bookId;
-      typeFilter = 'ALL';
+      viewingEntryId = null;
       document.getElementById('entrySearch').value = '';
-      updateFilterChips();
+      document.getElementById('qfDateInput').value = '';
+      document.getElementById('qfTypeSelect').value = 'ALL';
+      document.getElementById('qfMemberSelect').value = 'ALL';
+      document.getElementById('qfContactSelect').value = 'ALL';
+      document.getElementById('qfCategorySelect').value = 'ALL';
+      document.getElementById('qfModeSelect').value = 'ALL';
+
       hideAllViews();
       currentSubView = 'DETAIL';
       document.getElementById('bookDetailView').style.display = 'block';
       refreshBarsVisibility();
       renderActiveBookHeader();
+      populateQuickFilterDropdowns();
+      renderEntries();
+    }
+
+    function populateQuickFilterDropdowns() {
+      const book = getActiveBook();
+      if (!book) return;
+
+      const memSel = document.getElementById('qfMemberSelect');
+      const members = ['You', ...(book.members || [])];
+      memSel.innerHTML = `<option value="ALL">Members</option>` + members.map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
+
+      const conSel = document.getElementById('qfContactSelect');
+      const contacts = (book.contacts || []).map(c => typeof c === 'string' ? c : c.name);
+      conSel.innerHTML = `<option value="ALL">Contact</option>` + contacts.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
+
+      const catSel = document.getElementById('qfCategorySelect');
+      catSel.innerHTML = `<option value="ALL">Category</option>` + (book.categories || []).map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
+
+      const modeSel = document.getElementById('qfModeSelect');
+      modeSel.innerHTML = `<option value="ALL">Payment Mode</option>` + (book.paymentModes || []).map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
+    }
+
+    function cycleEntryTypeFilter() {
+      const sel = document.getElementById('qfTypeSelect');
+      if (sel.value === 'ALL') sel.value = 'IN';
+      else if (sel.value === 'IN') sel.value = 'OUT';
+      else sel.value = 'ALL';
       renderEntries();
     }
 
@@ -2402,13 +2721,6 @@
     });
 
     /* ---------- LEDGER ENTRIES ---------- */
-    function setTypeFilter(t) { typeFilter = t; updateFilterChips(); renderEntries(); }
-    function updateFilterChips() {
-      document.getElementById('chipAll').classList.toggle('active', typeFilter === 'ALL');
-      document.getElementById('chipIn').classList.toggle('active', typeFilter === 'IN');
-      document.getElementById('chipOut').classList.toggle('active', typeFilter === 'OUT');
-    }
-
     function getChronologicalEntriesWithBalance(book) {
       const chrono = [...(book.entries || [])].sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -2434,9 +2746,22 @@
 
       const withBalance = getChronologicalEntriesWithBalance(book);
       const q = (document.getElementById('entrySearch').value || '').trim().toLowerCase();
+      const fDate = document.getElementById('qfDateInput').value;
+      const fType = document.getElementById('qfTypeSelect').value;
+      const fMem = document.getElementById('qfMemberSelect').value;
+      const fCon = document.getElementById('qfContactSelect').value;
+      const fCat = document.getElementById('qfCategorySelect').value;
+      const fMode = document.getElementById('qfModeSelect').value;
+
+      document.getElementById('qfToggleChip').classList.toggle('active', fType !== 'ALL');
 
       const filtered = withBalance.reverse().filter(e => {
-        if (typeFilter !== 'ALL' && e.type !== typeFilter) return false;
+        if (fDate && e.date !== fDate) return false;
+        if (fType !== 'ALL' && e.type !== fType) return false;
+        if (fMem !== 'ALL' && (e.member || 'You') !== fMem) return false;
+        if (fCon !== 'ALL' && (e.contact || '') !== fCon) return false;
+        if (fCat !== 'ALL' && (e.category || '') !== fCat) return false;
+        if (fMode !== 'ALL' && (e.paymentMode || '') !== fMode) return false;
         if (!q) return true;
         const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
         return hay.includes(q);
@@ -2466,17 +2791,16 @@
           if (book.fieldConfig.contact.show && e.contact) tags.push(e.contact);
 
           return `
-            <div class="entry-card">
+            <div class="entry-card" onclick="openEntryDetailsView('${e.id}')">
               <div>
                 ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : ''}
                 <div class="remark">${escapeHTML(e.remark || (isIn ? 'Cash In' : 'Cash Out'))}</div>
                 ${e.attachmentName ? `<div class="attach-chip">📎 ${escapeHTML(e.attachmentName)}</div>` : ''}
-                <div class="entry-time">Entry by You at ${escapeHTML(e.timeLabel || '')}</div>
+                <div class="entry-time">Entry by ${escapeHTML(e.member || 'You')} at ${escapeHTML(e.timeLabel || '')}</div>
               </div>
               <div class="entry-right">
                 <div class="entry-amt ${isIn ? 'pos' : 'neg'}">${formatNum(e.amount)}</div>
                 <div class="entry-bal">Balance: ${formatNum(e.runningBalance)}</div>
-                <button class="del-link" onclick="deleteEntry('${e.id}')">Delete</button>
               </div>
             </div>
           `;
@@ -2484,6 +2808,218 @@
 
         return `<div class="date-group-title">${formatDateReadable(dateStr)}</div>${itemsHtml}`;
       }).join('');
+    }
+
+    function openCoachSummary() {
+      const book = getActiveBook();
+      if (!book) return;
+      const st = getBookStats(book);
+      showToast(`Net: ${formatNum(st.netBalance)} · In: ${formatNum(st.totalIn)} · Out: ${formatNum(st.totalOut)}`);
+    }
+
+    function quickVoiceEntry() {
+      openAddEntryScreen('OUT');
+      setTimeout(triggerVoiceRemark, 120);
+    }
+
+    /* ---------- ENTRY DETAILS & EDIT ENTRY ---------- */
+    function getEntryById(entryId) {
+      const book = getActiveBook();
+      if (!book) return null;
+      return (book.entries || []).find(e => e.id === entryId) || null;
+    }
+
+    function openEntryDetailsView(entryId) {
+      const entry = getEntryById(entryId);
+      const book = getActiveBook();
+      if (!entry || !book) return;
+
+      viewingEntryId = entry.id;
+      hideAllViews();
+      currentSubView = 'ENTRY_DETAILS';
+      document.getElementById('entryDetailsView').style.display = 'block';
+      refreshBarsVisibility();
+
+      const isIn = entry.type === 'IN';
+      const card = document.getElementById('edCardBox');
+      card.className = `entry-detail-card ${isIn ? 'in-type' : ''}`;
+
+      const tLbl = document.getElementById('edTypeLabel');
+      tLbl.textContent = isIn ? 'Cash In' : 'Cash Out';
+      tLbl.className = isIn ? 'pos' : 'neg';
+
+      document.getElementById('edDateTimeLabel').textContent =
+        `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
+
+      const amtEl = document.getElementById('edAmountText');
+      amtEl.textContent = formatNum(entry.amount);
+      amtEl.className = `ed-big-amt ${isIn ? 'pos' : 'neg'}`;
+
+      document.getElementById('edRemarkText').textContent = entry.remark || '';
+
+      const tags = [];
+      if (entry.category) tags.push(entry.category);
+      if (entry.paymentMode) tags.push(entry.paymentMode);
+      if (entry.contact) tags.push(entry.contact);
+      document.getElementById('edTagsBox').innerHTML = tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('');
+
+      const cVals = entry.customValues || {};
+      const cKeys = Object.keys(cVals).filter(k => cVals[k]);
+      document.getElementById('edCustomValsBox').innerHTML = cKeys.map(k => `<div><strong>${escapeHTML(k)}:</strong> ${escapeHTML(cVals[k])}</div>`).join('');
+
+      const attBox = document.getElementById('edAttachBox');
+      if (entry.attachmentName) {
+        attBox.style.display = 'inline-block';
+        attBox.textContent = `📎 ${entry.attachmentName}`;
+      } else {
+        attBox.style.display = 'none';
+      }
+
+      document.getElementById('edCreatedByName').textContent = entry.member || 'You';
+      document.getElementById('edCreatedAtText').textContent =
+        `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
+    }
+
+    function shareCurrentEntry() {
+      const entry = getEntryById(viewingEntryId);
+      const book = getActiveBook();
+      if (!entry) return;
+      const text = `${book ? book.name : 'CashBook'} — ${entry.type === 'IN' ? 'Cash In' : 'Cash Out'}: ${formatNum(entry.amount)}\nDate: ${entry.date} ${entry.timeLabel || ''}\n${entry.remark ? 'Remark: ' + entry.remark : ''}`;
+      if (navigator.share) navigator.share({ title: 'Entry Details', text }).catch(() => {});
+      else showToast('Entry details ready to share');
+    }
+
+    function deleteViewingEntry() {
+      if (!viewingEntryId) return;
+      deleteEntry(viewingEntryId);
+      viewingEntryId = null;
+      backToBookDetail();
+    }
+
+    function openEditEntryView() {
+      const entry = getEntryById(viewingEntryId);
+      const book = getActiveBook();
+      if (!entry || !book) return;
+
+      hideAllViews();
+      currentSubView = 'EDIT_ENTRY';
+      document.getElementById('editEntryView').style.display = 'block';
+      refreshBarsVisibility();
+
+      editEntryType = entry.type || 'OUT';
+      editPaymentMode = entry.paymentMode || (book.paymentModes && book.paymentModes[0]) || 'Cash';
+      pendingAttachment = entry.attachmentName || null;
+
+      syncEditTypeButtons();
+      document.getElementById('editDateInput').value = entry.date || todayISO();
+      document.getElementById('editTimeInput').value = convert12To24(entry.timeLabel) || nowTime24();
+      document.getElementById('editAmountInput').value = entry.amount || '';
+      document.getElementById('editRemarkInput').value = entry.remark || '';
+
+      const attBox = document.getElementById('editAttachedPreviewBox');
+      if (pendingAttachment) {
+        attBox.style.display = 'inline-block';
+        attBox.textContent = `📎 Attached: ${pendingAttachment}`;
+      } else {
+        attBox.style.display = 'none';
+      }
+
+      const conSel = document.getElementById('editContactSelect');
+      const contacts = (book.contacts || []).map(c => typeof c === 'string' ? c : c.name);
+      conSel.innerHTML = `<option value="">Contact (Customer/Supplier)</option>` +
+        contacts.map(c => `<option value="${escapeAttr(c)}" ${c === entry.contact ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+
+      const catSel = document.getElementById('editCatSelect');
+      const cats = book.categories || [];
+      catSel.innerHTML = `<option value="">Select Category</option>` +
+        cats.map(c => `<option value="${escapeAttr(c)}" ${c === entry.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+
+      renderEditModePills(book);
+      renderEditCustomFields(book, entry.customValues || {});
+    }
+
+    function convert12To24(lbl) {
+      if (!lbl) return '';
+      const m = String(lbl).trim().match(/^(\d{1,2}):(\d{2})\s*(am|pm)$/i);
+      if (!m) return lbl.slice(0, 5);
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const ap = m[3].toLowerCase();
+      if (ap === 'pm' && h !== 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      return `${String(h).padStart(2, '0')}:${min}`;
+    }
+
+    function setEditEntryType(t) { editEntryType = t; syncEditTypeButtons(); }
+    function syncEditTypeButtons() {
+      document.getElementById('editTypeInBtn').className = `type-pill-btn ${editEntryType === 'IN' ? 'active-in' : ''}`;
+      document.getElementById('editTypeOutBtn').className = `type-pill-btn ${editEntryType === 'OUT' ? 'active-out' : ''}`;
+    }
+
+    function renderEditModePills(book) {
+      const modes = book.paymentModes && book.paymentModes.length ? book.paymentModes : ['Cash'];
+      document.getElementById('editModePills').innerHTML =
+        modes.map(m => `<button type="button" class="mode-pill ${m === editPaymentMode ? 'active' : ''}" onclick="pickEditMode('${escapeAttr(m)}')">${escapeHTML(m)}</button>`).join('') +
+        `<button type="button" class="link-accent-btn" onclick="openOptionModal('ADD_MODE')">Show all or Add new ▾</button>`;
+    }
+
+    function pickEditMode(m) {
+      editPaymentMode = m;
+      const book = getActiveBook();
+      if (book) renderEditModePills(book);
+    }
+
+    function renderEditCustomFields(book, existingVals) {
+      const cFields = (book.customFields || []).filter(cf => cf.enabled !== false);
+      document.getElementById('editCustomFieldsContainer').innerHTML = cFields.map(cf => {
+        const val = existingVals[cf.name] || '';
+        return `
+          <div class="field">
+            <label>${escapeHTML(cf.name)}${cf.required ? ' *' : ''}</label>
+            <input type="${cf.inputType === 'Number' ? 'number' : 'text'}" class="edit-custom-val" data-label="${escapeAttr(cf.name)}" value="${escapeAttr(val)}" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function triggerEditVoiceRemark() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('Edit remark directly in the field');
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.onresult = (ev) => { document.getElementById('editRemarkInput').value = ev.results[0][0].transcript || ''; };
+      rec.start();
+    }
+
+    function updateViewingEntry() {
+      const book = getActiveBook();
+      const entry = getEntryById(viewingEntryId);
+      if (!book || !entry) return;
+
+      const amount = parseFloat(document.getElementById('editAmountInput').value);
+      if (!amount || amount <= 0) return showToast('Enter a valid amount');
+
+      const customValues = {};
+      document.querySelectorAll('.edit-custom-val').forEach(inp => {
+        customValues[inp.getAttribute('data-label')] = (inp.value || '').trim();
+      });
+
+      entry.type = editEntryType;
+      entry.date = document.getElementById('editDateInput').value || entry.date;
+      entry.timeLabel = formatTime12(document.getElementById('editTimeInput').value || nowTime24());
+      entry.amount = amount;
+      entry.contact = document.getElementById('editContactSelect').value;
+      entry.remark = (document.getElementById('editRemarkInput').value || '').trim();
+      entry.category = document.getElementById('editCatSelect').value;
+      entry.paymentMode = editPaymentMode;
+      entry.attachmentName = pendingAttachment || '';
+      entry.customValues = customValues;
+
+      book.updatedAt = todayISO();
+      logBookActivity(book, `Updated entry (${formatNum(amount)})`);
+      saveDB();
+      showToast('Entry updated');
+      openEntryDetailsView(entry.id);
     }
 
     function openNewBookModal() {
@@ -2621,9 +3157,15 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       pendingAttachment = file.name;
-      const box = document.getElementById('attachedPreviewBox');
-      box.textContent = `📎 Attached: ${file.name}`;
-      box.style.display = 'inline-block';
+      if (currentSubView === 'EDIT_ENTRY') {
+        const box = document.getElementById('editAttachedPreviewBox');
+        box.textContent = `📎 Attached: ${file.name}`;
+        box.style.display = 'inline-block';
+      } else {
+        const box = document.getElementById('attachedPreviewBox');
+        box.textContent = `📎 Attached: ${file.name}`;
+        box.style.display = 'inline-block';
+      }
       showToast('File attached');
     }
 
@@ -2694,7 +3236,7 @@
       book.updatedAt = todayISO();
       logBookActivity(book, 'An entry was deleted');
       saveDB();
-      renderEntries();
+      if (currentSubView === 'DETAIL') renderEntries();
       showToast('Entry deleted');
     }
 
@@ -2712,6 +3254,8 @@
     /* ---------- ENTRY FIELD SETTINGS, CATEGORY, MODE, CONTACT & CUSTOM FIELDS ---------- */
     function openEntryFieldSettingsView() {
       if (currentSubView === 'ADD_ENTRY') fieldSettingsReturnView = 'ADD_ENTRY';
+      else if (currentSubView === 'EDIT_ENTRY') fieldSettingsReturnView = 'EDIT_ENTRY';
+      else if (currentSubView === 'ENTRY_DETAILS') fieldSettingsReturnView = 'ENTRY_DETAILS';
       else if (currentSubView === 'SETTINGS') fieldSettingsReturnView = 'SETTINGS';
 
       hideAllViews();
@@ -2737,13 +3281,17 @@
     }
 
     function backFromFieldSettings() {
+      const book = getActiveBook();
       if (fieldSettingsReturnView === 'ADD_ENTRY') {
-        const book = getActiveBook();
         hideAllViews();
         currentSubView = 'ADD_ENTRY';
         document.getElementById('addEntryView').style.display = 'block';
         refreshBarsVisibility();
         if (book) renderAddEntryDynamicFields(book);
+      } else if (fieldSettingsReturnView === 'EDIT_ENTRY' && viewingEntryId) {
+        openEditEntryView();
+      } else if (fieldSettingsReturnView === 'ENTRY_DETAILS' && viewingEntryId) {
+        openEntryDetailsView(viewingEntryId);
       } else {
         openBookSettingsView();
       }
@@ -2970,10 +3518,12 @@
         book.paymentModes = book.paymentModes || [];
         if (!book.paymentModes.includes(val)) book.paymentModes.push(val);
         selectedPaymentMode = val;
+        editPaymentMode = val;
         saveDB();
         closeModal('optionModal');
         if (currentSubView === 'MODE_SETTINGS') renderPaymentModeSettingsUI();
         else if (currentSubView === 'ADD_ENTRY') renderAddEntryDynamicFields(book);
+        else if (currentSubView === 'EDIT_ENTRY') renderEditModePills(book);
         showToast('Payment mode added');
       } else if (optionModalMode === 'RENAME_MODE' && optionEditIndex > -1) {
         book.paymentModes[optionEditIndex] = val;
@@ -3306,6 +3856,7 @@
         book.members.push(val);
         logBookActivity(book, `Added member ${val}`);
         saveDB();
+        if (currentSubView === 'DETAIL') populateQuickFilterDropdowns();
         if (currentSubView === 'ACTIVITY') openBookActivityView();
       }
       closeModal('addMemberModal');
