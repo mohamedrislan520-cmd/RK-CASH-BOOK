@@ -22,6 +22,14 @@
       --green: #16a34a;
       --red: #ef4444;
     }
+    body.light-theme {
+      --bg: #f4f2f8;
+      --surface: #ffffff;
+      --surface-2: #ece8f5;
+      --border: #d8d1e8;
+      --text: #181421;
+      --muted: #5d5570;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 120px; }
 
@@ -86,7 +94,6 @@
 
     .app-wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
 
-    /* Cloud Status Pill */
     .cloud-pill {
       display: inline-flex;
       align-items: center;
@@ -103,7 +110,6 @@
     .cloud-pill.syncing { color: #facc15; }
     .cloud-pill.local { color: #b7a6ff; }
 
-    /* Top Business Bar */
     .biz-header {
       display: flex;
       justify-content: space-between;
@@ -133,7 +139,9 @@
       justify-content: center;
       font-size: 16px;
       flex-shrink: 0;
+      overflow: hidden;
     }
+    .biz-icon-box img { width: 100%; height: 100%; object-fit: cover; }
     .biz-name-line { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .biz-sub-line { font-size: 11.5px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -148,7 +156,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .icon-btn:hover { background: #2d263a; }
+    .icon-btn:hover { background: var(--surface); }
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -160,6 +168,19 @@
       cursor: pointer;
     }
     .btn-primary:hover { background: var(--accent-dark); }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     .btn-outline-accent {
       background: transparent;
       color: #b7a6ff;
@@ -728,7 +749,7 @@
       cursor: pointer;
     }
     .menu-row-card:hover { border-color: var(--accent); }
-    .menu-row-left { display: flex; align-items: center; gap: 12px; }
+    .menu-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .menu-icon {
       width: 36px;
       height: 36px;
@@ -750,6 +771,7 @@
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
     .status-pill-off {
       background: var(--surface-2);
@@ -775,25 +797,118 @@
       overflow: hidden;
       margin: 10px 0 6px;
     }
-    .progress-fill { height: 100%; background: var(--red); border-radius: 999px; }
-    .two-col-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .mini-box-card {
+    .progress-fill { height: 100%; background: var(--red); border-radius: 999px; transition: width 0.2s; }
+
+    /* Tabs & Profile / Team / Reminder extras */
+    .seg-tabs {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 4px;
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 2px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .seg-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .info-banner {
+      background: var(--accent-soft);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: #d6cfff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .logo-drop {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-drop img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-field-row {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .team-hero-card {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-radius: 18px;
+      padding: 16px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .watch-video-btn {
+      background: #121016;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .time-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .time-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
       text-align: center;
       cursor: pointer;
     }
-    .mini-box-card:hover { border-color: var(--accent); }
-    .promise-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; }
-    .promise-badge {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      color: var(--muted);
+    .time-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #d6cfff;
     }
 
     .radio-card {
@@ -1071,14 +1186,14 @@
     <div id="booksView">
       <div class="biz-header">
         <button class="biz-switch-btn" onclick="openBusinessModal()">
-          <div class="biz-icon-box">🏢</div>
+          <div class="biz-icon-box" id="headerBizIconBox">🏢</div>
           <div>
             <div class="biz-name-line"><span id="activeBizName">DAY BOOK</span> <span>⌄</span></div>
             <div class="biz-sub-line">Tap to switch business</div>
           </div>
         </button>
         <div class="header-actions">
-          <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openCloudSyncModal()" title="Cloud Sync &amp; Restore on Another Phone">
+          <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openDataBackupView()" title="Cloud Sync & Restore">
             <span id="cloudStatusText">☁️ Cloud Setup</span>
           </button>
           <button class="icon-btn" onclick="openChangePinModal()" title="Change 4-digit PIN">🔑</button>
@@ -1115,13 +1230,13 @@
           </div>
         </div>
         <div class="detail-actions">
-          <button class="icon-btn" onclick="openAddMemberModal()" title="Add Member">👤+</button>
+          <button class="icon-btn" onclick="openBusinessTeamView()" title="Business Team">👤+</button>
           <button class="icon-btn" onclick="openReportView()" title="PDF / Reports">PDF</button>
           <button class="icon-btn" onclick="toggleMoreMenu(event)" title="More Options">⋮</button>
           <div class="more-menu" id="bookMoreMenu">
             <button class="more-item" onclick="closeMoreMenu(); openBookSettingsView();">📖 Book Settings</button>
             <button class="more-item" onclick="closeMoreMenu(); openBookActivityView();">🕒 Book Activity</button>
-            <button class="more-item" onclick="closeMoreMenu(); openCloudSyncModal();">☁️ Cloud Sync / Restore</button>
+            <button class="more-item" onclick="closeMoreMenu(); openDataBackupView();">☁️ Data Backup &amp; Restore</button>
             <button class="more-item danger" onclick="closeMoreMenu(); deleteAllBookEntries();">🗑️ Delete All Entries</button>
             <button class="more-item" onclick="closeMoreMenu(); exportExcelReport();">📊 Excel Report</button>
           </div>
@@ -1168,7 +1283,7 @@
         </div>
         <div class="summary-sub-actions">
           <button type="button" class="summary-sub-btn reports-btn" onclick="openReportView()">📄 View reports</button>
-          <button type="button" class="summary-sub-btn coach-btn" onclick="openCoachSummary()">✨ Ask coach</button>
+          <button type="button" class="summary-sub-btn coach-btn" id="askCoachBtn" onclick="openCoachSummary()">✨ Ask coach</button>
         </div>
       </div>
 
@@ -1181,9 +1296,7 @@
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="backToBookDetail()">←</button>
-          <div class="detail-title">
-            <h1>Entry Details</h1>
-          </div>
+          <div class="detail-title"><h1>Entry Details</h1></div>
         </div>
         <div class="detail-actions">
           <span id="edCloudBadge" style="color:#4ade80; font-size:15px;" title="Cloud Synced">☁️✓</span>
@@ -1228,9 +1341,7 @@
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openEntryDetailsView(viewingEntryId)">←</button>
-          <div class="detail-title">
-            <h1>Edit Entry</h1>
-          </div>
+          <div class="detail-title"><h1>Edit Entry</h1></div>
         </div>
         <div class="detail-actions">
           <button class="icon-btn" style="color:#f87171;" onclick="deleteViewingEntry()" title="Delete Entry">🗑️</button>
@@ -1243,20 +1354,11 @@
       </div>
 
       <div class="datetime-row">
-        <div>
-          <label>Date</label>
-          <input type="date" id="editDateInput" />
-        </div>
-        <div>
-          <label>Time</label>
-          <input type="time" id="editTimeInput" />
-        </div>
+        <div><label>Date</label><input type="date" id="editDateInput" /></div>
+        <div><label>Time</label><input type="time" id="editTimeInput" /></div>
       </div>
 
-      <div class="field">
-        <label>Amount *</label>
-        <input type="number" step="any" id="editAmountInput" />
-      </div>
+      <div class="field"><label>Amount *</label><input type="number" step="any" id="editAmountInput" /></div>
 
       <div class="field" id="editContactGroup">
         <label>Contact (Customer/Supplier)</label>
@@ -1274,10 +1376,7 @@
       <button type="button" class="attach-btn" onclick="openAttachModal()">📎 Attach image or PDF</button>
       <div id="editAttachedPreviewBox" style="display:none; margin-bottom:12px;" class="attach-chip"></div>
 
-      <div class="field" id="editCatGroup">
-        <label>Category</label>
-        <select id="editCatSelect"></select>
-      </div>
+      <div class="field" id="editCatGroup"><label>Category</label><select id="editCatSelect"></select></div>
 
       <div class="field" id="editModeGroup">
         <label>Payment mode</label>
@@ -1309,20 +1408,11 @@
       </div>
 
       <div class="datetime-row">
-        <div>
-          <label>Date</label>
-          <input type="date" id="entryDateInput" />
-        </div>
-        <div>
-          <label>Time</label>
-          <input type="time" id="entryTimeInput" />
-        </div>
+        <div><label>Date</label><input type="date" id="entryDateInput" /></div>
+        <div><label>Time</label><input type="time" id="entryTimeInput" /></div>
       </div>
 
-      <div class="field">
-        <label>Amount *</label>
-        <input type="number" step="any" id="entryAmountInput" placeholder="0.00" />
-      </div>
+      <div class="field"><label>Amount *</label><input type="number" step="any" id="entryAmountInput" placeholder="0.00" /></div>
 
       <div class="field">
         <label>Remark</label>
@@ -1335,27 +1425,21 @@
       <button type="button" class="attach-btn" onclick="openAttachModal()">📎 Attach image or PDF</button>
       <div id="attachedPreviewBox" style="display:none; margin-bottom:12px;" class="attach-chip"></div>
 
-      <div class="field" id="entryCatGroup">
-        <label id="entryCatLabel">Category</label>
-        <select id="entryCatSelect"></select>
-      </div>
+      <div class="field" id="entryCatGroup"><label id="entryCatLabel">Category</label><select id="entryCatSelect"></select></div>
 
       <div class="field" id="entryModeGroup">
         <label id="entryModeLabel">Payment mode</label>
         <div class="mode-pills" id="entryModePills"></div>
       </div>
 
-      <div class="field" id="entryContactGroup">
-        <label id="entryContactLabel">Contact</label>
-        <select id="entryContactSelect"></select>
-      </div>
+      <div class="field" id="entryContactGroup"><label id="entryContactLabel">Contact</label><select id="entryContactSelect"></select></div>
 
       <div id="entryCustomFieldsContainer"></div>
 
       <button type="button" class="link-accent-btn" onclick="openEntryFieldSettingsView()">+ Add more fields</button>
     </div>
 
-    <!-- 4. ENTRY FIELD SETTINGS VIEW -->
+    <!-- 4. ENTRY FIELD SETTINGS & SUB-VIEWS -->
     <div id="entryFieldSettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
@@ -1368,141 +1452,65 @@
       </div>
 
       <div class="menu-row-card" onclick="openSpecificFieldSettings('contact')">
-        <div>
-          <strong>Contact</strong>
-          <small>Rename, delete, reorder, add new or hide</small>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="efsContactBadge" class="status-pill-off">OFF</span>
-          <span>›</span>
-        </div>
+        <div><strong>Contact</strong><small>Rename, delete, reorder, add new or hide</small></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span id="efsContactBadge" class="status-pill-off">OFF</span><span>›</span></div>
       </div>
 
       <div class="menu-row-card" onclick="openSpecificFieldSettings('category')">
-        <div>
-          <strong>Category</strong>
-          <small>Rename, delete, reorder, add new or hide</small>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="efsCategoryBadge" class="status-pill-on">ON</span>
-          <span>›</span>
-        </div>
+        <div><strong>Category</strong><small>Rename, delete, reorder, add new or hide</small></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span id="efsCategoryBadge" class="status-pill-on">ON</span><span>›</span></div>
       </div>
 
       <div class="menu-row-card" onclick="openSpecificFieldSettings('paymentMode')">
-        <div>
-          <strong>Payment mode</strong>
-          <small>Rename, delete, reorder, add new or hide</small>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="efsModeBadge" class="status-pill-on">ON</span>
-          <span>›</span>
-        </div>
+        <div><strong>Payment mode</strong><small>Rename, delete, reorder, add new or hide</small></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span id="efsModeBadge" class="status-pill-on">ON</span><span>›</span></div>
       </div>
 
       <div class="menu-row-card" onclick="openCustomFieldSettingsView()">
-        <div>
-          <strong>Custom Entry Fields</strong>
-          <small>Add, rename, delete and reorder new fields</small>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="efsCustomCountBadge" class="status-pill-off">0</span>
-          <span>›</span>
-        </div>
+        <div><strong>Custom Entry Fields</strong><small>Add, rename, delete and reorder new fields</small></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span id="efsCustomCountBadge" class="status-pill-off">0</span><span>›</span></div>
       </div>
     </div>
 
-    <!-- 4B. CATEGORY SETTINGS VIEW -->
     <div id="categorySettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
-          <div class="detail-title">
-            <h1>Category Settings</h1>
-            <p id="catSettingsBookName">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Category Settings</h1><p id="catSettingsBookName">DAY BOOK</p></div>
         </div>
       </div>
-
-      <div class="switch-card">
-        <strong>Show field</strong>
-        <button type="button" class="ios-switch" id="catShowSwitch" onclick="toggleFieldFlag('category', 'show')"></button>
-      </div>
-
-      <div class="switch-card">
-        <strong>Required field</strong>
-        <button type="button" class="ios-switch" id="catReqSwitch" onclick="toggleFieldFlag('category', 'required')"></button>
-      </div>
-
-      <button type="button" class="action-outline-card" onclick="openOptionModal('ADD_CATEGORY')">
-        <span>+</span>
-        <span>Add new Category</span>
-      </button>
-
-      <button type="button" class="action-outline-card" onclick="openImportScreen('CATEGORY')">
-        <span>⧉</span>
-        <span>Import from other books</span>
-      </button>
-
+      <div class="switch-card"><strong>Show field</strong><button type="button" class="ios-switch" id="catShowSwitch" onclick="toggleFieldFlag('category', 'show')"></button></div>
+      <div class="switch-card"><strong>Required field</strong><button type="button" class="ios-switch" id="catReqSwitch" onclick="toggleFieldFlag('category', 'required')"></button></div>
+      <button type="button" class="action-outline-card" onclick="openOptionModal('ADD_CATEGORY')"><span>+</span><span>Add new Category</span></button>
+      <button type="button" class="action-outline-card" onclick="openImportScreen('CATEGORY')"><span>⧉</span><span>Import from other books</span></button>
       <div class="panel-heading">Categories from this book</div>
       <div id="categoryListContainer"></div>
     </div>
 
-    <!-- 4C. PAYMENT MODE SETTINGS VIEW -->
     <div id="paymentModeSettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
-          <div class="detail-title">
-            <h1>Payment Mode Settings</h1>
-            <p id="modeSettingsBookName">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Payment Mode Settings</h1><p id="modeSettingsBookName">DAY BOOK</p></div>
         </div>
       </div>
-
-      <div class="switch-card">
-        <strong>Show field</strong>
-        <button type="button" class="ios-switch" id="modeShowSwitch" onclick="toggleFieldFlag('paymentMode', 'show')"></button>
-      </div>
-
-      <div class="switch-card">
-        <strong>Required field</strong>
-        <button type="button" class="ios-switch" id="modeReqSwitch" onclick="toggleFieldFlag('paymentMode', 'required')"></button>
-      </div>
-
-      <button type="button" class="action-outline-card" onclick="openOptionModal('ADD_MODE')">
-        <span>+</span>
-        <span>Add new Payment Mode</span>
-      </button>
-
-      <button type="button" class="action-outline-card" onclick="openImportScreen('MODE')">
-        <span>⧉</span>
-        <span>Import from other books</span>
-      </button>
-
+      <div class="switch-card"><strong>Show field</strong><button type="button" class="ios-switch" id="modeShowSwitch" onclick="toggleFieldFlag('paymentMode', 'show')"></button></div>
+      <div class="switch-card"><strong>Required field</strong><button type="button" class="ios-switch" id="modeReqSwitch" onclick="toggleFieldFlag('paymentMode', 'required')"></button></div>
+      <button type="button" class="action-outline-card" onclick="openOptionModal('ADD_MODE')"><span>+</span><span>Add new Payment Mode</span></button>
+      <button type="button" class="action-outline-card" onclick="openImportScreen('MODE')"><span>⧉</span><span>Import from other books</span></button>
       <div class="panel-heading">Payment Modes from this book</div>
       <div id="paymentModeListContainer"></div>
     </div>
 
-    <!-- 4D. CONTACT SETTINGS VIEW -->
     <div id="contactSettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
-          <div class="detail-title">
-            <h1>Contact Settings</h1>
-            <p id="contactSettingsBookName">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Contact Settings</h1><p id="contactSettingsBookName">DAY BOOK</p></div>
         </div>
       </div>
-
-      <div class="switch-card">
-        <strong>Show field</strong>
-        <button type="button" class="ios-switch" id="contactShowSwitch" onclick="toggleFieldFlag('contact', 'show')"></button>
-      </div>
-
+      <div class="switch-card"><strong>Show field</strong><button type="button" class="ios-switch" id="contactShowSwitch" onclick="toggleFieldFlag('contact', 'show')"></button></div>
       <div id="contactListContainer"></div>
-
       <div id="contactEmptyBlock" style="margin-top:16px;">
         <div class="empty-state" style="border:none; background:transparent; padding:22px 10px;">
           <div style="width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:#b7a6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:20px;">🏷️</div>
@@ -1510,39 +1518,22 @@
           <div style="font-size:12.5px;color:var(--muted);">Add new or import from other books</div>
         </div>
       </div>
-
       <button type="button" class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAddContactView()">+ Add new</button>
-      <button type="button" class="action-outline-card" style="justify-content:center; margin-top:10px;" onclick="openImportScreen('CONTACT')">
-        <span>⧉</span>
-        <span>Import from other books</span>
-      </button>
+      <button type="button" class="action-outline-card" style="justify-content:center; margin-top:10px;" onclick="openImportScreen('CONTACT')"><span>⧉</span><span>Import from other books</span></button>
     </div>
 
-    <!-- 4D-2. ADD CONTACT VIEW -->
     <div id="addContactView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openSpecificFieldSettings('contact')">←</button>
-          <div class="detail-title">
-            <h1>Add Contact</h1>
-            <p>Add manually or from phone contacts</p>
-          </div>
+          <div class="detail-title"><h1>Add Contact</h1><p>Add manually or from phone contacts</p></div>
         </div>
       </div>
-
       <div class="menu-row-card" onclick="openManualContactModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">👤+</div>
-          <div>
-            <strong>Add manually</strong>
-            <small>Enter name and add</small>
-          </div>
-        </div>
+        <div class="menu-row-left"><div class="menu-icon">👤+</div><div><strong>Add manually</strong><small>Enter name and add</small></div></div>
         <span>›</span>
       </div>
-
       <div style="text-align:center; font-size:12.5px; color:var(--muted); margin:18px 0 12px;">Or</div>
-
       <div class="card-panel" style="text-align:center; padding:22px 16px;">
         <strong style="font-size:15px; display:block; margin-bottom:6px;">Add Quickly from Contacts</strong>
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">Give us contact permissions</p>
@@ -1550,127 +1541,79 @@
       </div>
     </div>
 
-    <!-- 4D-3. IMPORT CONTACTS / CATEGORIES / PAYMENT MODES VIEW -->
     <div id="importFromBooksView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="backFromImportScreen()">←</button>
-          <div class="detail-title">
-            <h1 id="importScreenTitle">Import Contacts</h1>
-            <p id="importScreenSubtitle">Select a book to import Contacts from</p>
-          </div>
+          <div class="detail-title"><h1 id="importScreenTitle">Import Contacts</h1><p id="importScreenSubtitle">Select a book to import Contacts from</p></div>
         </div>
-        <div class="detail-actions">
-          <button class="icon-btn" onclick="toggleImportSearch()">🔍</button>
-        </div>
+        <div class="detail-actions"><button class="icon-btn" onclick="toggleImportSearch()">🔍</button></div>
       </div>
-
       <input type="text" id="importBookSearchInput" class="search-box" placeholder="Search book..." style="display:none;" oninput="renderImportBooksList()" />
-
       <div id="importBooksListContainer"></div>
-
-      <div style="margin-top:16px;">
-        <button type="button" class="btn-primary" id="importNextBtn" style="width:100%; opacity:0.65;" onclick="applyImportFromSelectedBook()">Next</button>
-      </div>
+      <div style="margin-top:16px;"><button type="button" class="btn-primary" id="importNextBtn" style="width:100%; opacity:0.65;" onclick="applyImportFromSelectedBook()">Next</button></div>
     </div>
 
-    <!-- 4E. CUSTOM ENTRY FIELD SETTINGS VIEW -->
     <div id="customFieldSettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
-          <div class="detail-title">
-            <h1>Custom Entry Field Settings</h1>
-            <p>You can add upto 5 custom fields for this book</p>
-          </div>
+          <div class="detail-title"><h1>Custom Entry Field Settings</h1><p>You can add upto 5 custom fields for this book</p></div>
         </div>
       </div>
-
       <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
         You can add upto 5 custom fields for this book<br/>
         <span id="customFieldsCountLabel">Custom fields in this book (0)</span>
       </div>
-
       <div id="customFieldsManageList"></div>
     </div>
 
-    <!-- 4E-2. ADD / EDIT CUSTOM FIELD VIEW -->
     <div id="addCustomFieldView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openCustomFieldSettingsView()">←</button>
-          <div class="detail-title">
-            <h1 id="acfHeading">Add custom field</h1>
-            <p>Configure field name, requirement &amp; input type</p>
-          </div>
+          <div class="detail-title"><h1 id="acfHeading">Add custom field</h1><p>Configure field name, requirement &amp; input type</p></div>
         </div>
       </div>
-
-      <div class="field">
-        <label>Name</label>
-        <input type="text" id="acfNameInput" placeholder="Enter field name..." />
-      </div>
-
+      <div class="field"><label>Name</label><input type="text" id="acfNameInput" placeholder="Enter field name..." /></div>
       <div style="display:flex; gap:18px; align-items:center; margin:14px 0 18px;">
         <div class="radio-row-choice" id="acfReqRadio" style="margin-bottom:0; flex:1;" onclick="setAcfRequirement(true)">
-          <div class="radio-circle"></div>
-          <strong style="font-size:13.5px;">Required</strong>
+          <div class="radio-circle"></div><strong style="font-size:13.5px;">Required</strong>
         </div>
         <div class="radio-row-choice selected" id="acfOptRadio" style="margin-bottom:0; flex:1;" onclick="setAcfRequirement(false)">
-          <div class="radio-circle"></div>
-          <strong style="font-size:13.5px;">Optional</strong>
+          <div class="radio-circle"></div><strong style="font-size:13.5px;">Optional</strong>
         </div>
       </div>
-
-      <div class="switch-card">
-        <strong>Enable Field</strong>
-        <button type="button" class="ios-switch on" id="acfEnabledSwitch" onclick="toggleAcfEnabled()"></button>
-      </div>
-
+      <div class="switch-card"><strong>Enable Field</strong><button type="button" class="ios-switch on" id="acfEnabledSwitch" onclick="toggleAcfEnabled()"></button></div>
       <div class="menu-row-card" onclick="openInputTypeModal()">
-        <div>
-          <strong style="font-size:14px;">Input Type</strong>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="color:var(--muted); font-size:13.5px;" id="acfInputTypeDisplay">Text</span>
-          <span>▾</span>
-        </div>
+        <div><strong style="font-size:14px;">Input Type</strong></div>
+        <div style="display:flex; align-items:center; gap:8px;"><span style="color:var(--muted); font-size:13.5px;" id="acfInputTypeDisplay">Text</span><span>▾</span></div>
       </div>
-
       <button type="button" class="btn-primary" id="acfSubmitBtn" style="width:100%; padding:13px; margin-top:14px;" onclick="saveCustomFieldForm()">Add</button>
     </div>
 
-    <!-- 5. BOOK ACTIVITY VIEW -->
+    <!-- 5. BOOK ACTIVITY & BOOK SETTINGS -->
     <div id="bookActivityView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="backToBookDetail()">←</button>
-          <div class="detail-title">
-            <h1>Book Activity</h1>
-            <p id="activityBookName">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Book Activity</h1><p id="activityBookName">DAY BOOK</p></div>
         </div>
       </div>
-
       <div id="activityEmptyState" class="empty-state" style="padding:44px 18px;">
         <div style="width:52px;height:52px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;">🕒</div>
         <strong style="color:var(--text);font-size:15px;display:block;margin-bottom:6px;">Book Activity is only available in Group Books</strong>
         <p style="font-size:13px;margin-bottom:18px;">Add members in the book to access book activity</p>
-        <button class="btn-primary" onclick="openAddMemberModal()">+ Add members</button>
+        <button class="btn-primary" onclick="openBusinessTeamView()">+ Add members</button>
       </div>
-
       <div id="activityFeedList" style="display:none;"></div>
     </div>
 
-    <!-- 6. BOOK SETTINGS VIEW -->
     <div id="bookSettingsView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="backToBookDetail()">←</button>
-          <div class="detail-title">
-            <h1>Book Settings</h1>
-            <p id="settingsBookSub">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Book Settings</h1><p id="settingsBookSub">DAY BOOK</p></div>
         </div>
         <div class="detail-actions">
           <button class="icon-btn" onclick="toggleSettingsMenu(event)">⋮</button>
@@ -1680,7 +1623,6 @@
           </div>
         </div>
       </div>
-
       <div class="card-panel">
         <label>Cashbook Name</label>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -1688,71 +1630,44 @@
           <button class="btn-outline-accent" onclick="renameActiveBook()">Rename</button>
         </div>
       </div>
-
       <div class="panel-heading">General Book Settings</div>
-
       <div class="menu-row-card" onclick="openEntryFieldSettingsView()">
-        <div class="menu-row-left">
-          <div class="menu-icon">⊞</div>
-          <div>
-            <strong>Entry Field Settings</strong>
-            <small>Category, Payment Mode, Contact, Custom fields</small>
-          </div>
-        </div>
+        <div class="menu-row-left"><div class="menu-icon">⊞</div><div><strong>Entry Field Settings</strong><small>Category, Payment Mode, Contact, Custom fields</small></div></div>
         <span>›</span>
       </div>
-
       <div class="menu-row-card" onclick="openBookActivityView()">
-        <div class="menu-row-left">
-          <div class="menu-icon">🕒</div>
-          <div>
-            <strong>Book Activity</strong>
-            <small>Stay updated on all the book activities</small>
-          </div>
-        </div>
+        <div class="menu-row-left"><div class="menu-icon">🕒</div><div><strong>Book Activity</strong><small>Stay updated on all the book activities</small></div></div>
         <span>›</span>
       </div>
-
       <div class="section-row" style="margin-top:16px;">
         <h2>Members</h2>
-        <span style="font-size:12.5px; color:#b7a6ff; font-weight:700; cursor:pointer;" onclick="showToast('Primary Admin: Full Access')">View Roles ›</span>
+        <span style="font-size:12.5px; color:#b7a6ff; font-weight:700; cursor:pointer;" onclick="openBusinessTeamView()">View Roles ›</span>
       </div>
-
       <div class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; align-items:center; gap:10px;">
             <div class="book-badge" style="width:38px; height:38px;">M</div>
-            <div>
-              <strong style="font-size:14px;">You</strong>
-              <div style="font-size:12px; color:var(--muted);" id="memberEmailText">mohamedrislan520@gmail.com</div>
-            </div>
+            <div><strong style="font-size:14px;" id="bookMemberName">Mohamed Rislan (You)</strong><div style="font-size:12px; color:var(--muted);" id="memberEmailText">mohamedrislan520@gmail.com</div></div>
           </div>
           <span class="role-badge">Primary Admin</span>
         </div>
       </div>
-
       <div class="card-panel">
         <strong style="font-size:14px; display:block; margin-bottom:4px;">Manage book with team</strong>
         <small style="color:var(--muted); display:block; margin-bottom:12px;">Add your employee members &amp; track entries</small>
-        <button class="btn-primary" style="width:100%;" onclick="openAddMemberModal()">+ Add members</button>
+        <button class="btn-primary" style="width:100%;" onclick="openBusinessTeamView()">+ Add members</button>
       </div>
     </div>
 
-    <!-- 7. GENERATE REPORT & PDF SETTINGS VIEWS -->
+    <!-- 7. REPORTS & PDF SETTINGS -->
     <div id="reportView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="backToBookDetail()">←</button>
-          <div class="detail-title">
-            <h1>Generate Report</h1>
-            <p id="reportBookSubtitle">DAY BOOK</p>
-          </div>
+          <div class="detail-title"><h1>Generate Report</h1><p id="reportBookSubtitle">DAY BOOK</p></div>
         </div>
-        <div class="detail-actions">
-          <button class="icon-btn" onclick="openPdfSettingsView()" title="PDF Settings">⚙️</button>
-        </div>
+        <div class="detail-actions"><button class="icon-btn" onclick="openPdfSettingsView()" title="PDF Settings">⚙️</button></div>
       </div>
-
       <div class="panel-heading">Filters</div>
       <div class="card-panel" style="padding:10px 14px;">
         <div class="field" style="margin-bottom:10px;">
@@ -1771,68 +1686,34 @@
             <option value="OUT">Cash Out (-)</option>
           </select>
         </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label>Category</label>
-          <select id="repCategory" onchange="renderReportPreview()"></select>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>Payment mode</label>
-          <select id="repMode" onchange="renderReportPreview()"></select>
-        </div>
+        <div class="field" style="margin-bottom:10px;"><label>Category</label><select id="repCategory" onchange="renderReportPreview()"></select></div>
+        <div class="field" style="margin-bottom:0;"><label>Payment mode</label><select id="repMode" onchange="renderReportPreview()"></select></div>
       </div>
-
       <div class="panel-heading">Select Report Type</div>
       <div id="reportTypeList">
         <div class="radio-card selected" data-rtype="ALL_ENTRIES" onclick="selectReportType('ALL_ENTRIES')">
-          <div class="radio-circle"></div>
-          <div>
-            <strong style="font-size:14px;">All Entries Report</strong>
-            <div style="font-size:12px; color:var(--muted);">List of all entries and details</div>
-          </div>
+          <div class="radio-circle"></div><div><strong style="font-size:14px;">All Entries Report</strong><div style="font-size:12px; color:var(--muted);">List of all entries and details</div></div>
         </div>
         <div class="radio-card" data-rtype="DAY_WISE" onclick="selectReportType('DAY_WISE')">
-          <div class="radio-circle"></div>
-          <div>
-            <strong style="font-size:14px;">Day-wise summary</strong>
-            <div style="font-size:12px; color:var(--muted);">Day-wise total in, out &amp; balance</div>
-          </div>
+          <div class="radio-circle"></div><div><strong style="font-size:14px;">Day-wise summary</strong><div style="font-size:12px; color:var(--muted);">Day-wise total in, out &amp; balance</div></div>
         </div>
         <div class="radio-card" data-rtype="CONTACT_WISE" onclick="selectReportType('CONTACT_WISE')">
-          <div class="radio-circle"></div>
-          <div>
-            <strong style="font-size:14px;">Contact-wise summary</strong>
-            <div style="font-size:12px; color:var(--muted);">Contact-wise total in, out &amp; balance</div>
-          </div>
+          <div class="radio-circle"></div><div><strong style="font-size:14px;">Contact-wise summary</strong><div style="font-size:12px; color:var(--muted);">Contact-wise total in, out &amp; balance</div></div>
         </div>
         <div class="radio-card" data-rtype="CATEGORY_WISE" onclick="selectReportType('CATEGORY_WISE')">
-          <div class="radio-circle"></div>
-          <div>
-            <strong style="font-size:14px;">Category-wise summary</strong>
-            <div style="font-size:12px; color:var(--muted);">Income &amp; expenses of all categories</div>
-          </div>
+          <div class="radio-circle"></div><div><strong style="font-size:14px;">Category-wise summary</strong><div style="font-size:12px; color:var(--muted);">Income &amp; expenses of all categories</div></div>
         </div>
         <div class="radio-card" data-rtype="PAYMENT_WISE" onclick="selectReportType('PAYMENT_WISE')">
-          <div class="radio-circle"></div>
-          <div>
-            <strong style="font-size:14px;">Payment Modes summary</strong>
-            <div style="font-size:12px; color:var(--muted);">Income &amp; expenses by all payment modes</div>
-          </div>
+          <div class="radio-circle"></div><div><strong style="font-size:14px;">Payment Modes summary</strong><div style="font-size:12px; color:var(--muted);">Income &amp; expenses by all payment modes</div></div>
         </div>
       </div>
-
       <div class="menu-row-card" onclick="openPdfSettingsView()">
-        <div>
-          <strong style="color:#b7a6ff;">Customize PDF Report</strong>
-          <small>Choose the columns to include.</small>
-        </div>
-        <span>›</span>
+        <div><strong style="color:#b7a6ff;">Customize PDF Report</strong><small>Choose the columns to include.</small></div><span>›</span>
       </div>
-
       <div style="display:grid; gap:10px; margin-top:12px;">
         <button class="btn-outline-accent" onclick="exportExcelReport()">⊞ Generate Excel</button>
         <button class="btn-primary" style="padding:13px;" onclick="generatePdfReport()">PDF Generate PDF</button>
       </div>
-
       <div class="report-preview-box" id="reportPreviewBox"></div>
     </div>
 
@@ -1840,38 +1721,29 @@
       <div class="detail-topbar">
         <div class="detail-left">
           <button class="icon-btn" onclick="openReportView()">←</button>
-          <div class="detail-title">
-            <h1>PDF Settings</h1>
-            <p>Customize report columns &amp; identity</p>
-          </div>
+          <div class="detail-title"><h1>PDF Settings</h1><p>Customize report columns &amp; identity</p></div>
         </div>
       </div>
-
       <div class="panel-heading">Business Identity</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Tap below to update your logo/name in settings</p>
-      <div class="card-panel" style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="openBusinessModal()">
-        <div class="biz-icon-box" style="width:42px; height:42px; font-size:18px;">🏢</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Tap below to update your logo/name in Business Profile</p>
+      <div class="card-panel" style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="openBusinessProfileView()">
+        <div class="biz-icon-box" id="pdfBizIconBox" style="width:42px; height:42px; font-size:18px;">🏢</div>
         <strong id="pdfBizNameLabel">DAY BOOK</strong>
       </div>
-
       <div class="panel-heading">Select columns you wish to include in `All Entries Report`</div>
       <div id="pdfColumnsContainer"></div>
-
       <div class="panel-heading">Other options</div>
       <div id="pdfOtherOptionsContainer"></div>
-
       <button class="btn-primary" style="width:100%; padding:13px; margin-top:12px;" onclick="savePdfSettings()">Save</button>
     </div>
 
     <!-- 8. HELP TAB VIEW -->
     <div id="helpTabView" style="display:none;">
-      <div class="section-row" style="margin-top:6px;">
-        <h2>Help &amp; Support</h2>
-      </div>
+      <div class="section-row" style="margin-top:6px;"><h2>Help &amp; Support</h2></div>
       <div class="card-panel">
         <strong style="display:block; margin-bottom:6px;">Quick Guide</strong>
         <p style="font-size:13px; color:var(--muted); line-height:1.55;">
-          • Tap <strong>Cloud Setup</strong> at top right to set your Sync ID / Firebase URL &amp; restore backup on another phone.<br/>
+          • Tap <strong>Cloud Setup</strong> at top right or <strong>Settings → Data Backup</strong> to sync &amp; restore on another phone.<br/>
           • Tap <strong>Add to Home Screen</strong> to install this app on your phone home screen.<br/>
           • Every <strong>Save</strong> or <strong>Update</strong> automatically pushes data to the cloud.
         </p>
@@ -1880,89 +1752,373 @@
 
     <!-- 9. FULL SETTINGS TAB VIEW -->
     <div id="appSettingsTabView" style="display:none;">
-      <div class="section-row" style="margin-top:6px;">
-        <h2>Settings</h2>
-      </div>
+      <div class="section-row" style="margin-top:6px;"><h2>Settings</h2></div>
 
       <div class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; align-items:center; gap:12px;">
-            <div class="biz-icon-box" style="width:52px; height:52px; font-size:22px; border-radius:14px;">📷+</div>
+            <div class="biz-icon-box" id="settingsBizLogoBox" style="width:52px; height:52px; font-size:22px; border-radius:14px;">📷+</div>
             <div>
               <strong style="font-size:15px;" id="settingsBizTitle">DAY BOOK</strong>
-              <div style="font-size:12px; color:#f87171; margin-top:2px;">⚠ Incomplete business profile</div>
+              <div style="font-size:12px; color:#f87171; margin-top:2px;" id="settingsProfileStatus">⚠ Incomplete business profile</div>
             </div>
           </div>
-          <button class="icon-btn" onclick="openBusinessModal()">✎</button>
+          <button class="icon-btn" onclick="openBusinessProfileView()">✎</button>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" style="width:32.5%;"></div>
+          <div class="progress-fill" id="settingsStrengthBar" style="width:32.5%;"></div>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:12px;">
-          <span>Profile Strength: Low</span>
-          <span>32.5%</span>
+          <span id="settingsStrengthLabel">Profile Strength: Low</span>
+          <span id="settingsStrengthPct">32.5%</span>
         </div>
-        <button class="btn-primary" style="width:100%;" onclick="openBusinessModal()">Add missing details &nbsp;&rsaquo;</button>
+        <button class="btn-primary" style="width:100%;" onclick="openBusinessProfileView()">Add missing details &nbsp;&rsaquo;</button>
       </div>
 
-      <div class="menu-row-card" onclick="openCloudSyncModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">☁️</div>
-          <div>
-            <strong>Auto Cloud Backup &amp; Other Phone Login</strong>
-            <small id="settingsCloudSummary">Configure Firebase / Sync ID &amp; pull backup</small>
-          </div>
-        </div>
+      <div class="menu-row-card" onclick="openBusinessTeamView()">
+        <div class="menu-row-left"><div class="menu-icon">👥</div><div><strong>Business Team</strong><small>Primary Admin, team members &amp; roles</small></div></div>
+        <span>›</span>
+      </div>
+
+      <div class="menu-row-card" onclick="openBusinessSettingsView()">
+        <div class="menu-row-left"><div class="menu-icon">🏢</div><div><strong>Business Settings</strong><small>AI Coach, Business Profile, Admin, Delete</small></div></div>
+        <span>›</span>
+      </div>
+
+      <div class="menu-row-card" onclick="openAppSettingsView()">
+        <div class="menu-row-left"><div class="menu-icon">⚙️</div><div><strong>App Settings</strong><small>Data Backup, App Lock, Reminder, Theme</small></div></div>
         <span>›</span>
       </div>
 
       <div class="menu-row-card" onclick="openInstallHelpModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">📲</div>
-          <div>
-            <strong>Install as Home Screen App</strong>
-            <small>Add to iPhone / Android home screen</small>
-          </div>
-        </div>
+        <div class="menu-row-left"><div class="menu-icon">📲</div><div><strong>Install as Home Screen App</strong><small>Add to iPhone / Android home screen</small></div></div>
         <span>›</span>
       </div>
 
       <div class="menu-row-card" onclick="openChangePinModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">🔑</div>
-          <div>
-            <strong>4-Digit PIN Lock</strong>
-            <small>Change or lock your private PIN</small>
-          </div>
-        </div>
-        <span>›</span>
-      </div>
-
-      <div class="menu-row-card" onclick="openProfileModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">👤</div>
-          <div>
-            <strong>Your Profile</strong>
-            <small id="profileSubSummary">Name, Mobile Number, Email</small>
-          </div>
-        </div>
+        <div class="menu-row-left"><div class="menu-icon">🔑</div><div><strong>4-Digit PIN Lock</strong><small>Change or lock your private PIN</small></div></div>
         <span>›</span>
       </div>
 
       <div class="menu-row-card" onclick="lockAppNow()">
-        <div class="menu-row-left">
-          <span style="color:#f87171; font-size:16px;">↪</span>
-          <strong style="color:#f87171;">Logout / Lock</strong>
-        </div>
+        <div class="menu-row-left"><span style="color:#f87171; font-size:16px;">↪</span><strong style="color:#f87171;">Logout / Lock</strong></div>
       </div>
 
       <div class="menu-row-card" onclick="resetAllAppData()">
-        <div class="menu-row-left">
-          <span style="color:#f87171; font-size:16px;">🗑️</span>
-          <strong style="color:#f87171;">Reset Local Data</strong>
+        <div class="menu-row-left"><span style="color:#f87171; font-size:16px;">🗑️</span><strong style="color:#f87171;">Reset Local Data</strong></div>
+      </div>
+    </div>
+
+    <!-- 10. BUSINESS PROFILE VIEW -->
+    <div id="businessProfileView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="switchMainNav('SETTINGS')">←</button>
+          <div class="detail-title"><h1>Business Profile</h1></div>
+        </div>
+      </div>
+
+      <div class="progress-track" style="margin-top:0;"><div class="progress-fill" id="bpStrengthBar" style="width:32.5%;"></div></div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:10px;">
+        <span id="bpStrengthLabel">Profile Strength: Low</span>
+        <span id="bpStrengthPct">32.5%</span>
+      </div>
+
+      <div class="info-banner">
+        <span>ⓘ</span>
+        <span id="bpIncompleteMsg">7 out of 10 fields are incomplete. Fill these to complete your profile</span>
+      </div>
+
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" id="bpTabBasics" onclick="setBpTab('BASICS')">Basics</button>
+        <button type="button" class="seg-tab" id="bpTabInfo" onclick="setBpTab('INFO')">Business Info</button>
+        <button type="button" class="seg-tab" id="bpTabComm" onclick="setBpTab('COMM')">Communication</button>
+      </div>
+
+      <div id="bpSectionBasics">
+        <div class="logo-upload-box" onclick="triggerLogoUpload()">
+          <div class="logo-drop" id="bpLogoDrop">📷+</div>
+          <div>
+            <strong style="color:#b7a6ff; font-size:14px;">Upload Business Logo</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">File Format: JPEG, PNG</div>
+          </div>
+        </div>
+        <input type="file" id="bpLogoInput" accept="image/jpeg,image/png,image/*" style="display:none;" onchange="handleLogoFile(event)" />
+
+        <div class="panel-heading">Basics</div>
+        <div class="profile-field-row" onclick="editBizProfileField('name', 'Business Name')">
+          <div><small style="color:var(--muted);">🏢 Business Name</small><strong id="bpValName">DAY BOOK</strong></div>
+          <span style="color:#b7a6ff;">✎</span>
+        </div>
+        <div class="profile-field-row" onclick="editBizProfileField('address', 'Business address')">
+          <div><small style="color:var(--muted);">📍 Business address</small><strong id="bpValAddress">Add business location</strong></div>
+          <span style="color:#b7a6ff;">+</span>
+        </div>
+        <div class="profile-field-row" onclick="editBizProfileField('employeeSize', 'Employee Size')">
+          <div><small style="color:var(--muted);">👥 Employee Size</small><strong id="bpValEmp">Select no. of employee members</strong></div>
+          <span style="color:#b7a6ff;">+</span>
+        </div>
+      </div>
+
+      <div id="bpSectionInfo" style="margin-top:8px;">
+        <div class="panel-heading">Business Info</div>
+        <div class="profile-field-row" onclick="editBizProfileField('category', 'Business Category & Subcategory')">
+          <div><small style="color:var(--muted);">📦 Business Category &amp; Subcategory</small><strong id="bpValCat">Ex. Food, transport etc.</strong></div>
+          <span style="color:#b7a6ff;">+</span>
+        </div>
+        <div class="profile-field-row" onclick="editBizProfileField('businessType', 'Business Type')">
+          <div><small style="color:var(--muted);">🧩 Business Type</small><strong id="bpValType">Other</strong></div>
+          <span style="color:#b7a6ff;">✎</span>
+        </div>
+        <div class="profile-field-row" onclick="editBizProfileField('registrationType', 'Business registration type')">
+          <div><small style="color:var(--muted);">💼 Business registration type</small><strong id="bpValReg">Ex. Individual, Private Ltd. etc.</strong></div>
+          <span style="color:#b7a6ff;">+</span>
+        </div>
+      </div>
+
+      <div id="bpSectionComm" style="margin-top:8px;">
+        <div class="panel-heading">Communication</div>
+        <div class="profile-field-row" onclick="editBizProfileField('mobile', 'Business Mobile Number')">
+          <div><small style="color:var(--muted);">📞 Business Mobile Number</small><strong id="bpValMobile">Add mobile number</strong></div>
+          <span style="color:#b7a6ff;">+</span>
+        </div>
+        <div class="profile-field-row" onclick="editBizProfileField('email', 'Business email')">
+          <div><small style="color:var(--muted);">✉️ Business email</small><strong id="bpValEmail">mohamedrislan520@gmail.com</strong></div>
+          <span style="color:#b7a6ff;">✎</span>
         </div>
       </div>
     </div>
+
+    <!-- 11. BUSINESS TEAM VIEW -->
+    <div id="businessTeamView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="switchMainNav('SETTINGS')">←</button>
+          <div class="detail-title"><h1>Business Team</h1></div>
+        </div>
+        <div class="detail-actions">
+          <button class="icon-btn" onclick="showToast('Primary Admin can invite team members and assign roles')">?</button>
+        </div>
+      </div>
+
+      <div class="team-hero-card">
+        <div>
+          <strong style="font-size:15px; display:block;">How to add team members?</strong>
+          <small style="opacity:0.9; font-size:12.5px;">Add members &amp; assign roles</small><br/>
+          <button type="button" class="watch-video-btn" onclick="showToast('Tip: Tap + Add team member below to invite by email or phone')">▶ Watch Video</button>
+        </div>
+        <div style="font-size:40px;">👤+</div>
+      </div>
+
+      <div class="panel-heading" id="teamAdminCountLabel">Primary Admin/Admin (1)</div>
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="book-badge" style="width:42px; height:42px; background:#6d28d9; color:#fff;">M</div>
+            <div>
+              <strong style="font-size:14.5px;" id="teamOwnerName">Mohamed Rislan (You)</strong>
+              <div style="font-size:12px; color:var(--muted);" id="teamOwnerPhone">🪪 -</div>
+              <div style="font-size:12px; color:var(--muted);" id="teamOwnerEmail">✉️ mohamedrislan520@gmail.com</div>
+            </div>
+          </div>
+          <span class="role-badge">Primary Admin</span>
+        </div>
+      </div>
+
+      <div id="teamExtraMembersList"></div>
+
+      <div style="text-align:center; padding:18px 10px 24px;">
+        <strong style="font-size:15px; display:block; margin-bottom:4px;">Add members &amp; assign roles</strong>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Give access to limited features &amp; books</p>
+        <div style="font-size:36px; margin-bottom:12px;">👥</div>
+      </div>
+
+      <div class="menu-row-card" onclick="showToast('Roles: Primary Admin (Full), Admin (Manage Books), Staff (Entry Only)')">
+        <div class="menu-row-left"><span>ⓘ</span><strong>View roles &amp; permissions in detail</strong></div>
+        <span>›</span>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:14px; margin-top:8px;" onclick="openAddMemberModal()">+ Add team member</button>
+    </div>
+
+    <!-- 12. BUSINESS SETTINGS VIEW -->
+    <div id="businessSettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="switchMainNav('SETTINGS')">←</button>
+          <div class="detail-title"><h1>Business Settings</h1></div>
+        </div>
+      </div>
+
+      <div class="panel-heading">General</div>
+      <div class="switch-card">
+        <div class="menu-row-left">
+          <div class="menu-icon">✨</div>
+          <div><strong>AI Coach</strong><small>Enable/disable coach across business</small></div>
+        </div>
+        <button type="button" class="ios-switch on" id="aiCoachSwitch" onclick="toggleBusinessSetting('aiCoach')"></button>
+      </div>
+
+      <div class="menu-row-card" onclick="openBusinessProfileView()">
+        <div class="menu-row-left"><div class="menu-icon">🏢</div><div><strong>Business Profile</strong><small>Add or Edit Business details</small></div></div>
+        <span>›</span>
+      </div>
+
+      <div class="menu-row-card" onclick="changePrimaryAdminPrompt()">
+        <div class="menu-row-left"><div class="menu-icon">⇄</div><div><strong>Change Primary Admin</strong><small id="currentPrimaryAdminSub">Current Primary Admin: You</small></div></div>
+        <span>›</span>
+      </div>
+
+      <div class="menu-row-card" onclick="deleteActiveBusinessConfirm()">
+        <div class="menu-row-left"><div class="menu-icon" style="color:#f87171;">🗑️</div><strong style="color:#f87171;">Delete Business</strong></div>
+        <span>›</span>
+      </div>
+    </div>
+
+    <!-- 13. APP SETTINGS VIEW -->
+    <div id="appSettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="switchMainNav('SETTINGS')">←</button>
+          <div class="detail-title"><h1>App Settings</h1></div>
+        </div>
+      </div>
+
+      <div class="panel-heading">Data Security</div>
+      <div class="menu-row-card" onclick="openDataBackupView()">
+        <div class="menu-row-left"><div class="menu-icon">☁️</div><div><strong>Data Backup</strong><small id="appSetBackupSub">Auto cloud sync &amp; restore</small></div></div>
+        <span>›</span>
+      </div>
+
+      <div class="switch-card">
+        <div class="menu-row-left"><div class="menu-icon">🔒</div><strong>App Lock</strong></div>
+        <button type="button" class="ios-switch" id="appLockSwitch" onclick="toggleAppSetting('appLock')"></button>
+      </div>
+
+      <div class="panel-heading">Features</div>
+      <div class="switch-card">
+        <div class="menu-row-left"><div class="menu-icon">🔔</div><strong>Group Book Notifications</strong></div>
+        <button type="button" class="ios-switch" id="groupNotifSwitch" onclick="toggleAppSetting('groupBookNotifications')"></button>
+      </div>
+
+      <div class="panel-heading">General</div>
+      <div class="switch-card">
+        <div class="menu-row-left"><div class="menu-icon">📅</div><strong>Daily Entry Reminder</strong></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="icon-btn" style="padding:5px 9px; font-size:11.5px;" onclick="openDailyReminderView()">Set</button>
+          <button type="button" class="ios-switch on" id="dailyReminderSwitch" onclick="toggleAppSetting('dailyEntryReminder')"></button>
+        </div>
+      </div>
+
+      <div class="switch-card">
+        <div class="menu-row-left"><div class="menu-icon">🔔</div><strong>App Notifications</strong></div>
+        <button type="button" class="ios-switch on" id="appNotifSwitch" onclick="toggleAppSetting('appNotifications')"></button>
+      </div>
+
+      <div class="menu-row-card" onclick="cycleAppLanguage()">
+        <div class="menu-row-left"><div class="menu-icon">文A</div><strong>Change Language</strong></div>
+        <span style="color:var(--muted); font-size:13.5px;" id="appLangLabel">English</span>
+      </div>
+
+      <div class="switch-card">
+        <div class="menu-row-left"><div class="menu-icon">🌙</div><strong>Dark Theme</strong></div>
+        <button type="button" class="ios-switch on" id="darkThemeSwitch" onclick="toggleAppSetting('darkTheme')"></button>
+      </div>
+    </div>
+
+    <!-- 14. DATA BACKUP & CLOUD RESTORE VIEW -->
+    <div id="dataBackupView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openAppSettingsView()">←</button>
+          <div class="detail-title"><h1>Data Backup</h1></div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:14px;">
+          <div style="font-size:24px;">☁️</div>
+          <div>
+            <strong style="font-size:15px; display:block; margin-bottom:4px;">Automatic data backup</strong>
+            <p style="font-size:12.5px; color:var(--muted); line-height:1.5;">
+              Your data is automatically synced to cloud as long as you are connected to internet.
+            </p>
+          </div>
+        </div>
+
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Last sync time:</div>
+        <strong style="font-size:14px; display:block; margin-bottom:18px;" id="lastSyncTimeDisplay">21 Dec 2026, 2:49 PM</strong>
+
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">You can also sync your data manually</div>
+        <button type="button" class="btn-green" onclick="manualSyncNow()">↻ Sync now</button>
+      </div>
+
+      <div class="card-panel">
+        <strong style="font-size:14.5px; display:block; margin-bottom:10px;">Cloud Account &amp; Another Phone Restore</strong>
+        <div class="field">
+          <label>Firebase Realtime Database URL</label>
+          <input type="text" id="dbUrlField" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <div class="field">
+          <label>Your Sync ID / Email (Same on all phones)</label>
+          <input type="text" id="syncIdField" placeholder="mohamedrislan520@gmail.com" />
+        </div>
+        <div class="field">
+          <label>Sync Passkey / PIN</label>
+          <input type="password" id="syncPassField" placeholder="Enter your private sync key" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+          <button type="button" class="btn-outline-accent" onclick="pullFromCloudFromView()">⬇ Login &amp; Restore</button>
+          <button type="button" class="btn-primary" onclick="saveCloudFromView()">⬆ Save &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. DAILY ENTRY REMINDER VIEW -->
+    <div id="dailyReminderView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openAppSettingsView()">←</button>
+          <div class="detail-title"><h1>Daily entry reminder</h1></div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">🕒 Remind me at</div>
+        <div class="time-pill-grid">
+          <button type="button" class="time-pill" data-time="6:00 PM" onclick="pickReminderTime('6:00 PM')">6:00 PM</button>
+          <button type="button" class="time-pill" data-time="7:00 PM" onclick="pickReminderTime('7:00 PM')">7:00 PM</button>
+          <button type="button" class="time-pill active" data-time="8:00 PM" onclick="pickReminderTime('8:00 PM')">8:00 PM</button>
+          <button type="button" class="time-pill" data-time="9:00 PM" onclick="pickReminderTime('9:00 PM')">9:00 PM</button>
+          <button type="button" class="time-pill" data-time="Custom" onclick="pickReminderTime('Custom')">Custom ▾</button>
+        </div>
+        <div id="customReminderTimeWrap" style="display:none; margin-top:10px;">
+          <label>Custom Time</label>
+          <input type="time" id="customReminderTimeInput" value="20:00" />
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div style="font-size:14px; font-weight:700; margin-bottom:10px;">📅 Repeat on</div>
+        <div class="radio-row-choice selected" id="remRepeatEveryday" onclick="pickReminderRepeat('Everyday')">
+          <div class="radio-circle"></div><strong>Everyday</strong>
+        </div>
+        <div class="radio-row-choice" id="remRepeatCustom" onclick="pickReminderRepeat('Custom')">
+          <div class="radio-circle"></div><strong>Custom</strong>
+        </div>
+      </div>
+
+      <div class="card-panel" style="display:flex; align-items:center; gap:12px;">
+        <div class="menu-icon">🔔</div>
+        <div>
+          <strong style="font-size:14px;" id="remPreviewTitle">Everyday at 8:00 PM</strong>
+          <div style="font-size:12.5px; color:var(--muted);">“Did you record today’s cash?”</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:14px;" onclick="saveDailyReminder()">Save</button>
+    </div>
+
   </div>
 
   <!-- FIXED + ADD CUSTOM FIELD CTA -->
@@ -1993,58 +2149,16 @@
   <!-- BOTTOM MAIN NAV -->
   <div class="main-nav" id="mainNavBar">
     <div class="main-nav-inner">
-      <button class="nav-tab active" id="navCashbooks" onclick="switchMainNav('CASHBOOKS')">
-        <span>📖</span>
-        <span>Cashbooks</span>
-      </button>
-      <button class="nav-tab" id="navHelp" onclick="switchMainNav('HELP')">
-        <span>❓</span>
-        <span>Help</span>
-      </button>
-      <button class="nav-tab" id="navSettings" onclick="switchMainNav('SETTINGS')">
-        <span>⚙️</span>
-        <span>Settings</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- CLOUD SYNC & OTHER PHONE RESTORE MODAL -->
-  <div class="overlay" id="cloudSyncModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>☁️ Cloud Sync &amp; Restore</h3>
-        <button class="icon-btn" onclick="closeModal('cloudSyncModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Firebase Realtime Database URL (Ends with firebaseio.com)</label>
-        <input type="text" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
-      </div>
-      <div class="field">
-        <label>Your Sync ID / Email (Same on all phones)</label>
-        <input type="text" id="cloudSyncIdInput" placeholder="e.g. mohamedrislan520@gmail.com" />
-      </div>
-      <div class="field">
-        <label>Sync Passkey / PIN (Optional extra key)</label>
-        <input type="password" id="cloudSecretKeyInput" placeholder="Enter your private sync key" />
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-        <button type="button" class="btn-outline-accent" onclick="pullFromCloudNow()">⬇ Login &amp; Restore</button>
-        <button type="button" class="btn-primary" onclick="saveCloudConfigAndPush()">⬆ Save &amp; Push Now</button>
-      </div>
-      <p style="font-size:11.5px; color:var(--muted); margin-top:12px; line-height:1.5;">
-        • வேறொரு போனிலும் இதே <strong>Database URL</strong> மற்றும் <strong>Sync ID / Passkey</strong> கொடுத்து <strong>Login &amp; Restore</strong> அழுத்தினால் பழைய பேக்கப் முழுவதும் வந்துவிடும்.<br/>
-        • அதன் பிறகு எந்தப் போனில் Save செய்தாலும் ஆட்டோவாக கிளவுடில் சேவ் ஆகும்.
-      </p>
+      <button class="nav-tab active" id="navCashbooks" onclick="switchMainNav('CASHBOOKS')"><span>📖</span><span>Cashbooks</span></button>
+      <button class="nav-tab" id="navHelp" onclick="switchMainNav('HELP')"><span>❓</span><span>Help</span></button>
+      <button class="nav-tab" id="navSettings" onclick="switchMainNav('SETTINGS')"><span>⚙️</span><span>Settings</span></button>
     </div>
   </div>
 
   <!-- ADD TO HOME SCREEN GUIDE MODAL -->
   <div class="overlay" id="installHelpModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>📲 Add to Home Screen</h3>
-        <button class="icon-btn" onclick="closeModal('installHelpModal')">✕</button>
-      </div>
+      <div class="modal-head"><h3>📲 Add to Home Screen</h3><button class="icon-btn" onclick="closeModal('installHelpModal')">✕</button></div>
       <p style="font-size:13px; color:var(--muted); line-height:1.6;">
         <strong>iPhone (Safari):</strong> கீழே உள்ள <strong>Share (↑)</strong> பொத்தானை அழுத்தி, <strong>"Add to Home Screen"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.<br/><br/>
         <strong>Android (Chrome):</strong> மேல் வலது மூலையில் உள்ள <strong>⋮</strong> மெனுவை அழுத்தி, <strong>"Add to Home screen"</strong> / <strong>"Install app"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.
@@ -2056,37 +2170,18 @@
   <!-- ENTRY ACTIONS MODAL -->
   <div class="overlay" id="entryActionsModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>✕ &nbsp; Actions</h3>
-        <button class="icon-btn" onclick="closeModal('entryActionsModal')">✕</button>
-      </div>
+      <div class="modal-head"><h3>✕ &nbsp; Actions</h3><button class="icon-btn" onclick="closeModal('entryActionsModal')">✕</button></div>
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('MOVE')">
-        <span class="action-sheet-icon">↪</span>
-        <div>
-          <strong>Move Entry</strong>
-          <small>Entry will be moved to other book</small>
-        </div>
+        <span class="action-sheet-icon">↪</span><div><strong>Move Entry</strong><small>Entry will be moved to other book</small></div>
       </button>
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('COPY')">
-        <span class="action-sheet-icon">⧉</span>
-        <div>
-          <strong>Copy Entry</strong>
-          <small>Entry will stay in both books</small>
-        </div>
+        <span class="action-sheet-icon">⧉</span><div><strong>Copy Entry</strong><small>Entry will stay in both books</small></div>
       </button>
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('OPPOSITE')">
-        <span class="action-sheet-icon">±</span>
-        <div>
-          <strong>Copy Opposite Entry</strong>
-          <small>Cash In entry will be added as Cash out entry in other book and vice versa</small>
-        </div>
+        <span class="action-sheet-icon">±</span><div><strong>Copy Opposite Entry</strong><small>Cash In entry will be added as Cash out entry in other book and vice versa</small></div>
       </button>
       <button type="button" class="action-sheet-row danger" onclick="confirmDeleteEntryFromActions()">
-        <span class="action-sheet-icon">🗑️</span>
-        <div>
-          <strong>Delete Entry</strong>
-          <small>Entry will get deleted permanently. There is no way to recover</small>
-        </div>
+        <span class="action-sheet-icon">🗑️</span><div><strong>Delete Entry</strong><small>Entry will get deleted permanently. There is no way to recover</small></div>
       </button>
     </div>
   </div>
@@ -2094,10 +2189,7 @@
   <!-- TARGET BOOK MODAL -->
   <div class="overlay" id="targetBookModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3 id="targetBookModalTitle">Select Target Book</h3>
-        <button class="icon-btn" onclick="closeModal('targetBookModal')">✕</button>
-      </div>
+      <div class="modal-head"><h3 id="targetBookModalTitle">Select Target Book</h3><button class="icon-btn" onclick="closeModal('targetBookModal')">✕</button></div>
       <div id="targetBooksList"></div>
     </div>
   </div>
@@ -2105,18 +2197,9 @@
   <!-- ADD / RENAME OPTION MODAL -->
   <div class="overlay" id="optionModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3 id="optionModalTitle">Add Option</h3>
-        <button class="icon-btn" onclick="closeModal('optionModal')">✕</button>
-      </div>
-      <div class="field">
-        <label id="optionModalLabel">Name</label>
-        <input type="text" id="optionModalInput" placeholder="Enter name..." />
-      </div>
-      <div class="field" id="optionSecondaryField" style="display:none;">
-        <label id="optionSecondaryLabel">Phone / Note (Optional)</label>
-        <input type="text" id="optionSecondaryInput" placeholder="Optional phone number..." />
-      </div>
+      <div class="modal-head"><h3 id="optionModalTitle">Add Option</h3><button class="icon-btn" onclick="closeModal('optionModal')">✕</button></div>
+      <div class="field"><label id="optionModalLabel">Name</label><input type="text" id="optionModalInput" placeholder="Enter name..." /></div>
+      <div class="field" id="optionSecondaryField" style="display:none;"><label id="optionSecondaryLabel">Phone / Note (Optional)</label><input type="text" id="optionSecondaryInput" placeholder="Optional phone number..." /></div>
       <button class="btn-primary" style="width:100%;" onclick="submitOptionModal()">Save</button>
     </div>
   </div>
@@ -2124,23 +2207,11 @@
   <!-- SELECT INPUT TYPE MODAL -->
   <div class="overlay" id="inputTypeModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Select Input Type</h3>
-        <button class="icon-btn" onclick="closeModal('inputTypeModal')">✕</button>
-      </div>
+      <div class="modal-head"><h3>Select Input Type</h3><button class="icon-btn" onclick="closeModal('inputTypeModal')">✕</button></div>
       <div id="inputTypeChoicesList">
-        <div class="radio-row-choice selected" data-itype="Text" onclick="chooseInputType('Text')">
-          <div class="radio-circle"></div>
-          <strong style="font-size:14px;">Text</strong>
-        </div>
-        <div class="radio-row-choice" data-itype="Number" onclick="chooseInputType('Number')">
-          <div class="radio-circle"></div>
-          <strong style="font-size:14px;">Number</strong>
-        </div>
-        <div class="radio-row-choice" data-itype="Select (Dropdown)" onclick="chooseInputType('Select (Dropdown)')">
-          <div class="radio-circle"></div>
-          <strong style="font-size:14px;">Select (Dropdown)</strong>
-        </div>
+        <div class="radio-row-choice selected" data-itype="Text" onclick="chooseInputType('Text')"><div class="radio-circle"></div><strong style="font-size:14px;">Text</strong></div>
+        <div class="radio-row-choice" data-itype="Number" onclick="chooseInputType('Number')"><div class="radio-circle"></div><strong style="font-size:14px;">Number</strong></div>
+        <div class="radio-row-choice" data-itype="Select (Dropdown)" onclick="chooseInputType('Select (Dropdown)')"><div class="radio-circle"></div><strong style="font-size:14px;">Select (Dropdown)</strong></div>
       </div>
       <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="closeModal('inputTypeModal')">Done</button>
     </div>
@@ -2149,62 +2220,18 @@
   <!-- ATTACH IMAGE OR PDF MODAL -->
   <div class="overlay" id="attachModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Attach image or PDF</h3>
-        <button class="icon-btn" onclick="closeModal('attachModal')">✕</button>
-      </div>
-      <div class="menu-row-card" onclick="chooseAttachmentFile('image/*')">
-        <div class="menu-row-left">
-          <div class="menu-icon">📷</div>
-          <strong>Take photo using camera</strong>
-        </div>
-      </div>
-      <div class="menu-row-card" onclick="chooseAttachmentFile('image/*')">
-        <div class="menu-row-left">
-          <div class="menu-icon">🖼️</div>
-          <strong>Choose from gallery</strong>
-        </div>
-      </div>
-      <div class="menu-row-card" onclick="chooseAttachmentFile('application/pdf')">
-        <div class="menu-row-left">
-          <div class="menu-icon">📄</div>
-          <strong>Choose PDF</strong>
-        </div>
-      </div>
+      <div class="modal-head"><h3>Attach image or PDF</h3><button class="icon-btn" onclick="closeModal('attachModal')">✕</button></div>
+      <div class="menu-row-card" onclick="chooseAttachmentFile('image/*')"><div class="menu-row-left"><div class="menu-icon">📷</div><strong>Take photo using camera</strong></div></div>
+      <div class="menu-row-card" onclick="chooseAttachmentFile('image/*')"><div class="menu-row-left"><div class="menu-icon">🖼️</div><strong>Choose from gallery</strong></div></div>
+      <div class="menu-row-card" onclick="chooseAttachmentFile('application/pdf')"><div class="menu-row-left"><div class="menu-icon">📄</div><strong>Choose PDF</strong></div></div>
       <input type="file" id="hiddenAttachmentInput" style="display:none;" onchange="handleAttachmentSelected(event)" />
-    </div>
-  </div>
-
-  <!-- PROFILE MODAL -->
-  <div class="overlay" id="profileModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Your Profile</h3>
-        <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Your Name</label>
-        <input type="text" id="profileNameInput" />
-      </div>
-      <div class="field">
-        <label>Mobile Number</label>
-        <input type="text" id="profileMobileInput" />
-      </div>
-      <div class="field">
-        <label>Email</label>
-        <input type="email" id="profileEmailInput" />
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="saveProfileDetails()">Save Profile</button>
     </div>
   </div>
 
   <!-- SELECT BUSINESS MODAL -->
   <div class="overlay" id="businessModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Select Business</h3>
-        <button class="icon-btn" onclick="closeModal('businessModal')">✕</button>
-      </div>
+      <div class="modal-head"><h3>Select Business</h3><button class="icon-btn" onclick="closeModal('businessModal')">✕</button></div>
       <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Your businesses · Role: Primary Admin</p>
       <div id="businessListContainer"></div>
       <div class="field" style="margin-top:12px;">
@@ -2220,14 +2247,8 @@
   <!-- NEW BOOK MODAL -->
   <div class="overlay" id="newBookModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Create New Book</h3>
-        <button class="icon-btn" onclick="closeModal('newBookModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Book Name</label>
-        <input type="text" id="newBookName" placeholder="e.g. Style 1 shop, Day Book, My Commercial" />
-      </div>
+      <div class="modal-head"><h3>Create New Book</h3><button class="icon-btn" onclick="closeModal('newBookModal')">✕</button></div>
+      <div class="field"><label>Book Name</label><input type="text" id="newBookName" placeholder="e.g. Style 1 shop, Day Book, My Commercial" /></div>
       <button class="btn-primary" style="width:100%;" onclick="createBook()">Create &amp; Open Book</button>
     </div>
   </div>
@@ -2235,14 +2256,8 @@
   <!-- ADD MEMBER MODAL -->
   <div class="overlay" id="addMemberModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Add Member</h3>
-        <button class="icon-btn" onclick="closeModal('addMemberModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Member Email or Phone</label>
-        <input type="text" id="newMemberInput" placeholder="staff@example.com" />
-      </div>
+      <div class="modal-head"><h3>Add Team Member</h3><button class="icon-btn" onclick="closeModal('addMemberModal')">✕</button></div>
+      <div class="field"><label>Member Email or Phone</label><input type="text" id="newMemberInput" placeholder="staff@example.com" /></div>
       <button class="btn-primary" style="width:100%;" onclick="addTeamMember()">Invite Member</button>
     </div>
   </div>
@@ -2250,22 +2265,10 @@
   <!-- CHANGE PIN MODAL -->
   <div class="overlay" id="changePinModal">
     <div class="modal">
-      <div class="modal-head">
-        <h3>Change 4-Digit PIN</h3>
-        <button class="icon-btn" onclick="closeModal('changePinModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Current 4-Digit PIN</label>
-        <input type="password" inputmode="numeric" maxlength="4" id="oldPinInput" placeholder="••••" />
-      </div>
-      <div class="field">
-        <label>New 4-Digit PIN</label>
-        <input type="password" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="••••" />
-      </div>
-      <div class="field">
-        <label>Confirm New PIN</label>
-        <input type="password" inputmode="numeric" maxlength="4" id="confirmPinInput" placeholder="••••" />
-      </div>
+      <div class="modal-head"><h3>Change 4-Digit PIN</h3><button class="icon-btn" onclick="closeModal('changePinModal')">✕</button></div>
+      <div class="field"><label>Current 4-Digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldPinInput" placeholder="••••" /></div>
+      <div class="field"><label>New 4-Digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="••••" /></div>
+      <div class="field"><label>Confirm New PIN</label><input type="password" inputmode="numeric" maxlength="4" id="confirmPinInput" placeholder="••••" /></div>
       <button class="btn-primary" style="width:100%;" onclick="updatePin()">Update PIN</button>
     </div>
   </div>
@@ -2313,27 +2316,17 @@
       }
     })();
 
-    const STORAGE_KEY = 'rk_cashbook_pro_v8';
+    const STORAGE_KEY = 'rk_cashbook_pro_v9';
     const PIN_KEY = 'rk_cashbook_pin_v1';
     const CLOUD_CFG_KEY = 'rk_cashbook_cloud_cfg_v1';
 
-    /* =========================================================================
-       AUTO CLOUD SYNC & MULTI-PHONE RESTORE (FIREBASE REST / REALTIME DB)
-       ========================================================================= */
     let cloudSyncTimer = null;
-    let lastCloudSyncAt = '';
+    let lastCloudSyncAt = '21 Dec 2026, 2:49 PM';
 
     function getCloudConfig() {
-      try {
-        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}') || {};
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
-
-    function saveCloudConfigObj(cfg) {
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
-    }
+    function saveCloudConfigObj(cfg) { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); }
 
     function getCloudRecordUrl(cfg) {
       const base = String(cfg.dbUrl || '').trim().replace(/\/+$/, '');
@@ -2351,36 +2344,13 @@
         txt.textContent = stateText;
       }
       const edBadge = document.getElementById('edCloudBadge');
-      if (edBadge) {
-        edBadge.textContent = cls === 'synced' ? '☁️✓' : '☁️';
-      }
-      const sumEl = document.getElementById('settingsCloudSummary');
-      const cfg = getCloudConfig();
-      if (sumEl) {
-        sumEl.textContent = cfg.syncId
-          ? `Active: ${cfg.syncId}${lastCloudSyncAt ? ' · Last: ' + lastCloudSyncAt : ''}`
-          : 'Configure Firebase / Sync ID & pull backup';
-      }
-    }
+      if (edBadge) edBadge.textContent = cls === 'synced' ? '☁️✓' : '☁️';
 
-    function openCloudSyncModal() {
-      const cfg = getCloudConfig();
-      document.getElementById('cloudDbUrlInput').value = cfg.dbUrl || '';
-      document.getElementById('cloudSyncIdInput').value = cfg.syncId || db.profile.email || '';
-      document.getElementById('cloudSecretKeyInput').value = cfg.secretKey || '';
-      document.getElementById('cloudSyncModal').classList.add('open');
-    }
+      const lastEl = document.getElementById('lastSyncTimeDisplay');
+      if (lastEl) lastEl.textContent = lastCloudSyncAt;
 
-    async function saveCloudConfigAndPush() {
-      const dbUrl = (document.getElementById('cloudDbUrlInput').value || '').trim();
-      const syncId = (document.getElementById('cloudSyncIdInput').value || '').trim();
-      const secretKey = (document.getElementById('cloudSecretKeyInput').value || '').trim();
-      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
-
-      const cfg = { dbUrl, syncId, secretKey };
-      saveCloudConfigObj(cfg);
-      closeModal('cloudSyncModal');
-      await pushToCloudNow(true);
+      const subEl = document.getElementById('appSetBackupSub');
+      if (subEl) subEl.textContent = `Last sync: ${lastCloudSyncAt}`;
     }
 
     function scheduleAutoCloudPush() {
@@ -2416,7 +2386,7 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        lastCloudSyncAt = formatTime12(nowTime24());
+        lastCloudSyncAt = `${formatDateShortMonth(todayISO())}, ${formatTime12(nowTime24()).toUpperCase()}`;
         updateCloudBadgeUI('☁️ Cloud Saved', 'synced');
         if (showFeedback) showToast('Saved & synced to cloud');
       } catch (err) {
@@ -2425,12 +2395,8 @@
       }
     }
 
-    async function pullFromCloudNow() {
-      const dbUrl = (document.getElementById('cloudDbUrlInput').value || '').trim();
-      const syncId = (document.getElementById('cloudSyncIdInput').value || '').trim();
-      const secretKey = (document.getElementById('cloudSecretKeyInput').value || '').trim();
+    async function pullFromCloudByInputs(dbUrl, syncId, secretKey) {
       if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
-
       const cfg = { dbUrl, syncId, secretKey };
       saveCloudConfigObj(cfg);
       const url = getCloudRecordUrl(cfg);
@@ -2444,15 +2410,11 @@
           updateCloudBadgeUI('☁️ Ready', 'synced');
           return showToast('No backup found for this Sync ID yet');
         }
-
         db = cloudObj.data;
-        if (cloudObj.pin && /^\d{4}$/.test(String(cloudObj.pin))) {
-          localStorage.setItem(PIN_KEY, String(cloudObj.pin));
-        }
+        if (cloudObj.pin && /^\d{4}$/.test(String(cloudObj.pin))) localStorage.setItem(PIN_KEY, String(cloudObj.pin));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        lastCloudSyncAt = formatTime12(nowTime24());
+        lastCloudSyncAt = `${formatDateShortMonth(todayISO())}, ${formatTime12(nowTime24()).toUpperCase()}`;
         updateCloudBadgeUI('☁️ Restored', 'synced');
-        closeModal('cloudSyncModal');
         showToast('Backup restored from cloud!');
         switchMainNav('CASHBOOKS');
       } catch (err) {
@@ -2548,13 +2510,10 @@
       pinBuffer = '';
       document.getElementById('pinLockScreen').style.display = 'none';
       document.getElementById('mainAppWrap').style.display = 'block';
+      applyThemeFromSettings();
       refreshBarsVisibility();
       const cfg = getCloudConfig();
-      if (getCloudRecordUrl(cfg)) {
-        updateCloudBadgeUI('☁️ Cloud Ready', 'synced');
-      } else {
-        updateCloudBadgeUI('☁️ Cloud Setup', 'local');
-      }
+      updateCloudBadgeUI(getCloudRecordUrl(cfg) ? '☁️ Cloud Ready' : '☁️ Cloud Setup', getCloudRecordUrl(cfg) ? 'synced' : 'local');
       if (currentSubView === 'BOOKS') renderBooks();
     }
 
@@ -2638,9 +2597,40 @@
       };
     }
 
+    function makeBusiness(id, name, books) {
+      return {
+        id,
+        name,
+        profile: {
+          logoDataUrl: '',
+          address: '',
+          employeeSize: '',
+          category: '',
+          businessType: 'Other',
+          registrationType: '',
+          mobile: '',
+          email: 'mohamedrislan520@gmail.com'
+        },
+        businessSettings: {
+          aiCoach: true,
+          primaryAdmin: 'Mohamed Rislan (You)'
+        },
+        books
+      };
+    }
+
     const DEFAULT_DB = {
       activeBusinessId: 'biz_daybook',
-      profile: { name: 'You', mobile: '', email: 'mohamedrislan520@gmail.com' },
+      profile: { name: 'Mohamed Rislan', mobile: '', email: 'mohamedrislan520@gmail.com' },
+      appSettings: {
+        appLock: false,
+        groupBookNotifications: false,
+        dailyEntryReminder: true,
+        appNotifications: true,
+        language: 'English',
+        darkTheme: true,
+        reminder: { time: '8:00 PM', repeat: 'Everyday' }
+      },
       pdfSettings: {
         columns: {
           balance: true, remark: true, contactName: true, member: true,
@@ -2649,42 +2639,34 @@
         other: { nameAndMobile: true, appliedFilters: true }
       },
       businesses: [
-        {
-          id: 'biz_daybook',
-          name: 'DAY BOOK',
-          books: [
-            makeBook('b_daybook', 'DAY BOOK', '2026-12-01', '2026-12-20'),
-            makeBook('b_style1', 'Style 1 shop', '2026-11-21', '2026-11-21', {
-              categories: Array.from({ length: 16 }, (_, i) => i === 0 ? 'SHOP' : `Style Cat ${i}`),
-              modes: ['Cash', 'STYLE 1']
-            }),
-            makeBook('b_home', 'Others My Hme', '2026-05-01', '2026-06-10', {
-              categories: ['Home Meals'],
-              modes: ['Cash', 'Mels', 'Weast']
-            }),
-            makeBook('b_rdb', 'RDB', '2025-01-10', '2025-05-04', {
-              categories: [],
-              modes: Array.from({ length: 11 }, (_, i) => i === 0 ? 'DEPOSIT' : `RDB Mode ${i}`)
-            }),
-            makeBook('b_cargills', 'My Cargills', '2026-01-04', '2026-01-04', {
-              categories: [],
-              modes: ['Cash', 'Online']
-            }),
-            makeBook('b_sampath', 'My Sampath', '2026-10-10', '2026-12-05', {
-              categories: Array.from({ length: 6 }, (_, i) => i === 0 ? 'MY' : `Sampath Cat ${i}`),
-              modes: Array.from({ length: 9 }, (_, i) => i === 0 ? 'Cash' : `Sampath Mode ${i}`)
-            }),
-            makeBook('b_commercial', 'My Commercial', '2026-11-15', '2026-12-20', {
-              categories: Array.from({ length: 20 }, (_, i) => i === 0 ? 'SHOP' : `Commercial Cat ${i}`),
-              modes: Array.from({ length: 15 }, (_, i) => i === 0 ? 'Cash' : `Commercial Mode ${i}`)
-            })
-          ]
-        },
-        {
-          id: 'biz_bank',
-          name: 'My Bank transactions',
-          books: [makeBook('b_bank_1', 'Main Bank Book', '2026-01-01', '2026-12-01')]
-        }
+        makeBusiness('biz_daybook', 'DAY BOOK', [
+          makeBook('b_daybook', 'DAY BOOK', '2026-12-01', '2026-12-20'),
+          makeBook('b_style1', 'Style 1 shop', '2026-11-21', '2026-11-21', {
+            categories: Array.from({ length: 16 }, (_, i) => i === 0 ? 'SHOP' : `Style Cat ${i}`),
+            modes: ['Cash', 'STYLE 1']
+          }),
+          makeBook('b_home', 'Others My Hme', '2026-05-01', '2026-06-10', {
+            categories: ['Home Meals'],
+            modes: ['Cash', 'Mels', 'Weast']
+          }),
+          makeBook('b_rdb', 'RDB', '2025-01-10', '2025-05-04', {
+            categories: [],
+            modes: Array.from({ length: 11 }, (_, i) => i === 0 ? 'DEPOSIT' : `RDB Mode ${i}`)
+          }),
+          makeBook('b_cargills', 'My Cargills', '2026-01-04', '2026-01-04', {
+            categories: [],
+            modes: ['Cash', 'Online']
+          }),
+          makeBook('b_sampath', 'My Sampath', '2026-10-10', '2026-12-05', {
+            categories: Array.from({ length: 6 }, (_, i) => i === 0 ? 'MY' : `Sampath Cat ${i}`),
+            modes: Array.from({ length: 9 }, (_, i) => i === 0 ? 'Cash' : `Sampath Mode ${i}`)
+          }),
+          makeBook('b_commercial', 'My Commercial', '2026-11-15', '2026-12-20', {
+            categories: Array.from({ length: 20 }, (_, i) => i === 0 ? 'SHOP' : `Commercial Cat ${i}`),
+            modes: Array.from({ length: 15 }, (_, i) => i === 0 ? 'Cash' : `Commercial Mode ${i}`)
+          })
+        ]),
+        makeBusiness('biz_bank', 'My Bank transactions', [makeBook('b_bank_1', 'Main Bank Book', '2026-01-01', '2026-12-01')])
       ]
     };
 
@@ -2703,6 +2685,7 @@
 
     let optionModalMode = 'ADD_CATEGORY';
     let optionEditIndex = -1;
+    let editingBizFieldKey = '';
 
     let importKind = 'CONTACT';
     let selectedImportBookId = null;
@@ -2712,12 +2695,23 @@
     let acfEnabled = true;
     let acfInputType = 'Text';
 
+    let reminderDraftTime = '8:00 PM';
+    let reminderDraftRepeat = 'Everyday';
+
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.businesses) && parsed.businesses.length) return parsed;
+          if (parsed && Array.isArray(parsed.businesses) && parsed.businesses.length) {
+            parsed.businesses.forEach(b => {
+              b.profile = b.profile || { logoDataUrl: '', address: '', employeeSize: '', category: '', businessType: 'Other', registrationType: '', mobile: '', email: 'mohamedrislan520@gmail.com' };
+              b.businessSettings = b.businessSettings || { aiCoach: true, primaryAdmin: 'Mohamed Rislan (You)' };
+            });
+            parsed.appSettings = parsed.appSettings || DEFAULT_DB.appSettings;
+            parsed.appSettings.reminder = parsed.appSettings.reminder || { time: '8:00 PM', repeat: 'Everyday' };
+            return parsed;
+          }
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DB));
@@ -2753,7 +2747,9 @@
       'paymentModeSettingsView', 'contactSettingsView', 'addContactView',
       'importFromBooksView', 'customFieldSettingsView', 'addCustomFieldView',
       'bookActivityView', 'bookSettingsView', 'reportView', 'pdfSettingsView',
-      'helpTabView', 'appSettingsTabView'
+      'helpTabView', 'appSettingsTabView', 'businessProfileView',
+      'businessTeamView', 'businessSettingsView', 'appSettingsView',
+      'dataBackupView', 'dailyReminderView'
     ];
 
     function hideAllViews() {
@@ -2836,7 +2832,6 @@
       activeBookId = null;
       saveDB();
       closeModal('businessModal');
-      if (currentSubView === 'PDF_SETTINGS') document.getElementById('pdfBizNameLabel').textContent = getActiveBusiness().name;
       switchMainNav('CASHBOOKS');
       showToast(`Switched to ${getActiveBusiness().name}`);
     }
@@ -2844,11 +2839,7 @@
     function createBusiness() {
       const name = (document.getElementById('newBizNameInput').value || '').trim();
       if (!name) return showToast('Enter a business name');
-      const newBiz = {
-        id: 'biz_' + Date.now(),
-        name,
-        books: [makeBook('b_' + Date.now(), 'General Book', todayISO(), todayISO())]
-      };
+      const newBiz = makeBusiness('biz_' + Date.now(), name, [makeBook('b_' + Date.now(), 'General Book', todayISO(), todayISO())]);
       db.businesses.push(newBiz);
       db.activeBusinessId = newBiz.id;
       saveDB();
@@ -2867,9 +2858,20 @@
       return { totalIn, totalOut, netBalance: totalIn - totalOut };
     }
 
+    function syncBizLogoBox(elId, biz) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      if (biz.profile && biz.profile.logoDataUrl) {
+        box.innerHTML = `<img src="${biz.profile.logoDataUrl}" alt="Logo" />`;
+      } else {
+        box.textContent = elId === 'settingsBizLogoBox' ? '📷+' : '🏢';
+      }
+    }
+
     function renderBooks() {
       const biz = getActiveBusiness();
       document.getElementById('activeBizName').textContent = biz.name;
+      syncBizLogoBox('headerBizIconBox', biz);
       const q = (document.getElementById('bookSearch').value || '').trim().toLowerCase();
       const container = document.getElementById('booksContainer');
       const list = (biz.books || []).filter(b => b.name.toLowerCase().includes(q));
@@ -2955,9 +2957,12 @@
 
     function renderActiveBookHeader() {
       const book = getActiveBook();
+      const biz = getActiveBusiness();
       if (!book) return;
       document.getElementById('activeBookTitle').textContent = book.name;
       document.getElementById('activeBookMeta').textContent = 'Add Member, Book Activity etc';
+      const coachBtn = document.getElementById('askCoachBtn');
+      if (coachBtn) coachBtn.style.display = (biz.businessSettings && biz.businessSettings.aiCoach !== false) ? 'flex' : 'none';
     }
 
     function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('bookMoreMenu').classList.toggle('open'); }
@@ -3067,10 +3072,7 @@
       showToast(`Net: ${formatNum(st.netBalance)} · In: ${formatNum(st.totalIn)} · Out: ${formatNum(st.totalOut)}`);
     }
 
-    function quickVoiceEntry() {
-      openAddEntryScreen('OUT');
-      setTimeout(triggerVoiceRemark, 120);
-    }
+    function quickVoiceEntry() { openAddEntryScreen('OUT'); setTimeout(triggerVoiceRemark, 120); }
 
     /* ---------- ENTRY DETAILS, ACTIONS & EDIT ENTRY ---------- */
     function getEntryById(entryId) {
@@ -3098,8 +3100,7 @@
       tLbl.textContent = isIn ? 'Cash In' : 'Cash Out';
       tLbl.className = isIn ? 'pos' : 'neg';
 
-      document.getElementById('edDateTimeLabel').textContent =
-        `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
+      document.getElementById('edDateTimeLabel').textContent = `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
 
       const amtEl = document.getElementById('edAmountText');
       amtEl.textContent = formatNum(entry.amount);
@@ -3126,28 +3127,19 @@
       }
 
       document.getElementById('edCreatedByName').textContent = entry.member || 'You';
-      document.getElementById('edCreatedAtText').textContent =
-        `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
+      document.getElementById('edCreatedAtText').textContent = `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
     }
 
-    function openEntryActionsModal() {
-      if (!viewingEntryId) return;
-      document.getElementById('entryActionsModal').classList.add('open');
-    }
+    function openEntryActionsModal() { if (viewingEntryId) document.getElementById('entryActionsModal').classList.add('open'); }
 
     function prepareTransferEntry(actionType) {
       transferActionType = actionType;
       closeModal('entryActionsModal');
-
       const biz = getActiveBusiness();
       const currentBook = getActiveBook();
       const otherBooks = (biz.books || []).filter(b => b.id !== (currentBook && currentBook.id));
 
-      const titleMap = {
-        MOVE: 'Move Entry to Book',
-        COPY: 'Copy Entry to Book',
-        OPPOSITE: 'Copy Opposite Entry to Book'
-      };
+      const titleMap = { MOVE: 'Move Entry to Book', COPY: 'Copy Entry to Book', OPPOSITE: 'Copy Opposite Entry to Book' };
       document.getElementById('targetBookModalTitle').textContent = titleMap[actionType] || 'Select Target Book';
 
       const listEl = document.getElementById('targetBooksList');
@@ -3156,15 +3148,11 @@
       } else {
         listEl.innerHTML = otherBooks.map(tb => `
           <div class="biz-choice" onclick="executeTransferEntry('${tb.id}')">
-            <div>
-              <strong>${escapeHTML(tb.name)}</strong>
-              <div style="font-size:12px; color:var(--muted);">${(tb.entries || []).length} entries</div>
-            </div>
+            <div><strong>${escapeHTML(tb.name)}</strong><div style="font-size:12px; color:var(--muted);">${(tb.entries || []).length} entries</div></div>
             <span>›</span>
           </div>
         `).join('');
       }
-
       document.getElementById('targetBookModal').classList.add('open');
     }
 
@@ -3175,21 +3163,13 @@
       const targetBook = (biz.books || []).find(b => b.id === targetBookId);
       if (!sourceBook || !entry || !targetBook) return;
 
-      const nextType = transferActionType === 'OPPOSITE'
-        ? (entry.type === 'IN' ? 'OUT' : 'IN')
-        : entry.type;
-
-      const clonedEntry = {
-        ...JSON.parse(JSON.stringify(entry)),
-        id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        createdSeq: Date.now(),
-        type: nextType
-      };
+      const nextType = transferActionType === 'OPPOSITE' ? (entry.type === 'IN' ? 'OUT' : 'IN') : entry.type;
+      const clonedEntry = { ...JSON.parse(JSON.stringify(entry)), id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), createdSeq: Date.now(), type: nextType };
 
       targetBook.entries = targetBook.entries || [];
       targetBook.entries.push(clonedEntry);
       targetBook.updatedAt = todayISO();
-      logBookActivity(targetBook, `${transferActionType === 'OPPOSITE' ? 'Opposite entry' : 'Entry'} (${formatNum(entry.amount)}) received from ${sourceBook.name}`);
+      logBookActivity(targetBook, `Entry (${formatNum(entry.amount)}) received from ${sourceBook.name}`);
 
       if (transferActionType === 'MOVE') {
         sourceBook.entries = (sourceBook.entries || []).filter(e => e.id !== entry.id);
@@ -3199,22 +3179,16 @@
 
       saveDB();
       closeModal('targetBookModal');
-
       if (transferActionType === 'MOVE') {
         viewingEntryId = null;
         showToast(`Moved to ${targetBook.name} & synced`);
         backToBookDetail();
-      } else if (transferActionType === 'OPPOSITE') {
-        showToast(`Copied as ${nextType === 'IN' ? 'Cash In' : 'Cash Out'} to ${targetBook.name}`);
       } else {
-        showToast(`Copied to ${targetBook.name}`);
+        showToast(`${transferActionType === 'OPPOSITE' ? 'Copied opposite' : 'Copied'} to ${targetBook.name}`);
       }
     }
 
-    function confirmDeleteEntryFromActions() {
-      closeModal('entryActionsModal');
-      deleteViewingEntry();
-    }
+    function confirmDeleteEntryFromActions() { closeModal('entryActionsModal'); deleteViewingEntry(); }
 
     function shareCurrentEntry() {
       const entry = getEntryById(viewingEntryId);
@@ -3253,22 +3227,16 @@
       document.getElementById('editRemarkInput').value = entry.remark || '';
 
       const attBox = document.getElementById('editAttachedPreviewBox');
-      if (pendingAttachment) {
-        attBox.style.display = 'inline-block';
-        attBox.textContent = `📎 Attached: ${pendingAttachment}`;
-      } else {
-        attBox.style.display = 'none';
-      }
+      if (pendingAttachment) { attBox.style.display = 'inline-block'; attBox.textContent = `📎 Attached: ${pendingAttachment}`; }
+      else attBox.style.display = 'none';
 
       const conSel = document.getElementById('editContactSelect');
       const contacts = (book.contacts || []).map(c => typeof c === 'string' ? c : c.name);
-      conSel.innerHTML = `<option value="">Contact (Customer/Supplier)</option>` +
-        contacts.map(c => `<option value="${escapeAttr(c)}" ${c === entry.contact ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+      conSel.innerHTML = `<option value="">Contact (Customer/Supplier)</option>` + contacts.map(c => `<option value="${escapeAttr(c)}" ${c === entry.contact ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
 
       const catSel = document.getElementById('editCatSelect');
       const cats = book.categories || [];
-      catSel.innerHTML = `<option value="">Select Category</option>` +
-        cats.map(c => `<option value="${escapeAttr(c)}" ${c === entry.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+      catSel.innerHTML = `<option value="">Select Category</option>` + cats.map(c => `<option value="${escapeAttr(c)}" ${c === entry.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
 
       renderEditModePills(book);
       renderEditCustomFields(book, entry.customValues || {});
@@ -3299,22 +3267,13 @@
         `<button type="button" class="link-accent-btn" onclick="openOptionModal('ADD_MODE')">Show all or Add new ▾</button>`;
     }
 
-    function pickEditMode(m) {
-      editPaymentMode = m;
-      const book = getActiveBook();
-      if (book) renderEditModePills(book);
-    }
+    function pickEditMode(m) { editPaymentMode = m; const book = getActiveBook(); if (book) renderEditModePills(book); }
 
     function renderEditCustomFields(book, existingVals) {
       const cFields = (book.customFields || []).filter(cf => cf.enabled !== false);
       document.getElementById('editCustomFieldsContainer').innerHTML = cFields.map(cf => {
         const val = existingVals[cf.name] || '';
-        return `
-          <div class="field">
-            <label>${escapeHTML(cf.name)}${cf.required ? ' *' : ''}</label>
-            <input type="${cf.inputType === 'Number' ? 'number' : 'text'}" class="edit-custom-val" data-label="${escapeAttr(cf.name)}" value="${escapeAttr(val)}" />
-          </div>
-        `;
+        return `<div class="field"><label>${escapeHTML(cf.name)}${cf.required ? ' *' : ''}</label><input type="${cf.inputType === 'Number' ? 'number' : 'text'}" class="edit-custom-val" data-label="${escapeAttr(cf.name)}" value="${escapeAttr(val)}" /></div>`;
       }).join('');
     }
 
@@ -3331,14 +3290,11 @@
       const book = getActiveBook();
       const entry = getEntryById(viewingEntryId);
       if (!book || !entry) return;
-
       const amount = parseFloat(document.getElementById('editAmountInput').value);
       if (!amount || amount <= 0) return showToast('Enter a valid amount');
 
       const customValues = {};
-      document.querySelectorAll('.edit-custom-val').forEach(inp => {
-        customValues[inp.getAttribute('data-label')] = (inp.value || '').trim();
-      });
+      document.querySelectorAll('.edit-custom-val').forEach(inp => { customValues[inp.getAttribute('data-label')] = (inp.value || '').trim(); });
 
       entry.type = editEntryType;
       entry.date = document.getElementById('editDateInput').value || entry.date;
@@ -3435,40 +3391,13 @@
       const cFields = (book.customFields || []).filter(cf => cf.enabled !== false);
       document.getElementById('entryCustomFieldsContainer').innerHTML = cFields.map(cf => {
         const reqMark = cf.required ? ' *' : '';
-        if (cf.inputType === 'Number') {
-          return `
-            <div class="field">
-              <label>${escapeHTML(cf.name)}${reqMark}</label>
-              <input type="number" step="any" class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}" placeholder="Enter ${escapeAttr(cf.name)}" />
-            </div>
-          `;
-        }
-        if (cf.inputType === 'Select (Dropdown)') {
-          return `
-            <div class="field">
-              <label>${escapeHTML(cf.name)}${reqMark}</label>
-              <select class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}">
-                <option value="">Select ${escapeAttr(cf.name)}</option>
-                <option value="Option 1">Option 1</option>
-                <option value="Option 2">Option 2</option>
-              </select>
-            </div>
-          `;
-        }
-        return `
-          <div class="field">
-            <label>${escapeHTML(cf.name)}${reqMark}</label>
-            <input type="text" class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}" placeholder="Enter ${escapeAttr(cf.name)}" />
-          </div>
-        `;
+        if (cf.inputType === 'Number') return `<div class="field"><label>${escapeHTML(cf.name)}${reqMark}</label><input type="number" step="any" class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}" placeholder="Enter ${escapeAttr(cf.name)}" /></div>`;
+        if (cf.inputType === 'Select (Dropdown)') return `<div class="field"><label>${escapeHTML(cf.name)}${reqMark}</label><select class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}"><option value="">Select ${escapeAttr(cf.name)}</option><option value="Option 1">Option 1</option><option value="Option 2">Option 2</option></select></div>`;
+        return `<div class="field"><label>${escapeHTML(cf.name)}${reqMark}</label><input type="text" class="custom-entry-val" data-label="${escapeAttr(cf.name)}" data-required="${cf.required ? '1' : '0'}" placeholder="Enter ${escapeAttr(cf.name)}" /></div>`;
       }).join('');
     }
 
-    function selectPaymentMode(mode) {
-      selectedPaymentMode = mode;
-      const book = getActiveBook();
-      if (book) renderAddEntryDynamicFields(book);
-    }
+    function selectPaymentMode(mode) { selectedPaymentMode = mode; const book = getActiveBook(); if (book) renderAddEntryDynamicFields(book); }
 
     function triggerVoiceRemark() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3493,15 +3422,9 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       pendingAttachment = file.name;
-      if (currentSubView === 'EDIT_ENTRY') {
-        const box = document.getElementById('editAttachedPreviewBox');
-        box.textContent = `📎 Attached: ${file.name}`;
-        box.style.display = 'inline-block';
-      } else {
-        const box = document.getElementById('attachedPreviewBox');
-        box.textContent = `📎 Attached: ${file.name}`;
-        box.style.display = 'inline-block';
-      }
+      const targetBox = currentSubView === 'EDIT_ENTRY' ? document.getElementById('editAttachedPreviewBox') : document.getElementById('attachedPreviewBox');
+      targetBox.textContent = `📎 Attached: ${file.name}`;
+      targetBox.style.display = 'inline-block';
       showToast('File attached');
     }
 
@@ -3624,13 +3547,9 @@
         document.getElementById('addEntryView').style.display = 'block';
         refreshBarsVisibility();
         if (book) renderAddEntryDynamicFields(book);
-      } else if (fieldSettingsReturnView === 'EDIT_ENTRY' && viewingEntryId) {
-        openEditEntryView();
-      } else if (fieldSettingsReturnView === 'ENTRY_DETAILS' && viewingEntryId) {
-        openEntryDetailsView(viewingEntryId);
-      } else {
-        openBookSettingsView();
-      }
+      } else if (fieldSettingsReturnView === 'EDIT_ENTRY' && viewingEntryId) openEditEntryView();
+      else if (fieldSettingsReturnView === 'ENTRY_DETAILS' && viewingEntryId) openEntryDetailsView(viewingEntryId);
+      else openBookSettingsView();
     }
 
     function openSpecificFieldSettings(kind) {
@@ -3671,21 +3590,12 @@
       const book = getActiveBook();
       if (!book) return;
       document.getElementById('contactShowSwitch').classList.toggle('on', !!book.fieldConfig.contact.show);
-
       const contacts = book.contacts || [];
       document.getElementById('contactEmptyBlock').style.display = contacts.length ? 'none' : 'block';
       document.getElementById('contactListContainer').innerHTML = contacts.map((ct, idx) => {
         const name = typeof ct === 'string' ? ct : ct.name;
         const phone = typeof ct === 'string' ? '' : (ct.phone || '');
-        return `
-          <div class="item-reorder-row">
-            <div>
-              <strong style="font-size:14px;">${escapeHTML(name)}</strong>
-              ${phone ? `<div style="font-size:12px; color:var(--muted);">${escapeHTML(phone)}</div>` : ''}
-            </div>
-            <button type="button" class="del-link" onclick="deleteContactItem(${idx})">Delete</button>
-          </div>
-        `;
+        return `<div class="item-reorder-row"><div><strong style="font-size:14px;">${escapeHTML(name)}</strong>${phone ? `<div style="font-size:12px; color:var(--muted);">${escapeHTML(phone)}</div>` : ''}</div><button type="button" class="icon-btn" style="color:#f87171;" onclick="deleteContactItem(${idx})">Delete</button></div>`;
       }).join('');
     }
 
@@ -3698,15 +3608,11 @@
       showToast('Contact removed');
     }
 
-    function openAddContactView() {
-      hideAllViews();
-      currentSubView = 'ADD_CONTACT';
-      document.getElementById('addContactView').style.display = 'block';
-      refreshBarsVisibility();
-    }
+    function openAddContactView() { hideAllViews(); currentSubView = 'ADD_CONTACT'; document.getElementById('addContactView').style.display = 'block'; refreshBarsVisibility(); }
 
     function openManualContactModal() {
       optionModalMode = 'ADD_CONTACT';
+      editingBizFieldKey = '';
       document.getElementById('optionModalTitle').textContent = 'Add Contact Manually';
       document.getElementById('optionModalLabel').textContent = 'Contact Name';
       document.getElementById('optionModalInput').value = '';
@@ -3716,24 +3622,17 @@
       setTimeout(() => document.getElementById('optionModalInput').focus(), 50);
     }
 
-    function requestPhoneContactsDemo() {
-      openManualContactModal();
-      showToast('Enter contact name or select from contacts');
-    }
+    function requestPhoneContactsDemo() { openManualContactModal(); showToast('Enter contact name or select from contacts'); }
 
     function renderCategorySettingsUI() {
       const book = getActiveBook();
       if (!book) return;
       document.getElementById('catShowSwitch').classList.toggle('on', !!book.fieldConfig.category.show);
       document.getElementById('catReqSwitch').classList.toggle('on', !!book.fieldConfig.category.required);
-
       const list = book.categories || [];
       document.getElementById('categoryListContainer').innerHTML = list.map((cat, idx) => `
         <div class="item-reorder-row">
-          <div class="reorder-left">
-            <button type="button" class="drag-handle" onclick="moveItem('categories', ${idx}, -1)" title="Move Up">=</button>
-            <strong style="font-size:14px;">${escapeHTML(cat)}</strong>
-          </div>
+          <div class="reorder-left"><button type="button" class="drag-handle" onclick="moveItem('categories', ${idx}, -1)">=</button><strong style="font-size:14px;">${escapeHTML(cat)}</strong></div>
           <button type="button" class="dots-btn" onclick="toggleRowMenu(event, 'catMenu_${idx}')">⋮</button>
           <div class="item-menu-pop" id="catMenu_${idx}">
             <button class="more-item" onclick="openRenameOption('CATEGORY', ${idx})">Rename</button>
@@ -3750,14 +3649,10 @@
       if (!book) return;
       document.getElementById('modeShowSwitch').classList.toggle('on', !!book.fieldConfig.paymentMode.show);
       document.getElementById('modeReqSwitch').classList.toggle('on', !!book.fieldConfig.paymentMode.required);
-
       const list = book.paymentModes || [];
       document.getElementById('paymentModeListContainer').innerHTML = list.map((mode, idx) => `
         <div class="item-reorder-row">
-          <div class="reorder-left">
-            <button type="button" class="drag-handle" onclick="moveItem('paymentModes', ${idx}, -1)" title="Move Up">=</button>
-            <strong style="font-size:14px;">${escapeHTML(mode)}</strong>
-          </div>
+          <div class="reorder-left"><button type="button" class="drag-handle" onclick="moveItem('paymentModes', ${idx}, -1)">=</button><strong style="font-size:14px;">${escapeHTML(mode)}</strong></div>
           <button type="button" class="dots-btn" onclick="toggleRowMenu(event, 'modeMenu_${idx}')">⋮</button>
           <div class="item-menu-pop" id="modeMenu_${idx}">
             <button class="more-item" onclick="openRenameOption('MODE', ${idx})">Rename</button>
@@ -3781,9 +3676,7 @@
       const arr = book[arrKey] || [];
       const target = idx + delta;
       if (target < 0 || target >= arr.length) return;
-      const tmp = arr[idx];
-      arr[idx] = arr[target];
-      arr[target] = tmp;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
       saveDB();
       if (arrKey === 'categories') renderCategorySettingsUI();
       else if (arrKey === 'paymentModes') renderPaymentModeSettingsUI();
@@ -3804,6 +3697,7 @@
     function openOptionModal(mode) {
       optionModalMode = mode;
       optionEditIndex = -1;
+      editingBizFieldKey = '';
       document.getElementById('optionSecondaryField').style.display = 'none';
       document.getElementById('optionModalTitle').textContent = mode === 'ADD_CATEGORY' ? 'Add new Category' : 'Add new Payment Mode';
       document.getElementById('optionModalLabel').textContent = mode === 'ADD_CATEGORY' ? 'Category Name' : 'Payment Mode';
@@ -3816,6 +3710,7 @@
       const book = getActiveBook();
       if (!book) return;
       optionEditIndex = idx;
+      editingBizFieldKey = '';
       document.getElementById('optionSecondaryField').style.display = 'none';
       if (type === 'CATEGORY') {
         optionModalMode = 'RENAME_CATEGORY';
@@ -3832,50 +3727,49 @@
     }
 
     function submitOptionModal() {
-      const book = getActiveBook();
-      if (!book) return;
       const val = (document.getElementById('optionModalInput').value || '').trim();
       if (!val) return showToast('Please enter a name');
+
+      if (optionModalMode === 'EDIT_BIZ_FIELD') {
+        const biz = getActiveBusiness();
+        if (editingBizFieldKey === 'name') biz.name = val;
+        else biz.profile[editingBizFieldKey] = val;
+        if (editingBizFieldKey === 'email') db.profile.email = val;
+        saveDB();
+        closeModal('optionModal');
+        renderBusinessProfileUI();
+        showToast('Saved & synced');
+        return;
+      }
+
+      const book = getActiveBook();
+      if (!book) return;
 
       if (optionModalMode === 'ADD_CATEGORY') {
         book.categories = book.categories || [];
         if (!book.categories.includes(val)) book.categories.push(val);
-        saveDB();
-        closeModal('optionModal');
-        renderCategorySettingsUI();
-        showToast('Category added');
+        saveDB(); closeModal('optionModal'); renderCategorySettingsUI(); showToast('Category added');
       } else if (optionModalMode === 'RENAME_CATEGORY' && optionEditIndex > -1) {
         book.categories[optionEditIndex] = val;
-        saveDB();
-        closeModal('optionModal');
-        renderCategorySettingsUI();
-        showToast('Category renamed');
+        saveDB(); closeModal('optionModal'); renderCategorySettingsUI(); showToast('Category renamed');
       } else if (optionModalMode === 'ADD_MODE') {
         book.paymentModes = book.paymentModes || [];
         if (!book.paymentModes.includes(val)) book.paymentModes.push(val);
-        selectedPaymentMode = val;
-        editPaymentMode = val;
-        saveDB();
-        closeModal('optionModal');
+        selectedPaymentMode = val; editPaymentMode = val;
+        saveDB(); closeModal('optionModal');
         if (currentSubView === 'MODE_SETTINGS') renderPaymentModeSettingsUI();
         else if (currentSubView === 'ADD_ENTRY') renderAddEntryDynamicFields(book);
         else if (currentSubView === 'EDIT_ENTRY') renderEditModePills(book);
         showToast('Payment mode added');
       } else if (optionModalMode === 'RENAME_MODE' && optionEditIndex > -1) {
         book.paymentModes[optionEditIndex] = val;
-        saveDB();
-        closeModal('optionModal');
-        renderPaymentModeSettingsUI();
-        showToast('Payment mode renamed');
+        saveDB(); closeModal('optionModal'); renderPaymentModeSettingsUI(); showToast('Payment mode renamed');
       } else if (optionModalMode === 'ADD_CONTACT') {
         const phone = (document.getElementById('optionSecondaryInput').value || '').trim();
         book.contacts = book.contacts || [];
         book.contacts.push({ name: val, phone });
         book.fieldConfig.contact.show = true;
-        saveDB();
-        closeModal('optionModal');
-        openSpecificFieldSettings('contact');
-        showToast('Contact added');
+        saveDB(); closeModal('optionModal'); openSpecificFieldSettings('contact'); showToast('Contact added');
       }
     }
 
@@ -3885,7 +3779,6 @@
       selectedImportBookId = null;
       document.getElementById('importBookSearchInput').value = '';
       document.getElementById('importBookSearchInput').style.display = 'none';
-
       const titleMap = {
         CONTACT: ['Import Contacts', 'Select a book to import Contacts from'],
         CATEGORY: ['Import Categories', 'Select a book to import categories from'],
@@ -3893,7 +3786,6 @@
       };
       document.getElementById('importScreenTitle').textContent = titleMap[kind][0];
       document.getElementById('importScreenSubtitle').textContent = titleMap[kind][1];
-
       hideAllViews();
       currentSubView = 'IMPORT_BOOKS';
       document.getElementById('importFromBooksView').style.display = 'block';
@@ -3919,51 +3811,22 @@
       const biz = getActiveBusiness();
       const book = getActiveBook();
       const q = (document.getElementById('importBookSearchInput').value || '').trim().toLowerCase();
-
       const others = (biz.books || []).filter(b => b.id !== (book && book.id) && b.name.toLowerCase().includes(q));
       const wrap = document.getElementById('importBooksListContainer');
-
-      if (!others.length) {
-        wrap.innerHTML = `<div class="empty-state">No other books found.</div>`;
-        return;
-      }
+      if (!others.length) { wrap.innerHTML = `<div class="empty-state">No other books found.</div>`; return; }
 
       wrap.innerHTML = others.map(other => {
         let countText = '';
-        if (importKind === 'CONTACT') {
-          const n = (other.contacts || []).length;
-          countText = n ? `${n} ${n === 1 ? 'Contact' : 'Contacts'}` : 'No Contact';
-        } else if (importKind === 'CATEGORY') {
-          const n = (other.categories || []).length;
-          countText = n ? `${n} Categories` : 'No Categories';
-        } else {
-          const n = (other.paymentModes || []).length;
-          countText = n ? `${n} Payment Modes` : 'No Payment Modes';
-        }
-
+        if (importKind === 'CONTACT') { const n = (other.contacts || []).length; countText = n ? `${n} ${n === 1 ? 'Contact' : 'Contacts'}` : 'No Contact'; }
+        else if (importKind === 'CATEGORY') { const n = (other.categories || []).length; countText = n ? `${n} Categories` : 'No Categories'; }
+        else { const n = (other.paymentModes || []).length; countText = n ? `${n} Payment Modes` : 'No Payment Modes'; }
         const isSel = other.id === selectedImportBookId;
-        return `
-          <div class="import-book-row ${isSel ? 'selected' : ''}" onclick="pickImportSourceBook('${other.id}')">
-            <div class="radio-circle"></div>
-            <div>
-              <strong>${escapeHTML(other.name)}</strong>
-              <small>${countText}</small>
-            </div>
-          </div>
-        `;
+        return `<div class="import-book-row ${isSel ? 'selected' : ''}" onclick="pickImportSourceBook('${other.id}')"><div class="radio-circle"></div><div><strong>${escapeHTML(other.name)}</strong><small>${countText}</small></div></div>`;
       }).join('');
     }
 
-    function pickImportSourceBook(id) {
-      selectedImportBookId = id;
-      renderImportBooksList();
-      updateImportNextButton();
-    }
-
-    function updateImportNextButton() {
-      const btn = document.getElementById('importNextBtn');
-      btn.style.opacity = selectedImportBookId ? '1' : '0.65';
-    }
+    function pickImportSourceBook(id) { selectedImportBookId = id; renderImportBooksList(); updateImportNextButton(); }
+    function updateImportNextButton() { document.getElementById('importNextBtn').style.opacity = selectedImportBookId ? '1' : '0.65'; }
 
     function applyImportFromSelectedBook() {
       if (!selectedImportBookId) return showToast('Select a book first');
@@ -3971,73 +3834,42 @@
       const targetBook = getActiveBook();
       const sourceBook = (biz.books || []).find(b => b.id === selectedImportBookId);
       if (!targetBook || !sourceBook) return;
-
       let added = 0;
       if (importKind === 'CONTACT') {
         targetBook.contacts = targetBook.contacts || [];
         (sourceBook.contacts || []).forEach(c => {
           const name = typeof c === 'string' ? c : c.name;
-          if (!targetBook.contacts.some(x => (typeof x === 'string' ? x : x.name) === name)) {
-            targetBook.contacts.push(c);
-            added++;
-          }
+          if (!targetBook.contacts.some(x => (typeof x === 'string' ? x : x.name) === name)) { targetBook.contacts.push(c); added++; }
         });
       } else if (importKind === 'CATEGORY') {
         targetBook.categories = targetBook.categories || [];
-        (sourceBook.categories || []).forEach(c => {
-          if (!targetBook.categories.includes(c)) { targetBook.categories.push(c); added++; }
-        });
+        (sourceBook.categories || []).forEach(c => { if (!targetBook.categories.includes(c)) { targetBook.categories.push(c); added++; } });
       } else {
         targetBook.paymentModes = targetBook.paymentModes || [];
-        (sourceBook.paymentModes || []).forEach(m => {
-          if (!targetBook.paymentModes.includes(m)) { targetBook.paymentModes.push(m); added++; }
-        });
+        (sourceBook.paymentModes || []).forEach(m => { if (!targetBook.paymentModes.includes(m)) { targetBook.paymentModes.push(m); added++; } });
       }
-
       saveDB();
       showToast(added ? `Imported ${added} from ${sourceBook.name}` : `No new items in ${sourceBook.name}`);
       backFromImportScreen();
     }
 
     /* ---------- CUSTOM ENTRY FIELDS ---------- */
-    function openCustomFieldSettingsView() {
-      hideAllViews();
-      currentSubView = 'CUSTOM_FIELD_SETTINGS';
-      document.getElementById('customFieldSettingsView').style.display = 'block';
-      refreshBarsVisibility();
-      renderCustomFieldSettingsUI();
-    }
+    function openCustomFieldSettingsView() { hideAllViews(); currentSubView = 'CUSTOM_FIELD_SETTINGS'; document.getElementById('customFieldSettingsView').style.display = 'block'; refreshBarsVisibility(); renderCustomFieldSettingsUI(); }
 
     function renderCustomFieldSettingsUI() {
       const book = getActiveBook();
       if (!book) return;
       const list = book.customFields || [];
       document.getElementById('customFieldsCountLabel').textContent = `Custom fields in this book (${list.length})`;
-
       const wrap = document.getElementById('customFieldsManageList');
       if (!list.length) {
-        wrap.innerHTML = `
-          <div class="empty-state" style="margin-top:24px; border:none; background:transparent;">
-            <div style="width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:#b7a6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px;">🏷️</div>
-            <strong style="color:var(--text);font-size:15px;">No custom fields found</strong>
-          </div>
-        `;
+        wrap.innerHTML = `<div class="empty-state" style="margin-top:24px; border:none; background:transparent;"><div style="width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:#b7a6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px;">🏷️</div><strong style="color:var(--text);font-size:15px;">No custom fields found</strong></div>`;
         return;
       }
-
       wrap.innerHTML = list.map((cf, idx) => `
         <div class="item-reorder-row">
-          <div class="reorder-left">
-            <button type="button" class="drag-handle" onclick="moveItem('customFields', ${idx}, -1)">=</button>
-            <div>
-              <strong style="font-size:14px;">${escapeHTML(cf.name)}</strong>
-              <div style="font-size:11.5px; color:var(--muted);">${cf.inputType || 'Text'} · ${cf.required ? 'Required' : 'Optional'} · ${cf.enabled === false ? 'Disabled' : 'Enabled'}</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button type="button" class="icon-btn" onclick="openEditCustomFieldView(${idx})">Edit</button>
-            <button type="button" class="del-link" onclick="deleteListItem('customFields', ${idx})">Delete</button>
-          </div>
+          <div class="reorder-left"><button type="button" class="drag-handle" onclick="moveItem('customFields', ${idx}, -1)">=</button><div><strong style="font-size:14px;">${escapeHTML(cf.name)}</strong><div style="font-size:11.5px; color:var(--muted);">${cf.inputType || 'Text'} · ${cf.required ? 'Required' : 'Optional'} · ${cf.enabled === false ? 'Disabled' : 'Enabled'}</div></div></div>
+          <div style="display:flex; gap:8px; align-items:center;"><button type="button" class="icon-btn" onclick="openEditCustomFieldView(${idx})">Edit</button><button type="button" class="icon-btn" style="color:#f87171;" onclick="deleteListItem('customFields', ${idx})">Delete</button></div>
         </div>
       `).join('');
     }
@@ -4046,21 +3878,12 @@
       const book = getActiveBook();
       if (!book) return;
       if ((book.customFields || []).length >= 5) return showToast('Maximum 5 custom fields allowed per book');
-
-      acfEditIndex = -1;
-      acfRequired = false;
-      acfEnabled = true;
-      acfInputType = 'Text';
-
+      acfEditIndex = -1; acfRequired = false; acfEnabled = true; acfInputType = 'Text';
       document.getElementById('acfHeading').textContent = 'Add custom field';
       document.getElementById('acfSubmitBtn').textContent = 'Add';
       document.getElementById('acfNameInput').value = '';
       syncAcfFormUI();
-
-      hideAllViews();
-      currentSubView = 'ADD_CUSTOM_FIELD';
-      document.getElementById('addCustomFieldView').style.display = 'block';
-      refreshBarsVisibility();
+      hideAllViews(); currentSubView = 'ADD_CUSTOM_FIELD'; document.getElementById('addCustomFieldView').style.display = 'block'; refreshBarsVisibility();
       setTimeout(() => document.getElementById('acfNameInput').focus(), 50);
     }
 
@@ -4068,25 +3891,16 @@
       const book = getActiveBook();
       if (!book || !book.customFields[idx]) return;
       const cf = book.customFields[idx];
-      acfEditIndex = idx;
-      acfRequired = !!cf.required;
-      acfEnabled = cf.enabled !== false;
-      acfInputType = cf.inputType || 'Text';
-
+      acfEditIndex = idx; acfRequired = !!cf.required; acfEnabled = cf.enabled !== false; acfInputType = cf.inputType || 'Text';
       document.getElementById('acfHeading').textContent = 'Edit custom field';
       document.getElementById('acfSubmitBtn').textContent = 'Save';
       document.getElementById('acfNameInput').value = cf.name || '';
       syncAcfFormUI();
-
-      hideAllViews();
-      currentSubView = 'ADD_CUSTOM_FIELD';
-      document.getElementById('addCustomFieldView').style.display = 'block';
-      refreshBarsVisibility();
+      hideAllViews(); currentSubView = 'ADD_CUSTOM_FIELD'; document.getElementById('addCustomFieldView').style.display = 'block'; refreshBarsVisibility();
     }
 
     function setAcfRequirement(isReq) { acfRequired = isReq; syncAcfFormUI(); }
     function toggleAcfEnabled() { acfEnabled = !acfEnabled; syncAcfFormUI(); }
-
     function syncAcfFormUI() {
       document.getElementById('acfReqRadio').classList.toggle('selected', acfRequired);
       document.getElementById('acfOptRadio').classList.toggle('selected', !acfRequired);
@@ -4095,17 +3909,13 @@
     }
 
     function openInputTypeModal() {
-      document.querySelectorAll('#inputTypeChoicesList .radio-row-choice').forEach(el => {
-        el.classList.toggle('selected', el.getAttribute('data-itype') === acfInputType);
-      });
+      document.querySelectorAll('#inputTypeChoicesList .radio-row-choice').forEach(el => el.classList.toggle('selected', el.getAttribute('data-itype') === acfInputType));
       document.getElementById('inputTypeModal').classList.add('open');
     }
 
     function chooseInputType(t) {
       acfInputType = t;
-      document.querySelectorAll('#inputTypeChoicesList .radio-row-choice').forEach(el => {
-        el.classList.toggle('selected', el.getAttribute('data-itype') === acfInputType);
-      });
+      document.querySelectorAll('#inputTypeChoicesList .radio-row-choice').forEach(el => el.classList.toggle('selected', el.getAttribute('data-itype') === acfInputType));
       syncAcfFormUI();
     }
 
@@ -4113,55 +3923,40 @@
       const name = (document.getElementById('acfNameInput').value || '').trim();
       const book = getActiveBook();
       if (!name || !book) return showToast('Enter field name');
-
       book.customFields = book.customFields || [];
       const payload = { name, required: acfRequired, enabled: acfEnabled, inputType: acfInputType };
-
-      if (acfEditIndex > -1) {
-        book.customFields[acfEditIndex] = payload;
-        showToast('Custom field updated');
-      } else {
+      if (acfEditIndex > -1) { book.customFields[acfEditIndex] = payload; showToast('Custom field updated'); }
+      else {
         if (book.customFields.length >= 5) return showToast('Maximum 5 custom fields allowed');
-        book.customFields.push(payload);
-        showToast('Custom field added');
+        book.customFields.push(payload); showToast('Custom field added');
       }
-
       saveDB();
       openCustomFieldSettingsView();
     }
 
-    /* ---------- BOOK ACTIVITY, SETTINGS & PROFILE ---------- */
+    /* ---------- BOOK ACTIVITY & BOOK SETTINGS ---------- */
     function openBookActivityView() {
       const book = getActiveBook();
       if (!book) return;
-      hideAllViews();
-      currentSubView = 'ACTIVITY';
-      document.getElementById('bookActivityView').style.display = 'block';
+      hideAllViews(); currentSubView = 'ACTIVITY'; document.getElementById('bookActivityView').style.display = 'block';
       document.getElementById('activityBookName').textContent = book.name;
       refreshBarsVisibility();
-
       const hasMembers = Array.isArray(book.members) && book.members.length > 0;
       document.getElementById('activityEmptyState').style.display = hasMembers ? 'none' : 'block';
       const feed = document.getElementById('activityFeedList');
       feed.style.display = hasMembers ? 'block' : 'none';
-      if (hasMembers) {
-        feed.innerHTML = (book.activities || []).map(a => `
-          <div class="setting-item">
-            <div><strong>${escapeHTML(a.text)}</strong><small>${escapeHTML(a.at)}</small></div>
-          </div>
-        `).join('');
-      }
+      if (hasMembers) feed.innerHTML = (book.activities || []).map(a => `<div class="setting-item"><div><strong>${escapeHTML(a.text)}</strong><small>${escapeHTML(a.at)}</small></div></div>`).join('');
     }
 
     function openBookSettingsView() {
       const book = getActiveBook();
+      const biz = getActiveBusiness();
       if (!book) return;
-      hideAllViews();
-      currentSubView = 'SETTINGS';
-      document.getElementById('bookSettingsView').style.display = 'block';
+      hideAllViews(); currentSubView = 'SETTINGS'; document.getElementById('bookSettingsView').style.display = 'block';
       document.getElementById('settingsBookSub').textContent = book.name;
       document.getElementById('renameBookInput').value = book.name;
-      document.getElementById('memberEmailText').textContent = db.profile.email || 'mohamedrislan520@gmail.com';
+      document.getElementById('bookMemberName').textContent = (biz.businessSettings && biz.businessSettings.primaryAdmin) || 'Mohamed Rislan (You)';
+      document.getElementById('memberEmailText').textContent = (biz.profile && biz.profile.email) || db.profile.email || 'mohamedrislan520@gmail.com';
       refreshBarsVisibility();
     }
 
@@ -4171,32 +3966,9 @@
       const val = (document.getElementById('renameBookInput').value || '').trim();
       if (!val) return showToast('Enter a name');
       const oldName = book.name;
-      book.name = val;
-      book.updatedAt = todayISO();
+      book.name = val; book.updatedAt = todayISO();
       logBookActivity(book, `Renamed book from "${oldName}" to "${val}"`);
-      saveDB();
-      showToast('Book renamed');
-    }
-
-    function openAddMemberModal() {
-      document.getElementById('newMemberInput').value = '';
-      document.getElementById('addMemberModal').classList.add('open');
-    }
-
-    function addTeamMember() {
-      const val = (document.getElementById('newMemberInput').value || '').trim();
-      if (!val) return showToast('Enter member email or phone');
-      const book = getActiveBook();
-      if (book) {
-        book.members = book.members || [];
-        book.members.push(val);
-        logBookActivity(book, `Added member ${val}`);
-        saveDB();
-        if (currentSubView === 'DETAIL') populateQuickFilterDropdowns();
-        if (currentSubView === 'ACTIVITY') openBookActivityView();
-      }
-      closeModal('addMemberModal');
-      showToast(`Member added: ${val}`);
+      saveDB(); showToast('Book renamed');
     }
 
     function deleteActiveBook() {
@@ -4204,41 +3976,311 @@
       const biz = getActiveBusiness();
       if (!book) return;
       biz.books = (biz.books || []).filter(b => b.id !== book.id);
-      activeBookId = null;
-      saveDB();
-      showToast('Book deleted');
-      switchMainNav('CASHBOOKS');
+      activeBookId = null; saveDB(); showToast('Book deleted'); switchMainNav('CASHBOOKS');
+    }
+
+    /* ---------- BUSINESS PROFILE, TEAM, BUSINESS SETTINGS & APP SETTINGS ---------- */
+    function computeProfileStrength(biz) {
+      const p = biz.profile || {};
+      const checks = [
+        !!biz.name, !!p.logoDataUrl, !!p.address, !!p.employeeSize,
+        !!p.category, !!p.businessType, !!p.registrationType,
+        !!p.mobile, !!p.email, !!(db.profile && db.profile.name)
+      ];
+      const completed = checks.filter(Boolean).length;
+      const incomplete = 10 - completed;
+      const pct = completed === 3 ? 32.5 : Math.min(100, Math.round((completed / 10) * 1000) / 10);
+      const label = pct < 50 ? 'Low' : pct < 80 ? 'Medium' : 'High';
+      return { completed, incomplete, pct, label };
     }
 
     function renderAppSettingsTab() {
-      document.getElementById('settingsBizTitle').textContent = getActiveBusiness().name;
-      const p = db.profile || {};
-      const parts = [p.name, p.mobile, p.email].filter(Boolean);
-      document.getElementById('profileSubSummary').textContent = parts.length ? parts.join(' · ') : 'Name, Mobile Number, Email';
-      const cfg = getCloudConfig();
-      document.getElementById('settingsCloudSummary').textContent = cfg.syncId
-        ? `Active: ${cfg.syncId}${lastCloudSyncAt ? ' · Last: ' + lastCloudSyncAt : ''}`
-        : 'Configure Firebase / Sync ID & pull backup';
+      const biz = getActiveBusiness();
+      document.getElementById('settingsBizTitle').textContent = biz.name;
+      syncBizLogoBox('settingsBizLogoBox', biz);
+      const st = computeProfileStrength(biz);
+      document.getElementById('settingsStrengthBar').style.width = `${st.pct}%`;
+      document.getElementById('settingsStrengthLabel').textContent = `Profile Strength: ${st.label}`;
+      document.getElementById('settingsStrengthPct').textContent = `${st.pct}%`;
+      document.getElementById('settingsProfileStatus').textContent = st.incomplete > 0 ? `⚠ Incomplete business profile` : `✓ Business profile complete`;
     }
 
-    function openProfileModal() {
-      const p = db.profile || {};
-      document.getElementById('profileNameInput').value = p.name || '';
-      document.getElementById('profileMobileInput').value = p.mobile || '';
-      document.getElementById('profileEmailInput').value = p.email || '';
-      document.getElementById('profileModal').classList.add('open');
+    function openBusinessProfileView() {
+      hideAllViews();
+      currentSubView = 'BIZ_PROFILE';
+      document.getElementById('businessProfileView').style.display = 'block';
+      refreshBarsVisibility();
+      setBpTab('BASICS');
+      renderBusinessProfileUI();
     }
 
-    function saveProfileDetails() {
-      db.profile = {
-        name: (document.getElementById('profileNameInput').value || '').trim() || 'You',
-        mobile: (document.getElementById('profileMobileInput').value || '').trim(),
-        email: (document.getElementById('profileEmailInput').value || '').trim()
+    function setBpTab(tab) {
+      document.getElementById('bpTabBasics').classList.toggle('active', tab === 'BASICS');
+      document.getElementById('bpTabInfo').classList.toggle('active', tab === 'INFO');
+      document.getElementById('bpTabComm').classList.toggle('active', tab === 'COMM');
+      if (tab === 'INFO') document.getElementById('bpSectionInfo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (tab === 'COMM') document.getElementById('bpSectionComm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerLogoUpload() { document.getElementById('bpLogoInput').click(); }
+
+    function handleLogoFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        getActiveBusiness().profile.logoDataUrl = String(reader.result || '');
+        saveDB();
+        renderBusinessProfileUI();
+        showToast('Business logo updated');
       };
+      reader.readAsDataURL(file);
+    }
+
+    function editBizProfileField(key, label) {
+      const biz = getActiveBusiness();
+      optionModalMode = 'EDIT_BIZ_FIELD';
+      editingBizFieldKey = key;
+      document.getElementById('optionModalTitle').textContent = `Edit ${label}`;
+      document.getElementById('optionModalLabel').textContent = label;
+      document.getElementById('optionSecondaryField').style.display = 'none';
+      document.getElementById('optionModalInput').value = key === 'name' ? (biz.name || '') : ((biz.profile && biz.profile[key]) || '');
+      document.getElementById('optionModal').classList.add('open');
+      setTimeout(() => document.getElementById('optionModalInput').focus(), 50);
+    }
+
+    function renderBusinessProfileUI() {
+      const biz = getActiveBusiness();
+      const p = biz.profile || {};
+      const st = computeProfileStrength(biz);
+
+      document.getElementById('bpStrengthBar').style.width = `${st.pct}%`;
+      document.getElementById('bpStrengthLabel').textContent = `Profile Strength: ${st.label}`;
+      document.getElementById('bpStrengthPct').textContent = `${st.pct}%`;
+      document.getElementById('bpIncompleteMsg').textContent = `${st.incomplete} out of 10 fields are incomplete. Fill these to complete your profile`;
+
+      const logoDrop = document.getElementById('bpLogoDrop');
+      if (p.logoDataUrl) logoDrop.innerHTML = `<img src="${p.logoDataUrl}" alt="Logo" />`;
+      else logoDrop.textContent = '📷+';
+
+      document.getElementById('bpValName').textContent = biz.name || 'DAY BOOK';
+      document.getElementById('bpValAddress').textContent = p.address || 'Add business location';
+      document.getElementById('bpValEmp').textContent = p.employeeSize || 'Select no. of employee members';
+      document.getElementById('bpValCat').textContent = p.category || 'Ex. Food, transport etc.';
+      document.getElementById('bpValType').textContent = p.businessType || 'Other';
+      document.getElementById('bpValReg').textContent = p.registrationType || 'Ex. Individual, Private Ltd. etc.';
+      document.getElementById('bpValMobile').textContent = p.mobile || 'Add mobile number';
+      document.getElementById('bpValEmail').textContent = p.email || db.profile.email || 'mohamedrislan520@gmail.com';
+    }
+
+    function openBusinessTeamView() {
+      hideAllViews();
+      currentSubView = 'BIZ_TEAM';
+      document.getElementById('businessTeamView').style.display = 'block';
+      refreshBarsVisibility();
+      renderBusinessTeamUI();
+    }
+
+    function renderBusinessTeamUI() {
+      const biz = getActiveBusiness();
+      const book = getActiveBook();
+      const extra = (book && book.members) ? book.members : [];
+      document.getElementById('teamAdminCountLabel').textContent = `Primary Admin/Admin (${1 + extra.length})`;
+      document.getElementById('teamOwnerName').textContent = (biz.businessSettings && biz.businessSettings.primaryAdmin) || 'Mohamed Rislan (You)';
+      document.getElementById('teamOwnerPhone').textContent = `🪪 ${(biz.profile && biz.profile.mobile) || '-'}`;
+      document.getElementById('teamOwnerEmail').textContent = `✉️ ${(biz.profile && biz.profile.email) || db.profile.email || 'mohamedrislan520@gmail.com'}`;
+      document.getElementById('teamExtraMembersList').innerHTML = extra.map(m => `
+        <div class="card-panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${escapeHTML(m)}</strong><span class="role-badge">Team Member</span>
+        </div>
+      `).join('');
+    }
+
+    function openAddMemberModal() { document.getElementById('newMemberInput').value = ''; document.getElementById('addMemberModal').classList.add('open'); }
+
+    function addTeamMember() {
+      const val = (document.getElementById('newMemberInput').value || '').trim();
+      if (!val) return showToast('Enter member email or phone');
+      const biz = getActiveBusiness();
+      const targetBook = getActiveBook() || (biz.books && biz.books[0]);
+      if (targetBook) {
+        targetBook.members = targetBook.members || [];
+        targetBook.members.push(val);
+        logBookActivity(targetBook, `Added team member ${val}`);
+        saveDB();
+      }
+      closeModal('addMemberModal');
+      if (currentSubView === 'BIZ_TEAM') renderBusinessTeamUI();
+      if (currentSubView === 'DETAIL') populateQuickFilterDropdowns();
+      showToast(`Member added: ${val}`);
+    }
+
+    function openBusinessSettingsView() {
+      const biz = getActiveBusiness();
+      hideAllViews();
+      currentSubView = 'BIZ_SETTINGS';
+      document.getElementById('businessSettingsView').style.display = 'block';
+      refreshBarsVisibility();
+      const bs = biz.businessSettings || { aiCoach: true, primaryAdmin: 'Mohamed Rislan (You)' };
+      document.getElementById('aiCoachSwitch').classList.toggle('on', bs.aiCoach !== false);
+      document.getElementById('currentPrimaryAdminSub').textContent = `Current Primary Admin: ${bs.primaryAdmin || 'You'}`;
+    }
+
+    function toggleBusinessSetting(key) {
+      const biz = getActiveBusiness();
+      biz.businessSettings = biz.businessSettings || { aiCoach: true, primaryAdmin: 'Mohamed Rislan (You)' };
+      biz.businessSettings[key] = !(biz.businessSettings[key] !== false);
       saveDB();
-      closeModal('profileModal');
-      renderAppSettingsTab();
-      showToast('Profile saved & synced');
+      openBusinessSettingsView();
+      showToast('Business setting updated');
+    }
+
+    function changePrimaryAdminPrompt() {
+      const biz = getActiveBusiness();
+      optionModalMode = 'EDIT_BIZ_FIELD';
+      editingBizFieldKey = 'primaryAdmin_custom';
+      const cur = (biz.businessSettings && biz.businessSettings.primaryAdmin) || 'Mohamed Rislan (You)';
+      const val = prompt('Enter Primary Admin Name:', cur);
+      if (val && val.trim()) {
+        biz.businessSettings.primaryAdmin = val.trim();
+        saveDB();
+        openBusinessSettingsView();
+        showToast('Primary Admin updated');
+      }
+    }
+
+    function deleteActiveBusinessConfirm() {
+      if (db.businesses.length <= 1) return showToast('At least one business is required');
+      const biz = getActiveBusiness();
+      db.businesses = db.businesses.filter(b => b.id !== biz.id);
+      db.activeBusinessId = db.businesses[0].id;
+      saveDB();
+      showToast(`Deleted ${biz.name}`);
+      switchMainNav('CASHBOOKS');
+    }
+
+    function openAppSettingsView() {
+      hideAllViews();
+      currentSubView = 'APP_SETTINGS_DETAIL';
+      document.getElementById('appSettingsView').style.display = 'block';
+      refreshBarsVisibility();
+      syncAppSettingsUI();
+    }
+
+    function syncAppSettingsUI() {
+      const s = db.appSettings || DEFAULT_DB.appSettings;
+      document.getElementById('appLockSwitch').classList.toggle('on', !!s.appLock);
+      document.getElementById('groupNotifSwitch').classList.toggle('on', !!s.groupBookNotifications);
+      document.getElementById('dailyReminderSwitch').classList.toggle('on', s.dailyEntryReminder !== false);
+      document.getElementById('appNotifSwitch').classList.toggle('on', s.appNotifications !== false);
+      document.getElementById('appLangLabel').textContent = s.language || 'English';
+      document.getElementById('darkThemeSwitch').classList.toggle('on', s.darkTheme !== false);
+      document.getElementById('appSetBackupSub').textContent = `Last sync: ${lastCloudSyncAt}`;
+    }
+
+    function applyThemeFromSettings() {
+      const isDark = !(db.appSettings && db.appSettings.darkTheme === false);
+      document.body.classList.toggle('light-theme', !isDark);
+    }
+
+    function toggleAppSetting(key) {
+      db.appSettings[key] = !db.appSettings[key];
+      if (key === 'darkTheme') applyThemeFromSettings();
+      saveDB();
+      syncAppSettingsUI();
+    }
+
+    function cycleAppLanguage() {
+      const langs = ['English', 'தமிழ்'];
+      const cur = db.appSettings.language || 'English';
+      db.appSettings.language = langs[(langs.indexOf(cur) + 1) % langs.length];
+      saveDB();
+      syncAppSettingsUI();
+      showToast(`Language: ${db.appSettings.language}`);
+    }
+
+    function openDataBackupView() {
+      const cfg = getCloudConfig();
+      hideAllViews();
+      currentSubView = 'DATA_BACKUP';
+      document.getElementById('dataBackupView').style.display = 'block';
+      refreshBarsVisibility();
+      document.getElementById('dbUrlField').value = cfg.dbUrl || '';
+      document.getElementById('syncIdField').value = cfg.syncId || db.profile.email || '';
+      document.getElementById('syncPassField').value = cfg.secretKey || '';
+      document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
+    }
+
+    async function manualSyncNow() {
+      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
+      const syncId = (document.getElementById('syncIdField').value || '').trim();
+      const secretKey = (document.getElementById('syncPassField').value || '').trim();
+      if (dbUrl && syncId) saveCloudConfigObj({ dbUrl, syncId, secretKey });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      await pushToCloudNow(true);
+      document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
+    }
+
+    async function saveCloudFromView() {
+      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
+      const syncId = (document.getElementById('syncIdField').value || '').trim();
+      const secretKey = (document.getElementById('syncPassField').value || '').trim();
+      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
+      saveCloudConfigObj({ dbUrl, syncId, secretKey });
+      await pushToCloudNow(true);
+      document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
+    }
+
+    async function pullFromCloudFromView() {
+      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
+      const syncId = (document.getElementById('syncIdField').value || '').trim();
+      const secretKey = (document.getElementById('syncPassField').value || '').trim();
+      await pullFromCloudByInputs(dbUrl, syncId, secretKey);
+    }
+
+    function openDailyReminderView() {
+      const rem = (db.appSettings && db.appSettings.reminder) || { time: '8:00 PM', repeat: 'Everyday' };
+      reminderDraftTime = rem.time || '8:00 PM';
+      reminderDraftRepeat = rem.repeat || 'Everyday';
+      hideAllViews();
+      currentSubView = 'DAILY_REMINDER';
+      document.getElementById('dailyReminderView').style.display = 'block';
+      refreshBarsVisibility();
+      syncReminderUI();
+    }
+
+    function pickReminderTime(t) {
+      reminderDraftTime = t;
+      document.getElementById('customReminderTimeWrap').style.display = t === 'Custom' ? 'block' : 'none';
+      syncReminderUI();
+    }
+
+    function pickReminderRepeat(r) { reminderDraftRepeat = r; syncReminderUI(); }
+
+    function syncReminderUI() {
+      const presets = ['6:00 PM', '7:00 PM', '8:00 PM', '9:00 PM'];
+      document.querySelectorAll('#dailyReminderView .time-pill').forEach(btn => {
+        const dt = btn.getAttribute('data-time');
+        const active = presets.includes(reminderDraftTime) ? dt === reminderDraftTime : dt === 'Custom';
+        btn.classList.toggle('active', active);
+      });
+      document.getElementById('remRepeatEveryday').classList.toggle('selected', reminderDraftRepeat === 'Everyday');
+      document.getElementById('remRepeatCustom').classList.toggle('selected', reminderDraftRepeat === 'Custom');
+      document.getElementById('remPreviewTitle').textContent = `${reminderDraftRepeat} at ${reminderDraftTime}`;
+    }
+
+    function saveDailyReminder() {
+      let finalTime = reminderDraftTime;
+      if (reminderDraftTime === 'Custom') {
+        const raw = document.getElementById('customReminderTimeInput').value || '20:00';
+        finalTime = formatTime12(raw).toUpperCase();
+      }
+      db.appSettings.dailyEntryReminder = true;
+      db.appSettings.reminder = { time: finalTime, repeat: reminderDraftRepeat };
+      saveDB();
+      showToast(`Reminder saved: ${reminderDraftRepeat} at ${finalTime}`);
+      openAppSettingsView();
     }
 
     function resetAllAppData() {
@@ -4253,28 +4295,17 @@
     function openReportView() {
       const book = getActiveBook();
       if (!book) return;
-      hideAllViews();
-      currentSubView = 'REPORT';
-      document.getElementById('reportView').style.display = 'block';
+      hideAllViews(); currentSubView = 'REPORT'; document.getElementById('reportView').style.display = 'block';
       document.getElementById('reportBookSubtitle').textContent = `${book.name} · ${getActiveBusiness().name}`;
-
-      const catSel = document.getElementById('repCategory');
-      const cats = ['ALL', ...(book.categories || [])];
-      catSel.innerHTML = cats.map(c => `<option value="${escapeAttr(c)}">${c === 'ALL' ? 'All' : escapeHTML(c)}</option>`).join('');
-
-      const modeSel = document.getElementById('repMode');
-      const modes = ['ALL', ...(book.paymentModes || [])];
-      modeSel.innerHTML = modes.map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All' : escapeHTML(m)}</option>`).join('');
-
+      document.getElementById('repCategory').innerHTML = ['ALL', ...(book.categories || [])].map(c => `<option value="${escapeAttr(c)}">${c === 'ALL' ? 'All' : escapeHTML(c)}</option>`).join('');
+      document.getElementById('repMode').innerHTML = ['ALL', ...(book.paymentModes || [])].map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All' : escapeHTML(m)}</option>`).join('');
       refreshBarsVisibility();
       renderReportPreview();
     }
 
     function selectReportType(rtype) {
       selectedReportType = rtype;
-      document.querySelectorAll('#reportTypeList .radio-card').forEach(card => {
-        card.classList.toggle('selected', card.getAttribute('data-rtype') === rtype);
-      });
+      document.querySelectorAll('#reportTypeList .radio-card').forEach(card => card.classList.toggle('selected', card.getAttribute('data-rtype') === rtype));
       renderReportPreview();
     }
 
@@ -4301,31 +4332,9 @@
     function renderReportPreview() {
       const rows = getFilteredReportRows();
       const box = document.getElementById('reportPreviewBox');
-
       if (selectedReportType === 'ALL_ENTRIES') {
-        if (!rows.length) {
-          box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No matching entries for selected filters.</div>`;
-          return;
-        }
-        box.innerHTML = `
-          <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview: All Entries Report (${rows.length})</div>
-          <table class="rep-table">
-            <thead><tr><th>Date</th><th>Remark</th><th>Category</th><th>Mode</th><th>In</th><th>Out</th><th>Balance</th></tr></thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr>
-                  <td>${escapeHTML(r.date)}</td>
-                  <td>${escapeHTML(r.remark || '-')}</td>
-                  <td>${escapeHTML(r.category || '-')}</td>
-                  <td>${escapeHTML(r.paymentMode || '-')}</td>
-                  <td class="pos">${r.type === 'IN' ? formatNum(r.amount) : '-'}</td>
-                  <td class="neg">${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td>
-                  <td>${formatNum(r.runningBalance)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
+        if (!rows.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No matching entries for selected filters.</div>`; return; }
+        box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview: All Entries Report (${rows.length})</div><table class="rep-table"><thead><tr><th>Date</th><th>Remark</th><th>Category</th><th>Mode</th><th>In</th><th>Out</th><th>Balance</th></tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.remark || '-')}</td><td>${escapeHTML(r.category || '-')}</td><td>${escapeHTML(r.paymentMode || '-')}</td><td class="pos">${r.type === 'IN' ? formatNum(r.amount) : '-'}</td><td class="neg">${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td><td>${formatNum(r.runningBalance)}</td></tr>`).join('')}</tbody></table>`;
         return;
       }
 
@@ -4340,47 +4349,20 @@
         if (r.type === 'IN') cur.cashIn += Number(r.amount) || 0;
         else cur.cashOut += Number(r.amount) || 0;
       });
-
       const summaryArr = Array.from(map.values());
-      if (!summaryArr.length) {
-        box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No summary data for selected filters.</div>`;
-        return;
-      }
-
-      box.innerHTML = `
-        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview Summary (${summaryArr.length})</div>
-        <table class="rep-table">
-          <thead><tr><th>Group</th><th>Cash In (+)</th><th>Cash Out (-)</th><th>Net</th></tr></thead>
-          <tbody>
-            ${summaryArr.map(s => `
-              <tr>
-                <td>${escapeHTML(s.key)}</td>
-                <td class="pos">${formatNum(s.cashIn)}</td>
-                <td class="neg">${formatNum(s.cashOut)}</td>
-                <td>${formatNum(s.cashIn - s.cashOut)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
+      if (!summaryArr.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No summary data for selected filters.</div>`; return; }
+      box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview Summary (${summaryArr.length})</div><table class="rep-table"><thead><tr><th>Group</th><th>Cash In (+)</th><th>Cash Out (-)</th><th>Net</th></tr></thead><tbody>${summaryArr.map(s => `<tr><td>${escapeHTML(s.key)}</td><td class="pos">${formatNum(s.cashIn)}</td><td class="neg">${formatNum(s.cashOut)}</td><td>${formatNum(s.cashIn - s.cashOut)}</td></tr>`).join('')}</tbody></table>`;
     }
 
     function exportExcelReport() {
       const rows = getFilteredReportRows();
       const book = getActiveBook();
       const csvLines = [['Date', 'Time', 'Type', 'Amount', 'Category', 'Payment Mode', 'Contact', 'Member', 'Remark', 'Balance'].join(',')];
-      rows.forEach(r => {
-        csvLines.push([
-          r.date, r.timeLabel || '', r.type, r.amount, r.category || '', r.paymentMode || '',
-          r.contact || '', r.member || 'You', `"${String(r.remark || '').replace(/"/g, '""')}"`, r.runningBalance
-        ].join(','));
-      });
+      rows.forEach(r => csvLines.push([r.date, r.timeLabel || '', r.type, r.amount, r.category || '', r.paymentMode || '', r.contact || '', r.member || 'You', `"${String(r.remark || '').replace(/"/g, '""')}"`, r.runningBalance].join(',')));
       const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(book ? book.name : 'CashBook').replace(/\s+/g, '_')}_Report.csv`;
-      a.click();
+      a.href = url; a.download = `${(book ? book.name : 'CashBook').replace(/\s+/g, '_')}_Report.csv`; a.click();
       URL.revokeObjectURL(url);
       showToast('Excel (CSV) report downloaded');
     }
@@ -4392,51 +4374,28 @@
       const cols = db.pdfSettings.columns;
       const win = window.open('', '_blank');
       if (!win) return showToast('Allow pop-ups to view PDF report');
-
       const headers = [];
-      if (cols.date) headers.push('Date');
-      if (cols.time) headers.push('Time');
-      if (cols.remark) headers.push('Remark');
-      if (cols.contactName) headers.push('Contact Name');
-      if (cols.member) headers.push('Member');
-      if (cols.category) headers.push('Category');
-      if (cols.paymentMode) headers.push('Payment mode');
-      if (cols.cashIn) headers.push('Cash In');
-      if (cols.cashOut) headers.push('Cash Out');
-      if (cols.balance) headers.push('Balance');
-
+      if (cols.date) headers.push('Date'); if (cols.time) headers.push('Time'); if (cols.remark) headers.push('Remark');
+      if (cols.contactName) headers.push('Contact Name'); if (cols.member) headers.push('Member'); if (cols.category) headers.push('Category');
+      if (cols.paymentMode) headers.push('Payment mode'); if (cols.cashIn) headers.push('Cash In'); if (cols.cashOut) headers.push('Cash Out'); if (cols.balance) headers.push('Balance');
       const bodyRows = rows.map(r => {
         const cells = [];
-        if (cols.date) cells.push(`<td>${escapeHTML(r.date)}</td>`);
-        if (cols.time) cells.push(`<td>${escapeHTML(r.timeLabel || '')}</td>`);
-        if (cols.remark) cells.push(`<td>${escapeHTML(r.remark || '')}</td>`);
-        if (cols.contactName) cells.push(`<td>${escapeHTML(r.contact || '')}</td>`);
-        if (cols.member) cells.push(`<td>${escapeHTML(r.member || 'You')}</td>`);
-        if (cols.category) cells.push(`<td>${escapeHTML(r.category || '')}</td>`);
-        if (cols.paymentMode) cells.push(`<td>${escapeHTML(r.paymentMode || '')}</td>`);
-        if (cols.cashIn) cells.push(`<td>${r.type === 'IN' ? formatNum(r.amount) : '-'}</td>`);
-        if (cols.cashOut) cells.push(`<td>${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td>`);
-        if (cols.balance) cells.push(`<td>${formatNum(r.runningBalance)}</td>`);
+        if (cols.date) cells.push(`<td>${escapeHTML(r.date)}</td>`); if (cols.time) cells.push(`<td>${escapeHTML(r.timeLabel || '')}</td>`);
+        if (cols.remark) cells.push(`<td>${escapeHTML(r.remark || '')}</td>`); if (cols.contactName) cells.push(`<td>${escapeHTML(r.contact || '')}</td>`);
+        if (cols.member) cells.push(`<td>${escapeHTML(r.member || 'You')}</td>`); if (cols.category) cells.push(`<td>${escapeHTML(r.category || '')}</td>`);
+        if (cols.paymentMode) cells.push(`<td>${escapeHTML(r.paymentMode || '')}</td>`); if (cols.cashIn) cells.push(`<td>${r.type === 'IN' ? formatNum(r.amount) : '-'}</td>`);
+        if (cols.cashOut) cells.push(`<td>${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td>`); if (cols.balance) cells.push(`<td>${formatNum(r.runningBalance)}</td>`);
         return `<tr>${cells.join('')}</tr>`;
       }).join('');
-
-      win.document.write(`
-        <html><head><title>${escapeHTML(book ? book.name : 'Report')}</title>
-        <style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:6px;font-size:12px;}th{background:#f3f4f6;}</style>
-        </head><body>
-        <h2>${escapeHTML(biz.name)} — ${escapeHTML(book ? book.name : 'CashBook')}</h2>
-        ${db.pdfSettings.other.nameAndMobile ? `<p>${escapeHTML(db.profile.name)} · ${escapeHTML(db.profile.email)}</p>` : ''}
-        <table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table>
-        <script>window.print();<\/script></body></html>
-      `);
+      win.document.write(`<html><head><title>${escapeHTML(book ? book.name : 'Report')}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:6px;font-size:12px;}th{background:#f3f4f6;}</style></head><body><h2>${escapeHTML(biz.name)} — ${escapeHTML(book ? book.name : 'CashBook')}</h2>${db.pdfSettings.other.nameAndMobile ? `<p>${escapeHTML(db.profile.name)} · ${escapeHTML(db.profile.email)}</p>` : ''}<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table><script>window.print();<\/script></body></html>`);
       win.document.close();
     }
 
     function openPdfSettingsView() {
-      hideAllViews();
-      currentSubView = 'PDF_SETTINGS';
-      document.getElementById('pdfSettingsView').style.display = 'block';
-      document.getElementById('pdfBizNameLabel').textContent = getActiveBusiness().name;
+      const biz = getActiveBusiness();
+      hideAllViews(); currentSubView = 'PDF_SETTINGS'; document.getElementById('pdfSettingsView').style.display = 'block';
+      document.getElementById('pdfBizNameLabel').textContent = biz.name;
+      syncBizLogoBox('pdfBizIconBox', biz);
       refreshBarsVisibility();
       renderPdfSettingsLists();
     }
@@ -4444,45 +4403,20 @@
     function renderPdfSettingsLists() {
       const cols = db.pdfSettings.columns;
       const colDefs = [
-        { key: 'balance', label: 'Balance', comp: false },
-        { key: 'remark', label: 'Remark', comp: false },
-        { key: 'contactName', label: 'Contact Name', comp: false },
-        { key: 'member', label: 'Member', comp: false },
-        { key: 'category', label: 'Category', comp: false },
-        { key: 'paymentMode', label: 'Payment mode', comp: false },
-        { key: 'time', label: 'Time', comp: false },
-        { key: 'date', label: 'Date', comp: true },
-        { key: 'cashIn', label: 'Cash In', comp: true },
-        { key: 'cashOut', label: 'Cash Out', comp: true }
+        { key: 'balance', label: 'Balance', comp: false }, { key: 'remark', label: 'Remark', comp: false },
+        { key: 'contactName', label: 'Contact Name', comp: false }, { key: 'member', label: 'Member', comp: false },
+        { key: 'category', label: 'Category', comp: false }, { key: 'paymentMode', label: 'Payment mode', comp: false },
+        { key: 'time', label: 'Time', comp: false }, { key: 'date', label: 'Date', comp: true },
+        { key: 'cashIn', label: 'Cash In', comp: true }, { key: 'cashOut', label: 'Cash Out', comp: true }
       ];
-
       document.getElementById('pdfColumnsContainer').innerHTML = colDefs.map(c => {
         const checked = c.comp ? true : !!cols[c.key];
-        return `
-          <div class="check-row ${c.comp ? 'disabled' : ''}" onclick="${c.comp ? '' : `togglePdfCol('${c.key}')`}">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="check-box ${checked ? '' : 'unchecked'}">✓</div>
-              <strong style="font-size:13.5px;">${c.label}</strong>
-            </div>
-            ${c.comp ? '<span style="font-size:11.5px; color:var(--muted);">Compulsory</span>' : ''}
-          </div>
-        `;
+        return `<div class="check-row ${c.comp ? 'disabled' : ''}" onclick="${c.comp ? '' : `togglePdfCol('${c.key}')`}"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${checked ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">${c.label}</strong></div>${c.comp ? '<span style="font-size:11.5px; color:var(--muted);">Compulsory</span>' : ''}</div>`;
       }).join('');
-
       const other = db.pdfSettings.other;
       document.getElementById('pdfOtherOptionsContainer').innerHTML = `
-        <div class="check-row" onclick="togglePdfOther('nameAndMobile')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="check-box ${other.nameAndMobile ? '' : 'unchecked'}">✓</div>
-            <strong style="font-size:13.5px;">Your name and mobile number</strong>
-          </div>
-        </div>
-        <div class="check-row" onclick="togglePdfOther('appliedFilters')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="check-box ${other.appliedFilters ? '' : 'unchecked'}">✓</div>
-            <strong style="font-size:13.5px;">Applied filters</strong>
-          </div>
-        </div>
+        <div class="check-row" onclick="togglePdfOther('nameAndMobile')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${other.nameAndMobile ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">Your name and mobile number</strong></div></div>
+        <div class="check-row" onclick="togglePdfOther('appliedFilters')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${other.appliedFilters ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">Applied filters</strong></div></div>
       `;
     }
 
@@ -4492,11 +4426,7 @@
 
     /* ---------- MODALS & UTILS ---------- */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+    function escapeHTML(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function escapeAttr(str) { return escapeHTML(str); }
 
     initPinScreen();
