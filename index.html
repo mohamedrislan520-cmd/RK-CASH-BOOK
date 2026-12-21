@@ -25,7 +25,7 @@
       --red-bg: rgba(239, 68, 68, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 108px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 112px; }
 
     /* PIN LOCK SCREEN */
     .lock-screen {
@@ -138,7 +138,7 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
@@ -361,7 +361,7 @@
     .entry-bal { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .del-link { background: none; border: none; color: #f87171; font-size: 11px; cursor: pointer; margin-top: 4px; text-decoration: underline; }
 
-    /* Add Entry Full Screen View */
+    /* Add Entry Screen */
     .datetime-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .remark-wrap { position: relative; }
     .mic-btn {
@@ -423,13 +423,116 @@
       z-index: 45;
     }
     .entry-footer-bar.show { display: flex; }
-    .entry-footer-inner {
-      width: 100%;
-      max-width: 720px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .entry-footer-inner { width: 100%; max-width: 720px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Field / Category / Payment Mode / Custom Field Settings */
+    .switch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
+    .switch-card strong { font-size: 14px; }
+    .ios-switch {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #484256;
+      border: none;
+      position: relative;
+      cursor: pointer;
+      transition: 0.18s;
+      flex-shrink: 0;
+    }
+    .ios-switch.on { background: var(--accent); }
+    .ios-switch::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: 0.18s;
+    }
+    .ios-switch.on::after { left: 23px; }
+
+    .action-outline-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b7a6ff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .action-outline-card:hover { border-color: var(--accent); }
+
+    .item-reorder-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .reorder-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .drag-handle {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .item-menu-pop {
+      position: absolute;
+      top: 42px;
+      right: 12px;
+      width: 170px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      z-index: 85;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .item-menu-pop.open { display: flex; }
+
+    .fixed-bottom-cta {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: none;
+      justify-content: center;
+      z-index: 46;
+    }
+    .fixed-bottom-cta.show { display: flex; }
+    .fixed-bottom-cta-inner { width: 100%; max-width: 720px; }
 
     /* Settings, Profile & Reports */
     .card-panel {
@@ -714,17 +817,6 @@
     }
     .setting-item strong { font-size: 14px; display: block; }
     .setting-item small { font-size: 12px; color: var(--muted); }
-    .toggle-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .toggle-btn.off { background: #3f394d; color: var(--muted); }
     .empty-state {
       text-align: center;
       padding: 32px 16px;
@@ -945,9 +1037,9 @@
         </div>
       </div>
 
-      <div class="menu-row-card" onclick="toggleFieldAndRefresh('contact')">
+      <div class="menu-row-card" onclick="openSpecificFieldSettings('contact')">
         <div>
-          <strong id="efsContactTitle">Contact</strong>
+          <strong>Contact</strong>
           <small>Rename, delete, reorder, add new or hide</small>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -956,9 +1048,9 @@
         </div>
       </div>
 
-      <div class="menu-row-card" onclick="toggleFieldAndRefresh('category')">
+      <div class="menu-row-card" onclick="openSpecificFieldSettings('category')">
         <div>
-          <strong id="efsCategoryTitle">Category</strong>
+          <strong>Category</strong>
           <small>Rename, delete, reorder, add new or hide</small>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -967,9 +1059,9 @@
         </div>
       </div>
 
-      <div class="menu-row-card" onclick="toggleFieldAndRefresh('paymentMode')">
+      <div class="menu-row-card" onclick="openSpecificFieldSettings('paymentMode')">
         <div>
-          <strong id="efsModeTitle">Payment mode</strong>
+          <strong>Payment mode</strong>
           <small>Rename, delete, reorder, add new or hide</small>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -978,15 +1070,131 @@
         </div>
       </div>
 
-      <div class="menu-row-card" onclick="openCustomFieldModal()">
+      <div class="menu-row-card" onclick="openCustomFieldSettingsView()">
         <div>
           <strong>Custom Entry Fields</strong>
           <small>Add, rename, delete and reorder new fields</small>
         </div>
-        <span>›</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="efsCustomCountBadge" class="status-pill-off">0</span>
+          <span>›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4B. CATEGORY SETTINGS VIEW -->
+    <div id="categorySettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
+          <div class="detail-title">
+            <h1>Category Settings</h1>
+            <p id="catSettingsBookName">DAY BOOK</p>
+          </div>
+        </div>
       </div>
 
-      <div id="customFieldsListPanel"></div>
+      <div class="switch-card">
+        <strong>Show field</strong>
+        <button type="button" class="ios-switch" id="catShowSwitch" onclick="toggleFieldFlag('category', 'show')"></button>
+      </div>
+
+      <div class="switch-card">
+        <strong>Required field</strong>
+        <button type="button" class="ios-switch" id="catReqSwitch" onclick="toggleFieldFlag('category', 'required')"></button>
+      </div>
+
+      <button type="button" class="action-outline-card" onclick="openAddOptionModal('CATEGORY')">
+        <span>+</span>
+        <span>Add new Category</span>
+      </button>
+
+      <button type="button" class="action-outline-card" onclick="importFromOtherBooks('CATEGORY')">
+        <span>⧉</span>
+        <span>Import from other books</span>
+      </button>
+
+      <div class="panel-heading">Categories from this book</div>
+      <div id="categoryListContainer"></div>
+    </div>
+
+    <!-- 4C. PAYMENT MODE SETTINGS VIEW -->
+    <div id="paymentModeSettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
+          <div class="detail-title">
+            <h1>Payment Mode Settings</h1>
+            <p id="modeSettingsBookName">DAY BOOK</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="switch-card">
+        <strong>Show field</strong>
+        <button type="button" class="ios-switch" id="modeShowSwitch" onclick="toggleFieldFlag('paymentMode', 'show')"></button>
+      </div>
+
+      <div class="switch-card">
+        <strong>Required field</strong>
+        <button type="button" class="ios-switch" id="modeReqSwitch" onclick="toggleFieldFlag('paymentMode', 'required')"></button>
+      </div>
+
+      <button type="button" class="action-outline-card" onclick="openAddOptionModal('MODE')">
+        <span>+</span>
+        <span>Add new Payment Mode</span>
+      </button>
+
+      <button type="button" class="action-outline-card" onclick="importFromOtherBooks('MODE')">
+        <span>⧉</span>
+        <span>Import from other books</span>
+      </button>
+
+      <div class="panel-heading">Payment Modes from this book</div>
+      <div id="paymentModeListContainer"></div>
+    </div>
+
+    <!-- 4D. CONTACT FIELD SETTINGS VIEW -->
+    <div id="contactSettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
+          <div class="detail-title">
+            <h1>Contact Settings</h1>
+            <p id="contactSettingsBookName">DAY BOOK</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="switch-card">
+        <strong>Show field</strong>
+        <button type="button" class="ios-switch" id="contactShowSwitch" onclick="toggleFieldFlag('contact', 'show')"></button>
+      </div>
+
+      <div class="switch-card">
+        <strong>Required field</strong>
+        <button type="button" class="ios-switch" id="contactReqSwitch" onclick="toggleFieldFlag('contact', 'required')"></button>
+      </div>
+    </div>
+
+    <!-- 4E. CUSTOM ENTRY FIELD SETTINGS VIEW -->
+    <div id="customFieldSettingsView" style="display:none;">
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button class="icon-btn" onclick="openEntryFieldSettingsView()">←</button>
+          <div class="detail-title">
+            <h1>Custom Entry Field Settings</h1>
+            <p>You can add upto 5 custom fields for this book</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        You can add upto 5 custom fields for this book<br/>
+        <span id="customFieldsCountLabel">Custom fields in this book (0)</span>
+      </div>
+
+      <div id="customFieldsManageList"></div>
     </div>
 
     <!-- 5. BOOK ACTIVITY VIEW -->
@@ -1228,13 +1436,12 @@
       </div>
     </div>
 
-    <!-- 9. FULL SETTINGS TAB VIEW (MATCHING SCREENSHOTS) -->
+    <!-- 9. FULL SETTINGS TAB VIEW -->
     <div id="appSettingsTabView" style="display:none;">
       <div class="section-row" style="margin-top:6px;">
         <h2>Settings</h2>
       </div>
 
-      <!-- Profile Strength Card -->
       <div class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div style="display:flex; align-items:center; gap:12px;">
@@ -1256,7 +1463,6 @@
         <button class="btn-primary" style="width:100%;" onclick="openBusinessModal()">Add missing details &nbsp;&rsaquo;</button>
       </div>
 
-      <!-- Subscription Card -->
       <div class="card-panel">
         <div style="font-size:13px; color:#4ade80; font-weight:700; margin-bottom:10px;">☆ Your subscription</div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1273,7 +1479,6 @@
         <button class="link-accent-btn" style="width:100%; text-align:center; margin-top:10px;" onclick="showToast('Starter • Monthly plan active')">Manage subscription</button>
       </div>
 
-      <!-- Business Team / Move Book Requests / Business Settings -->
       <div class="menu-row-card" onclick="openAddMemberModal()">
         <div class="menu-row-left">
           <div class="menu-icon">👥</div>
@@ -1390,7 +1595,14 @@
     </div>
   </div>
 
-  <!-- BOTTOM CASH IN / CASH OUT BAR (ONLY ON BOOK DETAIL VIEW) -->
+  <!-- FIXED + ADD CUSTOM FIELD CTA -->
+  <div class="fixed-bottom-cta" id="addCustomFieldBottomBar">
+    <div class="fixed-bottom-cta-inner">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="openCustomFieldModal()">+ Add custom field</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM CASH IN / CASH OUT BAR -->
   <div class="bottom-bar" id="bottomActionBar">
     <div class="bottom-inner">
       <button class="btn-in" onclick="openAddEntryScreen('IN')">+ Cash In</button>
@@ -1398,7 +1610,7 @@
     </div>
   </div>
 
-  <!-- SAVE & ADD NEW / SAVE BAR (ONLY ON ADD ENTRY VIEW) -->
+  <!-- SAVE & ADD NEW / SAVE BAR -->
   <div class="entry-footer-bar" id="entryFooterBar">
     <div class="entry-footer-inner">
       <button type="button" class="btn-outline-accent" onclick="saveEntryFromScreen(true)">Save &amp; add new</button>
@@ -1406,7 +1618,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM MAIN NAV (CASHBOOKS / HELP / SETTINGS) -->
+  <!-- BOTTOM MAIN NAV -->
   <div class="main-nav" id="mainNavBar">
     <div class="main-nav-inner">
       <button class="nav-tab active" id="navCashbooks" onclick="switchMainNav('CASHBOOKS')">
@@ -1421,6 +1633,36 @@
         <span>⚙️</span>
         <span>Settings</span>
       </button>
+    </div>
+  </div>
+
+  <!-- ADD / RENAME OPTION MODAL (CATEGORY / PAYMENT MODE) -->
+  <div class="overlay" id="optionModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="optionModalTitle">Add Option</h3>
+        <button class="icon-btn" onclick="closeModal('optionModal')">✕</button>
+      </div>
+      <div class="field">
+        <label id="optionModalLabel">Name</label>
+        <input type="text" id="optionModalInput" placeholder="Enter name..." />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="submitOptionModal()">Save</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM FIELD MODAL -->
+  <div class="overlay" id="customFieldModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="customFieldModalTitle">Add Custom Field</h3>
+        <button class="icon-btn" onclick="closeModal('customFieldModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Field Label</label>
+        <input type="text" id="newCustomFieldLabel" placeholder="e.g. Bill No, Vehicle No" />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="addCustomFieldOption()">Save Field</button>
     </div>
   </div>
 
@@ -1450,36 +1692,6 @@
         </div>
       </div>
       <input type="file" id="hiddenAttachmentInput" style="display:none;" onchange="handleAttachmentSelected(event)" />
-    </div>
-  </div>
-
-  <!-- ADD NEW PAYMENT MODE MODAL -->
-  <div class="overlay" id="newModeModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Add Payment Mode</h3>
-        <button class="icon-btn" onclick="closeModal('newModeModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Mode Name</label>
-        <input type="text" id="newModeNameInput" placeholder="e.g. UPI, Cheque, Wallet" />
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="addPaymentModeOption()">Add Mode</button>
-    </div>
-  </div>
-
-  <!-- CUSTOM FIELD MODAL -->
-  <div class="overlay" id="customFieldModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Add Custom Field</h3>
-        <button class="icon-btn" onclick="closeModal('customFieldModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>Field Label</label>
-        <input type="text" id="newCustomFieldLabel" placeholder="e.g. Bill No, Vehicle No" />
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="addCustomFieldOption()">Add Field</button>
     </div>
   </div>
 
@@ -1581,7 +1793,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'rk_cashbook_pro_v3';
+    const STORAGE_KEY = 'rk_cashbook_pro_v4';
     const PIN_KEY = 'rk_cashbook_pin_v1';
 
     /* ---------- 4-DIGIT PIN SYSTEM ---------- */
@@ -1682,10 +1894,7 @@
       if (currentSubView === 'BOOKS') renderBooks();
     }
 
-    function lockAppNow() {
-      isUnlocked = false;
-      initPinScreen();
-    }
+    function lockAppNow() { isUnlocked = false; initPinScreen(); }
 
     function openChangePinModal() {
       document.getElementById('oldPinInput').value = '';
@@ -1733,16 +1942,23 @@
       return num.toLocaleString(undefined, { minimumFractionDigits: num % 1 !== 0 ? 2 : 0, maximumFractionDigits: 2 });
     }
 
-    function makeBook(id, name, createdAt, updatedAt, categories = ['General', 'Petrol', 'Sales', 'Expense']) {
+    const DEFAULT_CATEGORIES = ['MY', 'Home Meals', 'Mom', 'Dad', 'SHOP', 'Mistake Adjustment fake entry'];
+    const DEFAULT_MODES = ['Cash', 'Mels', 'STYLE 1', 'CRDT', 'Phone Bills', 'DEPOSIT'];
+
+    function makeBook(id, name, createdAt, updatedAt, categories = null, modes = null) {
       return {
         id,
         name,
         createdAt: createdAt || todayISO(),
         updatedAt: updatedAt || createdAt || todayISO(),
-        fields: { category: true, paymentMode: true, contact: false },
-        paymentModes: ['Weast', 'Cash', 'Mels', 'Online', 'DEPOSIT'],
+        fieldConfig: {
+          category: { show: true, required: false },
+          paymentMode: { show: true, required: false },
+          contact: { show: false, required: false }
+        },
+        categories: Array.isArray(categories) ? [...categories] : [...DEFAULT_CATEGORIES],
+        paymentModes: Array.isArray(modes) ? [...modes] : [...DEFAULT_MODES],
         customFields: [],
-        categories,
         members: [],
         entries: [],
         activities: [{ text: `Book "${name}" created`, at: `${formatDateReadable(createdAt || todayISO())} · ${formatTime12(nowTime24())}` }]
@@ -1764,10 +1980,10 @@
           id: 'biz_daybook',
           name: 'DAY BOOK',
           books: [
-            makeBook('b_daybook', 'DAY BOOK', '2026-12-01', '2026-12-20', ['Petrol', 'MY', 'Sales', 'Expense']),
+            makeBook('b_daybook', 'DAY BOOK', '2026-12-01', '2026-12-20'),
             makeBook('b_commercial', 'My Commercial', '2026-11-15', '2026-12-20'),
             makeBook('b_sampath', 'My Sampath', '2026-10-10', '2026-12-05'),
-            makeBook('b_style1', 'Style 1 shop', '2026-11-21', '2026-11-21', ['Cosmetics', 'Supplier', 'Sales']),
+            makeBook('b_style1', 'Style 1 shop', '2026-11-21', '2026-11-21'),
             makeBook('b_home', 'Others My Hme', '2026-05-01', '2026-06-10'),
             makeBook('b_rdb', 'RDB', '2025-01-10', '2025-05-04'),
             makeBook('b_cargills', 'My Cargills', '2026-01-04', '2026-01-04')
@@ -1790,6 +2006,9 @@
     let activeEntryType = 'IN';
     let selectedPaymentMode = 'Cash';
     let pendingAttachment = null;
+    let optionModalMode = 'ADD_CATEGORY'; // ADD_CATEGORY | RENAME_CATEGORY | ADD_MODE | RENAME_MODE
+    let optionEditIndex = -1;
+    let customFieldEditIndex = -1;
 
     function loadDB() {
       try {
@@ -1824,8 +2043,9 @@
 
     const ALL_VIEW_IDS = [
       'booksView', 'bookDetailView', 'addEntryView', 'entryFieldSettingsView',
-      'bookActivityView', 'bookSettingsView', 'reportView', 'pdfSettingsView',
-      'helpTabView', 'appSettingsTabView'
+      'categorySettingsView', 'paymentModeSettingsView', 'contactSettingsView',
+      'customFieldSettingsView', 'bookActivityView', 'bookSettingsView',
+      'reportView', 'pdfSettingsView', 'helpTabView', 'appSettingsTabView'
     ];
 
     function hideAllViews() {
@@ -1836,10 +2056,12 @@
       const cashBar = document.getElementById('bottomActionBar');
       const entryBar = document.getElementById('entryFooterBar');
       const mainNav = document.getElementById('mainNavBar');
+      const customCta = document.getElementById('addCustomFieldBottomBar');
 
       cashBar.classList.remove('show');
       entryBar.classList.remove('show');
       mainNav.classList.remove('show');
+      customCta.classList.remove('show');
 
       if (!isUnlocked) return;
 
@@ -1847,6 +2069,8 @@
         cashBar.classList.add('show');
       } else if (currentSubView === 'ADD_ENTRY' && activeBookId) {
         entryBar.classList.add('show');
+      } else if (currentSubView === 'CUSTOM_FIELD_SETTINGS' && activeBookId) {
+        customCta.classList.add('show');
       } else if (currentSubView === 'BOOKS' || currentSubView === 'HELP' || currentSubView === 'APP_SETTINGS') {
         mainNav.classList.add('show');
       }
@@ -1963,10 +2187,7 @@
       }).join('');
     }
 
-    function quickOpenBookSettings(bookId) {
-      activeBookId = bookId;
-      openBookSettingsView();
-    }
+    function quickOpenBookSettings(bookId) { activeBookId = bookId; openBookSettingsView(); }
 
     function openBook(bookId) {
       activeBookId = bookId;
@@ -1981,15 +2202,8 @@
       renderEntries();
     }
 
-    function goBackToBooks() {
-      activeBookId = null;
-      switchMainNav('CASHBOOKS');
-    }
-
-    function backToBookDetail() {
-      if (!activeBookId) return goBackToBooks();
-      openBook(activeBookId);
-    }
+    function goBackToBooks() { activeBookId = null; switchMainNav('CASHBOOKS'); }
+    function backToBookDetail() { if (!activeBookId) return goBackToBooks(); openBook(activeBookId); }
 
     function renderActiveBookHeader() {
       const book = getActiveBook();
@@ -2002,7 +2216,11 @@
     function closeMoreMenu() { document.getElementById('bookMoreMenu').classList.remove('open'); }
     function toggleSettingsMenu(e) { e.stopPropagation(); document.getElementById('settingsMoreMenu').classList.toggle('open'); }
     function closeSettingsMenu() { document.getElementById('settingsMoreMenu').classList.remove('open'); }
-    document.addEventListener('click', () => { closeMoreMenu(); closeSettingsMenu(); });
+    document.addEventListener('click', () => {
+      closeMoreMenu();
+      closeSettingsMenu();
+      document.querySelectorAll('.item-menu-pop').forEach(m => m.classList.remove('open'));
+    });
 
     /* ---------- LEDGER ENTRIES ---------- */
     function setTypeFilter(t) { typeFilter = t; updateFilterChips(); renderEntries(); }
@@ -2064,9 +2282,9 @@
         const itemsHtml = map.get(dateStr).map(e => {
           const isIn = e.type === 'IN';
           const tags = [];
-          if (book.fields.category && e.category) tags.push(e.category);
-          if (book.fields.paymentMode && e.paymentMode) tags.push(e.paymentMode);
-          if (book.fields.contact && e.contact) tags.push(e.contact);
+          if (book.fieldConfig.category.show && e.category) tags.push(e.category);
+          if (book.fieldConfig.paymentMode.show && e.paymentMode) tags.push(e.paymentMode);
+          if (book.fieldConfig.contact.show && e.contact) tags.push(e.contact);
 
           return `
             <div class="entry-card">
@@ -2136,23 +2354,29 @@
     }
 
     function renderAddEntryDynamicFields(book) {
-      document.getElementById('entryCatGroup').style.display = book.fields.category ? 'block' : 'none';
+      const fc = book.fieldConfig;
+      document.getElementById('entryCatGroup').style.display = fc.category.show ? 'block' : 'none';
+      document.getElementById('entryCatLabel').textContent = fc.category.required ? 'Category *' : 'Category';
+
       const catSel = document.getElementById('entryCatSelect');
-      const cats = book.categories && book.categories.length ? book.categories : ['General'];
+      const cats = book.categories && book.categories.length ? book.categories : [];
       catSel.innerHTML = `<option value="">Category</option>` + cats.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
 
-      document.getElementById('entryModeGroup').style.display = book.fields.paymentMode ? 'block' : 'none';
+      document.getElementById('entryModeGroup').style.display = fc.paymentMode.show ? 'block' : 'none';
+      document.getElementById('entryModeLabel').textContent = fc.paymentMode.required ? 'Payment mode *' : 'Payment mode';
+
       const modes = book.paymentModes && book.paymentModes.length ? book.paymentModes : ['Cash'];
       if (!modes.includes(selectedPaymentMode)) selectedPaymentMode = modes[0];
 
       document.getElementById('entryModePills').innerHTML =
         modes.map(m => `<button type="button" class="mode-pill ${m === selectedPaymentMode ? 'active' : ''}" onclick="selectPaymentMode('${escapeAttr(m)}')">${escapeHTML(m)}</button>`).join('') +
-        `<button type="button" class="link-accent-btn" onclick="openNewModeModal()">Show all or Add new ▾</button>`;
+        `<button type="button" class="link-accent-btn" onclick="openOptionModal('ADD_MODE')">Show all or Add new ▾</button>`;
 
-      document.getElementById('entryContactGroup').style.display = book.fields.contact ? 'block' : 'none';
+      document.getElementById('entryContactGroup').style.display = fc.contact.show ? 'block' : 'none';
+      document.getElementById('entryContactLabel').textContent = fc.contact.required ? 'Contact *' : 'Contact';
 
       const cFields = book.customFields || [];
-      document.getElementById('entryCustomFieldsContainer').innerHTML = cFields.map((cf, i) => `
+      document.getElementById('entryCustomFieldsContainer').innerHTML = cFields.map(cf => `
         <div class="field">
           <label>${escapeHTML(cf)}</label>
           <input type="text" class="custom-entry-val" data-label="${escapeAttr(cf)}" placeholder="Enter ${escapeAttr(cf)}" />
@@ -2166,33 +2390,12 @@
       if (book) renderAddEntryDynamicFields(book);
     }
 
-    function openNewModeModal() {
-      document.getElementById('newModeNameInput').value = '';
-      document.getElementById('newModeModal').classList.add('open');
-    }
-
-    function addPaymentModeOption() {
-      const val = (document.getElementById('newModeNameInput').value || '').trim();
-      const book = getActiveBook();
-      if (!val || !book) return showToast('Enter payment mode');
-      book.paymentModes = book.paymentModes || [];
-      if (!book.paymentModes.includes(val)) book.paymentModes.push(val);
-      selectedPaymentMode = val;
-      saveDB();
-      closeModal('newModeModal');
-      renderAddEntryDynamicFields(book);
-      showToast('Payment mode added');
-    }
-
     function triggerVoiceRemark() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return showToast('Type your remark directly in the box');
       const rec = new SpeechRec();
       rec.lang = 'en-US';
-      rec.onresult = (ev) => {
-        const txt = ev.results[0][0].transcript || '';
-        document.getElementById('entryRemarkInput').value = txt;
-      };
+      rec.onresult = (ev) => { document.getElementById('entryRemarkInput').value = ev.results[0][0].transcript || ''; };
       rec.start();
       showToast('Listening...');
     }
@@ -2222,10 +2425,15 @@
       const amount = parseFloat(document.getElementById('entryAmountInput').value);
       if (!amount || amount <= 0) return showToast('Enter a valid amount');
 
-      const date = document.getElementById('entryDateInput').value || todayISO();
-      const timeRaw = document.getElementById('entryTimeInput').value || nowTime24();
+      const fc = book.fieldConfig;
       const category = document.getElementById('entryCatSelect').value;
       const contact = (document.getElementById('entryContactInput').value || '').trim();
+
+      if (fc.category.show && fc.category.required && !category) return showToast('Category is required');
+      if (fc.contact.show && fc.contact.required && !contact) return showToast('Contact is required');
+
+      const date = document.getElementById('entryDateInput').value || todayISO();
+      const timeRaw = document.getElementById('entryTimeInput').value || nowTime24();
       const remark = (document.getElementById('entryRemarkInput').value || '').trim();
 
       const customValues = {};
@@ -2242,10 +2450,10 @@
         date,
         timeLabel: formatTime12(timeRaw),
         category,
-        paymentMode: book.fields.paymentMode ? selectedPaymentMode : '',
+        paymentMode: fc.paymentMode.show ? selectedPaymentMode : '',
         contact,
         customValues,
-        attachmentName: pendingAttachment ? pendingAttachment : '',
+        attachmentName: pendingAttachment || '',
         member: db.profile.name || 'You',
         remark
       });
@@ -2287,14 +2495,31 @@
       showToast('All entries deleted');
     }
 
-    /* ---------- ENTRY FIELD SETTINGS & BOOK ACTIVITY ---------- */
+    /* ---------- ENTRY FIELD SETTINGS, CATEGORY, MODE & CUSTOM FIELDS ---------- */
     function openEntryFieldSettingsView() {
-      fieldSettingsReturnView = currentSubView === 'ADD_ENTRY' ? 'ADD_ENTRY' : 'SETTINGS';
+      if (currentSubView === 'ADD_ENTRY') fieldSettingsReturnView = 'ADD_ENTRY';
+      else if (currentSubView === 'SETTINGS') fieldSettingsReturnView = 'SETTINGS';
+
       hideAllViews();
       currentSubView = 'FIELD_SETTINGS';
       document.getElementById('entryFieldSettingsView').style.display = 'block';
       refreshBarsVisibility();
-      renderEntryFieldSettingsUI();
+
+      const book = getActiveBook();
+      if (!book) return;
+      const setBadge = (id, on) => {
+        const el = document.getElementById(id);
+        el.textContent = on ? 'ON' : 'OFF';
+        el.className = on ? 'status-pill-on' : 'status-pill-off';
+      };
+      setBadge('efsContactBadge', !!book.fieldConfig.contact.show);
+      setBadge('efsCategoryBadge', !!book.fieldConfig.category.show);
+      setBadge('efsModeBadge', !!book.fieldConfig.paymentMode.show);
+
+      const cBadge = document.getElementById('efsCustomCountBadge');
+      const cLen = (book.customFields || []).length;
+      cBadge.textContent = String(cLen);
+      cBadge.className = cLen > 0 ? 'status-pill-on' : 'status-pill-off';
     }
 
     function backFromFieldSettings() {
@@ -2310,41 +2535,276 @@
       }
     }
 
-    function renderEntryFieldSettingsUI() {
+    function openSpecificFieldSettings(kind) {
       const book = getActiveBook();
       if (!book) return;
+      hideAllViews();
+      refreshBarsVisibility();
 
-      const setBadge = (id, on) => {
-        const el = document.getElementById(id);
-        el.textContent = on ? 'ON' : 'OFF';
-        el.className = on ? 'status-pill-on' : 'status-pill-off';
-      };
-      setBadge('efsContactBadge', !!book.fields.contact);
-      setBadge('efsCategoryBadge', !!book.fields.category);
-      setBadge('efsModeBadge', !!book.fields.paymentMode);
-
-      const cList = book.customFields || [];
-      document.getElementById('customFieldsListPanel').innerHTML = cList.length
-        ? cList.map((cf, idx) => `
-          <div class="setting-item">
-            <strong>${escapeHTML(cf)}</strong>
-            <button class="del-link" onclick="removeCustomField(${idx})">Delete</button>
-          </div>
-        `).join('')
-        : '';
+      if (kind === 'category') {
+        currentSubView = 'CATEGORY_SETTINGS';
+        document.getElementById('categorySettingsView').style.display = 'block';
+        document.getElementById('catSettingsBookName').textContent = book.name;
+        renderCategorySettingsUI();
+      } else if (kind === 'paymentMode') {
+        currentSubView = 'MODE_SETTINGS';
+        document.getElementById('paymentModeSettingsView').style.display = 'block';
+        document.getElementById('modeSettingsBookName').textContent = book.name;
+        renderPaymentModeSettingsUI();
+      } else {
+        currentSubView = 'CONTACT_SETTINGS';
+        document.getElementById('contactSettingsView').style.display = 'block';
+        document.getElementById('contactSettingsBookName').textContent = book.name;
+        renderContactSettingsUI();
+      }
     }
 
-    function toggleFieldAndRefresh(key) {
+    function toggleFieldFlag(fieldKey, flagKey) {
       const book = getActiveBook();
       if (!book) return;
-      book.fields[key] = !book.fields[key];
+      book.fieldConfig[fieldKey][flagKey] = !book.fieldConfig[fieldKey][flagKey];
       saveDB();
-      renderEntryFieldSettingsUI();
-      showToast(`${key} ${book.fields[key] ? 'ON' : 'OFF'}`);
+      if (fieldKey === 'category') renderCategorySettingsUI();
+      else if (fieldKey === 'paymentMode') renderPaymentModeSettingsUI();
+      else renderContactSettingsUI();
+    }
+
+    function renderContactSettingsUI() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('contactShowSwitch').classList.toggle('on', !!book.fieldConfig.contact.show);
+      document.getElementById('contactReqSwitch').classList.toggle('on', !!book.fieldConfig.contact.required);
+    }
+
+    function renderCategorySettingsUI() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('catShowSwitch').classList.toggle('on', !!book.fieldConfig.category.show);
+      document.getElementById('catReqSwitch').classList.toggle('on', !!book.fieldConfig.category.required);
+
+      const list = book.categories || [];
+      document.getElementById('categoryListContainer').innerHTML = list.map((cat, idx) => `
+        <div class="item-reorder-row">
+          <div class="reorder-left">
+            <button type="button" class="drag-handle" onclick="moveItem('categories', ${idx}, -1)" title="Move Up">=</button>
+            <strong style="font-size:14px;">${escapeHTML(cat)}</strong>
+          </div>
+          <button type="button" class="dots-btn" onclick="toggleRowMenu(event, 'catMenu_${idx}')">⋮</button>
+          <div class="item-menu-pop" id="catMenu_${idx}">
+            <button class="more-item" onclick="openRenameOption('CATEGORY', ${idx})">Rename</button>
+            <button class="more-item" onclick="moveItem('categories', ${idx}, -1)">Move Up</button>
+            <button class="more-item" onclick="moveItem('categories', ${idx}, 1)">Move Down</button>
+            <button class="more-item danger" onclick="deleteListItem('categories', ${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPaymentModeSettingsUI() {
+      const book = getActiveBook();
+      if (!book) return;
+      document.getElementById('modeShowSwitch').classList.toggle('on', !!book.fieldConfig.paymentMode.show);
+      document.getElementById('modeReqSwitch').classList.toggle('on', !!book.fieldConfig.paymentMode.required);
+
+      const list = book.paymentModes || [];
+      document.getElementById('paymentModeListContainer').innerHTML = list.map((mode, idx) => `
+        <div class="item-reorder-row">
+          <div class="reorder-left">
+            <button type="button" class="drag-handle" onclick="moveItem('paymentModes', ${idx}, -1)" title="Move Up">=</button>
+            <strong style="font-size:14px;">${escapeHTML(mode)}</strong>
+          </div>
+          <button type="button" class="dots-btn" onclick="toggleRowMenu(event, 'modeMenu_${idx}')">⋮</button>
+          <div class="item-menu-pop" id="modeMenu_${idx}">
+            <button class="more-item" onclick="openRenameOption('MODE', ${idx})">Rename</button>
+            <button class="more-item" onclick="moveItem('paymentModes', ${idx}, -1)">Move Up</button>
+            <button class="more-item" onclick="moveItem('paymentModes', ${idx}, 1)">Move Down</button>
+            <button class="more-item danger" onclick="deleteListItem('paymentModes', ${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleRowMenu(e, menuId) {
+      e.stopPropagation();
+      document.querySelectorAll('.item-menu-pop').forEach(m => { if (m.id !== menuId) m.classList.remove('open'); });
+      document.getElementById(menuId).classList.toggle('open');
+    }
+
+    function moveItem(arrKey, idx, delta) {
+      const book = getActiveBook();
+      if (!book) return;
+      const arr = book[arrKey] || [];
+      const target = idx + delta;
+      if (target < 0 || target >= arr.length) return;
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      saveDB();
+      if (arrKey === 'categories') renderCategorySettingsUI();
+      else if (arrKey === 'paymentModes') renderPaymentModeSettingsUI();
+      else renderCustomFieldSettingsUI();
+    }
+
+    function deleteListItem(arrKey, idx) {
+      const book = getActiveBook();
+      if (!book) return;
+      book[arrKey].splice(idx, 1);
+      saveDB();
+      if (arrKey === 'categories') renderCategorySettingsUI();
+      else if (arrKey === 'paymentModes') renderPaymentModeSettingsUI();
+      else renderCustomFieldSettingsUI();
+      showToast('Removed');
+    }
+
+    function openOptionModal(mode) {
+      optionModalMode = mode;
+      optionEditIndex = -1;
+      document.getElementById('optionModalTitle').textContent = mode === 'ADD_CATEGORY' ? 'Add new Category' : 'Add new Payment Mode';
+      document.getElementById('optionModalLabel').textContent = mode === 'ADD_CATEGORY' ? 'Category Name' : 'Payment Mode Name';
+      document.getElementById('optionModalInput').value = '';
+      document.getElementById('optionModal').classList.add('open');
+      setTimeout(() => document.getElementById('optionModalInput').focus(), 50);
+    }
+
+    function openRenameOption(type, idx) {
+      const book = getActiveBook();
+      if (!book) return;
+      optionEditIndex = idx;
+      if (type === 'CATEGORY') {
+        optionModalMode = 'RENAME_CATEGORY';
+        document.getElementById('optionModalTitle').textContent = 'Rename Category';
+        document.getElementById('optionModalLabel').textContent = 'Category Name';
+        document.getElementById('optionModalInput').value = book.categories[idx] || '';
+      } else {
+        optionModalMode = 'RENAME_MODE';
+        document.getElementById('optionModalTitle').textContent = 'Rename Payment Mode';
+        document.getElementById('optionModalLabel').textContent = 'Payment Mode Name';
+        document.getElementById('optionModalInput').value = book.paymentModes[idx] || '';
+      }
+      document.getElementById('optionModal').classList.add('open');
+    }
+
+    function submitOptionModal() {
+      const book = getActiveBook();
+      if (!book) return;
+      const val = (document.getElementById('optionModalInput').value || '').trim();
+      if (!val) return showToast('Please enter a name');
+
+      if (optionModalMode === 'ADD_CATEGORY') {
+        book.categories = book.categories || [];
+        if (!book.categories.includes(val)) book.categories.push(val);
+        saveDB();
+        closeModal('optionModal');
+        renderCategorySettingsUI();
+        showToast('Category added');
+      } else if (optionModalMode === 'RENAME_CATEGORY' && optionEditIndex > -1) {
+        book.categories[optionEditIndex] = val;
+        saveDB();
+        closeModal('optionModal');
+        renderCategorySettingsUI();
+        showToast('Category renamed');
+      } else if (optionModalMode === 'ADD_MODE') {
+        book.paymentModes = book.paymentModes || [];
+        if (!book.paymentModes.includes(val)) book.paymentModes.push(val);
+        selectedPaymentMode = val;
+        saveDB();
+        closeModal('optionModal');
+        if (currentSubView === 'MODE_SETTINGS') renderPaymentModeSettingsUI();
+        else if (currentSubView === 'ADD_ENTRY') renderAddEntryDynamicFields(book);
+        showToast('Payment mode added');
+      } else if (optionModalMode === 'RENAME_MODE' && optionEditIndex > -1) {
+        book.paymentModes[optionEditIndex] = val;
+        saveDB();
+        closeModal('optionModal');
+        renderPaymentModeSettingsUI();
+        showToast('Payment mode renamed');
+      }
+    }
+
+    function importFromOtherBooks(kind) {
+      const book = getActiveBook();
+      const biz = getActiveBusiness();
+      if (!book || !biz) return;
+      let added = 0;
+
+      (biz.books || []).forEach(other => {
+        if (other.id === book.id) return;
+        if (kind === 'CATEGORY') {
+          (other.categories || []).forEach(c => {
+            if (!book.categories.includes(c)) { book.categories.push(c); added++; }
+          });
+        } else {
+          (other.paymentModes || []).forEach(m => {
+            if (!book.paymentModes.includes(m)) { book.paymentModes.push(m); added++; }
+          });
+        }
+      });
+
+      saveDB();
+      if (kind === 'CATEGORY') renderCategorySettingsUI();
+      else renderPaymentModeSettingsUI();
+      showToast(added ? `Imported ${added} item(s) from other books` : 'Already up to date');
+    }
+
+    /* ---------- CUSTOM ENTRY FIELDS (UPTO 5) ---------- */
+    function openCustomFieldSettingsView() {
+      hideAllViews();
+      currentSubView = 'CUSTOM_FIELD_SETTINGS';
+      document.getElementById('customFieldSettingsView').style.display = 'block';
+      refreshBarsVisibility();
+      renderCustomFieldSettingsUI();
+    }
+
+    function renderCustomFieldSettingsUI() {
+      const book = getActiveBook();
+      if (!book) return;
+      const list = book.customFields || [];
+      document.getElementById('customFieldsCountLabel').textContent = `Custom fields in this book (${list.length})`;
+
+      const wrap = document.getElementById('customFieldsManageList');
+      if (!list.length) {
+        wrap.innerHTML = `
+          <div class="empty-state" style="margin-top:24px;">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:#b7a6ff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px;">🏷️</div>
+            <strong style="color:var(--text);font-size:15px;">No custom fields found</strong>
+          </div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = list.map((cf, idx) => `
+        <div class="item-reorder-row">
+          <div class="reorder-left">
+            <button type="button" class="drag-handle" onclick="moveItem('customFields', ${idx}, -1)">=</button>
+            <strong style="font-size:14px;">${escapeHTML(cf)}</strong>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="icon-btn" onclick="openEditCustomField(${idx})">Rename</button>
+            <button type="button" class="del-link" onclick="deleteListItem('customFields', ${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function openCustomFieldModal() {
+      const book = getActiveBook();
+      if (!book) return;
+      customFieldEditIndex = -1;
+      if ((book.customFields || []).length >= 5) {
+        return showToast('Maximum 5 custom fields allowed per book');
+      }
+      document.getElementById('customFieldModalTitle').textContent = 'Add Custom Field';
       document.getElementById('newCustomFieldLabel').value = '';
+      document.getElementById('customFieldModal').classList.add('open');
+      setTimeout(() => document.getElementById('newCustomFieldLabel').focus(), 50);
+    }
+
+    function openEditCustomField(idx) {
+      const book = getActiveBook();
+      if (!book) return;
+      customFieldEditIndex = idx;
+      document.getElementById('customFieldModalTitle').textContent = 'Rename Custom Field';
+      document.getElementById('newCustomFieldLabel').value = book.customFields[idx] || '';
       document.getElementById('customFieldModal').classList.add('open');
     }
 
@@ -2353,21 +2813,21 @@
       const book = getActiveBook();
       if (!label || !book) return showToast('Enter field label');
       book.customFields = book.customFields || [];
-      if (!book.customFields.includes(label)) book.customFields.push(label);
+
+      if (customFieldEditIndex > -1) {
+        book.customFields[customFieldEditIndex] = label;
+        showToast('Custom field renamed');
+      } else {
+        if (book.customFields.length >= 5) return showToast('Maximum 5 custom fields allowed');
+        book.customFields.push(label);
+        showToast('Custom field added');
+      }
       saveDB();
       closeModal('customFieldModal');
-      renderEntryFieldSettingsUI();
-      showToast('Custom field added');
+      renderCustomFieldSettingsUI();
     }
 
-    function removeCustomField(idx) {
-      const book = getActiveBook();
-      if (!book) return;
-      book.customFields.splice(idx, 1);
-      saveDB();
-      renderEntryFieldSettingsUI();
-    }
-
+    /* ---------- BOOK ACTIVITY, SETTINGS & PROFILE ---------- */
     function openBookActivityView() {
       const book = getActiveBook();
       if (!book) return;
@@ -2382,8 +2842,7 @@
       const feed = document.getElementById('activityFeedList');
       feed.style.display = hasMembers ? 'block' : 'none';
       if (hasMembers) {
-        const acts = book.activities || [];
-        feed.innerHTML = acts.map(a => `
+        feed.innerHTML = (book.activities || []).map(a => `
           <div class="setting-item">
             <div><strong>${escapeHTML(a.text)}</strong><small>${escapeHTML(a.at)}</small></div>
           </div>
@@ -2391,7 +2850,6 @@
       }
     }
 
-    /* ---------- BOOK SETTINGS & APP SETTINGS ---------- */
     function openBookSettingsView() {
       const book = getActiveBook();
       if (!book) return;
@@ -2505,7 +2963,7 @@
       catSel.innerHTML = cats.map(c => `<option value="${escapeAttr(c)}">${c === 'ALL' ? 'All' : escapeHTML(c)}</option>`).join('');
 
       const modeSel = document.getElementById('repMode');
-      const modes = ['ALL', ...(book.paymentModes || ['Cash', 'Bank', 'Card', 'Online'])];
+      const modes = ['ALL', ...(book.paymentModes || [])];
       modeSel.innerHTML = modes.map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All' : escapeHTML(m)}</option>`).join('');
 
       refreshBarsVisibility();
