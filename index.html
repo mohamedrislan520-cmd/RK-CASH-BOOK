@@ -799,7 +799,6 @@
     }
     .progress-fill { height: 100%; background: var(--red); border-radius: 999px; transition: width 0.2s; }
 
-    /* Tabs & Profile / Team / Reminder extras */
     .seg-tabs {
       display: flex;
       gap: 20px;
@@ -1193,7 +1192,7 @@
           </div>
         </button>
         <div class="header-actions">
-          <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openDataBackupView()" title="Cloud Sync & Restore">
+          <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openDataBackupView()" title="Supabase Cloud Sync & Restore">
             <span id="cloudStatusText">☁️ Cloud Setup</span>
           </button>
           <button class="icon-btn" onclick="openChangePinModal()" title="Change 4-digit PIN">🔑</button>
@@ -1211,7 +1210,7 @@
       <div class="add-book-banner" onclick="openNewBookModal()">
         <div>
           <h3>Add New Book</h3>
-          <p>Click to quickly add books · Auto-saves to cloud</p>
+          <p>Click to quickly add books · Auto-saves to Supabase</p>
         </div>
         <div class="plus-circle">+</div>
       </div>
@@ -1299,7 +1298,7 @@
           <div class="detail-title"><h1>Entry Details</h1></div>
         </div>
         <div class="detail-actions">
-          <span id="edCloudBadge" style="color:#4ade80; font-size:15px;" title="Cloud Synced">☁️✓</span>
+          <span id="edCloudBadge" style="color:#4ade80; font-size:15px;" title="Supabase Synced">☁️✓</span>
           <button class="icon-btn" onclick="openEntryActionsModal()" title="Actions">⋮</button>
         </div>
       </div>
@@ -1743,9 +1742,9 @@
       <div class="card-panel">
         <strong style="display:block; margin-bottom:6px;">Quick Guide</strong>
         <p style="font-size:13px; color:var(--muted); line-height:1.55;">
-          • Tap <strong>Cloud Setup</strong> at top right or <strong>Settings → Data Backup</strong> to sync &amp; restore on another phone.<br/>
+          • Tap <strong>Cloud Setup</strong> at top right or <strong>Settings → Data Backup</strong> to sync &amp; restore via Supabase.<br/>
           • Tap <strong>Add to Home Screen</strong> to install this app on your phone home screen.<br/>
-          • Every <strong>Save</strong> or <strong>Update</strong> automatically pushes data to the cloud.
+          • Every <strong>Save</strong> or <strong>Update</strong> automatically pushes data to Supabase.
         </p>
       </div>
     </div>
@@ -1986,7 +1985,7 @@
 
       <div class="panel-heading">Data Security</div>
       <div class="menu-row-card" onclick="openDataBackupView()">
-        <div class="menu-row-left"><div class="menu-icon">☁️</div><div><strong>Data Backup</strong><small id="appSetBackupSub">Auto cloud sync &amp; restore</small></div></div>
+        <div class="menu-row-left"><div class="menu-icon">☁️</div><div><strong>Data Backup</strong><small id="appSetBackupSub">Auto Supabase sync &amp; restore</small></div></div>
         <span>›</span>
       </div>
 
@@ -2026,7 +2025,7 @@
       </div>
     </div>
 
-    <!-- 14. DATA BACKUP & CLOUD RESTORE VIEW -->
+    <!-- 14. DATA BACKUP & SUPABASE CLOUD RESTORE VIEW -->
     <div id="dataBackupView" style="display:none;">
       <div class="detail-topbar">
         <div class="detail-left">
@@ -2039,9 +2038,9 @@
         <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:14px;">
           <div style="font-size:24px;">☁️</div>
           <div>
-            <strong style="font-size:15px; display:block; margin-bottom:4px;">Automatic data backup</strong>
+            <strong style="font-size:15px; display:block; margin-bottom:4px;">Supabase Automatic Cloud Backup</strong>
             <p style="font-size:12.5px; color:var(--muted); line-height:1.5;">
-              Your data is automatically synced to cloud as long as you are connected to internet.
+              Your data is automatically synced to Supabase (<code>rk_cashbook_backups</code>) whenever connected to the internet.
             </p>
           </div>
         </div>
@@ -2054,18 +2053,22 @@
       </div>
 
       <div class="card-panel">
-        <strong style="font-size:14.5px; display:block; margin-bottom:10px;">Cloud Account &amp; Another Phone Restore</strong>
+        <strong style="font-size:14.5px; display:block; margin-bottom:10px;">Supabase Cloud Account &amp; Another Phone Restore</strong>
         <div class="field">
-          <label>Firebase Realtime Database URL</label>
-          <input type="text" id="dbUrlField" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          <label>Supabase Project URL</label>
+          <input type="text" id="sbProjectUrl" placeholder="https://cfqhmivgxwocuzfctptw.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Supabase Publishable / Anon Key</label>
+          <input type="password" id="sbAnonKey" placeholder="sb_publis... or eyJ..." />
         </div>
         <div class="field">
           <label>Your Sync ID / Email (Same on all phones)</label>
-          <input type="text" id="syncIdField" placeholder="mohamedrislan520@gmail.com" />
+          <input type="text" id="cloudSyncId" placeholder="mohamedrislan520@gmail.com" />
         </div>
         <div class="field">
           <label>Sync Passkey / PIN</label>
-          <input type="password" id="syncPassField" placeholder="Enter your private sync key" />
+          <input type="password" id="cloudSecretKey" placeholder="Enter your private sync key" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
           <button type="button" class="btn-outline-accent" onclick="pullFromCloudFromView()">⬇ Login &amp; Restore</button>
@@ -2318,22 +2321,39 @@
 
     const STORAGE_KEY = 'rk_cashbook_pro_v9';
     const PIN_KEY = 'rk_cashbook_pin_v1';
-    const CLOUD_CFG_KEY = 'rk_cashbook_cloud_cfg_v1';
+    const SUPABASE_CFG_KEY = 'rk_cashbook_supabase_cfg_v1';
 
     let cloudSyncTimer = null;
     let lastCloudSyncAt = '21 Dec 2026, 2:49 PM';
 
-    function getCloudConfig() {
-      try { return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}') || {}; } catch (e) { return {}; }
+    function getSupabaseConfig() {
+      try { return JSON.parse(localStorage.getItem(SUPABASE_CFG_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
-    function saveCloudConfigObj(cfg) { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); }
+    function saveSupabaseConfigObj(cfg) { localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(cfg)); }
 
-    function getCloudRecordUrl(cfg) {
-      const base = String(cfg.dbUrl || '').trim().replace(/\/+$/, '');
-      const rawId = `${String(cfg.syncId || '').trim().toLowerCase()}_${String(cfg.secretKey || '').trim()}`;
-      const safeKey = rawId.replace(/[^a-z0-9_-]/gi, '_');
-      if (!base || !safeKey || safeKey === '_') return '';
-      return `${base}/rk_cashbook_users/${encodeURIComponent(safeKey)}.json`;
+    function buildSupabaseSyncKey(syncId, passkey) {
+      const raw = `${String(syncId || '').trim().toLowerCase()}_${String(passkey || '').trim()}`;
+      return raw.replace(/[^a-z0-9_-]/gi, '_');
+    }
+
+    function hasSupabaseConfig(cfg) {
+      const base = String((cfg && cfg.projectUrl) || '').trim().replace(/\/+$/, '');
+      const key = String((cfg && cfg.anonKey) || '').trim();
+      const sKey = buildSupabaseSyncKey(cfg && cfg.syncId, cfg && cfg.secretKey);
+      return Boolean(base && key && sKey && sKey !== '_');
+    }
+
+    function getSupabaseHeaders(apiKey, includeUpsert) {
+      const cleanKey = String(apiKey || '').trim();
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': cleanKey,
+        'Authorization': `Bearer ${cleanKey}`
+      };
+      if (includeUpsert) {
+        headers['Prefer'] = 'resolution=merge-duplicates,return=minimal';
+      }
+      return headers;
     }
 
     function updateCloudBadgeUI(stateText, cls) {
@@ -2354,72 +2374,98 @@
     }
 
     function scheduleAutoCloudPush() {
-      const cfg = getCloudConfig();
-      if (!getCloudRecordUrl(cfg)) {
+      const cfg = getSupabaseConfig();
+      if (!hasSupabaseConfig(cfg)) {
         updateCloudBadgeUI('☁️ Cloud Setup', 'local');
         return;
       }
       updateCloudBadgeUI('🔄 Saving...', 'syncing');
       clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => { pushToCloudNow(false); }, 450);
+      cloudSyncTimer = setTimeout(() => { pushToSupabaseNow(false); }, 450);
     }
 
-    async function pushToCloudNow(showFeedback) {
-      const cfg = getCloudConfig();
-      const url = getCloudRecordUrl(cfg);
-      if (!url) {
+    async function pushToSupabaseNow(showFeedback = false) {
+      const cfg = getSupabaseConfig();
+      const baseUrl = String(cfg.projectUrl || '').trim().replace(/\/+$/, '');
+      const apiKey = String(cfg.anonKey || '').trim();
+      const syncKey = buildSupabaseSyncKey(cfg.syncId, cfg.secretKey);
+
+      if (!baseUrl || !apiKey || !syncKey || syncKey === '_') {
         updateCloudBadgeUI('☁️ Cloud Setup', 'local');
-        if (showFeedback) showToast('Configure Cloud DB URL & Sync ID first');
+        if (showFeedback) showToast('Enter Supabase Project URL, API Key & Sync ID');
         return;
       }
+
       updateCloudBadgeUI('🔄 Syncing...', 'syncing');
       try {
-        const payload = {
-          updatedAt: new Date().toISOString(),
-          syncId: cfg.syncId,
+        const endpoint = `${baseUrl}/rest/v1/rk_cashbook_backups?on_conflict=sync_key`;
+        const row = {
+          sync_key: syncKey,
+          sync_id: String(cfg.syncId || '').trim(),
           pin: getSavedPin(),
-          data: db
+          payload: db,
+          updated_at: new Date().toISOString()
         };
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders(apiKey, true),
+          body: JSON.stringify([row])
         });
+
         if (!res.ok) throw new Error('HTTP ' + res.status);
         lastCloudSyncAt = `${formatDateShortMonth(todayISO())}, ${formatTime12(nowTime24()).toUpperCase()}`;
         updateCloudBadgeUI('☁️ Cloud Saved', 'synced');
-        if (showFeedback) showToast('Saved & synced to cloud');
+        if (showFeedback) showToast('Saved & synced to Supabase');
       } catch (err) {
         updateCloudBadgeUI('⚠️ Cloud Retry', 'local');
-        if (showFeedback) showToast('Cloud sync failed — check URL/internet');
+        if (showFeedback) showToast('Supabase sync failed — check URL, API Key & Table');
       }
     }
 
-    async function pullFromCloudByInputs(dbUrl, syncId, secretKey) {
-      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
-      const cfg = { dbUrl, syncId, secretKey };
-      saveCloudConfigObj(cfg);
-      const url = getCloudRecordUrl(cfg);
+    async function pullFromSupabaseByInputs(projectUrl, anonKey, syncId, secretKey) {
+      const cleanUrl = String(projectUrl || '').trim().replace(/\/+$/, '');
+      const cleanKey = String(anonKey || '').trim();
+      const cleanId = String(syncId || '').trim();
+      const cleanPass = String(secretKey || '').trim();
+      const syncKey = buildSupabaseSyncKey(cleanId, cleanPass);
+
+      if (!cleanUrl || !cleanKey || !cleanId) {
+        return showToast('Enter Supabase Project URL, API Key & Sync ID');
+      }
+
+      const cfg = { projectUrl: cleanUrl, anonKey: cleanKey, syncId: cleanId, secretKey: cleanPass };
+      saveSupabaseConfigObj(cfg);
       updateCloudBadgeUI('🔄 Restoring...', 'syncing');
 
       try {
-        const res = await fetch(url);
+        const endpoint = `${cleanUrl}/rest/v1/rk_cashbook_backups?sync_key=eq.${encodeURIComponent(syncKey)}&select=payload,pin,updated_at`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: getSupabaseHeaders(cleanKey, false)
+        });
+
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const cloudObj = await res.json();
-        if (!cloudObj || !cloudObj.data || !Array.isArray(cloudObj.data.businesses)) {
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || !rows.length || !rows[0].payload || !Array.isArray(rows[0].payload.businesses)) {
           updateCloudBadgeUI('☁️ Ready', 'synced');
           return showToast('No backup found for this Sync ID yet');
         }
-        db = cloudObj.data;
-        if (cloudObj.pin && /^\d{4}$/.test(String(cloudObj.pin))) localStorage.setItem(PIN_KEY, String(cloudObj.pin));
+
+        const record = rows[0];
+        db = record.payload;
+        if (record.pin && /^\d{4}$/.test(String(record.pin))) {
+          localStorage.setItem(PIN_KEY, String(record.pin));
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         lastCloudSyncAt = `${formatDateShortMonth(todayISO())}, ${formatTime12(nowTime24()).toUpperCase()}`;
         updateCloudBadgeUI('☁️ Restored', 'synced');
-        showToast('Backup restored from cloud!');
+        showToast('Backup restored from Supabase!');
         switchMainNav('CASHBOOKS');
       } catch (err) {
         updateCloudBadgeUI('⚠️ Restore Err', 'local');
-        showToast('Could not fetch backup — check DB URL');
+        showToast('Could not fetch backup — check URL, API Key & Policy');
       }
     }
 
@@ -2512,8 +2558,8 @@
       document.getElementById('mainAppWrap').style.display = 'block';
       applyThemeFromSettings();
       refreshBarsVisibility();
-      const cfg = getCloudConfig();
-      updateCloudBadgeUI(getCloudRecordUrl(cfg) ? '☁️ Cloud Ready' : '☁️ Cloud Setup', getCloudRecordUrl(cfg) ? 'synced' : 'local');
+      const cfg = getSupabaseConfig();
+      updateCloudBadgeUI(hasSupabaseConfig(cfg) ? '☁️ Cloud Ready' : '☁️ Cloud Setup', hasSupabaseConfig(cfg) ? 'synced' : 'local');
       if (currentSubView === 'BOOKS') renderBooks();
     }
 
@@ -4201,42 +4247,50 @@
     }
 
     function openDataBackupView() {
-      const cfg = getCloudConfig();
+      const cfg = getSupabaseConfig();
       hideAllViews();
       currentSubView = 'DATA_BACKUP';
       document.getElementById('dataBackupView').style.display = 'block';
       refreshBarsVisibility();
-      document.getElementById('dbUrlField').value = cfg.dbUrl || '';
-      document.getElementById('syncIdField').value = cfg.syncId || db.profile.email || '';
-      document.getElementById('syncPassField').value = cfg.secretKey || '';
+      document.getElementById('sbProjectUrl').value = cfg.projectUrl || '';
+      document.getElementById('sbAnonKey').value = cfg.anonKey || '';
+      document.getElementById('cloudSyncId').value = cfg.syncId || db.profile.email || '';
+      document.getElementById('cloudSecretKey').value = cfg.secretKey || '';
       document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
+    function readSupabaseFormInputs() {
+      return {
+        projectUrl: (document.getElementById('sbProjectUrl').value || '').trim(),
+        anonKey: (document.getElementById('sbAnonKey').value || '').trim(),
+        syncId: (document.getElementById('cloudSyncId').value || '').trim(),
+        secretKey: (document.getElementById('cloudSecretKey').value || '').trim()
+      };
+    }
+
     async function manualSyncNow() {
-      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
-      const syncId = (document.getElementById('syncIdField').value || '').trim();
-      const secretKey = (document.getElementById('syncPassField').value || '').trim();
-      if (dbUrl && syncId) saveCloudConfigObj({ dbUrl, syncId, secretKey });
+      const form = readSupabaseFormInputs();
+      if (form.projectUrl && form.anonKey && form.syncId) {
+        saveSupabaseConfigObj(form);
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      await pushToCloudNow(true);
+      await pushToSupabaseNow(true);
       document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
     async function saveCloudFromView() {
-      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
-      const syncId = (document.getElementById('syncIdField').value || '').trim();
-      const secretKey = (document.getElementById('syncPassField').value || '').trim();
-      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
-      saveCloudConfigObj({ dbUrl, syncId, secretKey });
-      await pushToCloudNow(true);
+      const form = readSupabaseFormInputs();
+      if (!form.projectUrl || !form.anonKey || !form.syncId) {
+        return showToast('Enter Supabase Project URL, Publishable/Anon Key & Sync ID');
+      }
+      saveSupabaseConfigObj(form);
+      await pushToSupabaseNow(true);
       document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
     async function pullFromCloudFromView() {
-      const dbUrl = (document.getElementById('dbUrlField').value || '').trim();
-      const syncId = (document.getElementById('syncIdField').value || '').trim();
-      const secretKey = (document.getElementById('syncPassField').value || '').trim();
-      await pullFromCloudByInputs(dbUrl, syncId, secretKey);
+      const form = readSupabaseFormInputs();
+      await pullFromSupabaseByInputs(form.projectUrl, form.anonKey, form.syncId, form.secretKey);
     }
 
     function openDailyReminderView() {
