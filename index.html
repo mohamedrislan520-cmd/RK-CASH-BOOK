@@ -450,6 +450,30 @@
       gap: 8px;
     }
 
+    /* Entry Actions Sheet */
+    .action-sheet-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      background: none;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      color: var(--text);
+    }
+    .action-sheet-row:last-child { border-bottom: none; }
+    .action-sheet-row:hover { background: rgba(255, 255, 255, 0.03); border-radius: 10px; }
+    .action-sheet-icon { font-size: 19px; color: #b7a6ff; width: 24px; text-align: center; flex-shrink: 0; margin-top: 2px; }
+    .action-sheet-row strong { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .action-sheet-row small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .action-sheet-row.danger .action-sheet-icon,
+    .action-sheet-row.danger strong { color: #f87171; }
+
     /* Edit Entry Type Pills */
     .type-toggle-row { display: flex; gap: 10px; margin-bottom: 14px; }
     .type-pill-btn {
@@ -1152,7 +1176,7 @@
         </div>
         <div class="detail-actions">
           <span style="color:#4ade80; font-size:16px;" title="Saved">☁️✓</span>
-          <button class="icon-btn" onclick="deleteViewingEntry()" title="Delete Entry">⋮</button>
+          <button class="icon-btn" onclick="openEntryActionsModal()" title="Actions">⋮</button>
         </div>
       </div>
 
@@ -1838,7 +1862,7 @@
         <p style="font-size:13px; color:var(--muted); line-height:1.55;">
           • Switch between businesses at the top and create multiple books.<br/>
           • Open a book and tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> to record entries.<br/>
-          • Tap any entry to view details, edit, delete, or share via WhatsApp.<br/>
+          • Tap any entry to view details, edit, move/copy to another book, or delete.<br/>
           • Protect your data with your 4-digit PIN lock anytime.
         </p>
       </div>
@@ -2046,6 +2070,59 @@
     </div>
   </div>
 
+  <!-- ENTRY ACTIONS MODAL (MOVE / COPY / COPY OPPOSITE / DELETE) -->
+  <div class="overlay" id="entryActionsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>✕ &nbsp; Actions</h3>
+        <button class="icon-btn" onclick="closeModal('entryActionsModal')">✕</button>
+      </div>
+
+      <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('MOVE')">
+        <span class="action-sheet-icon">↪</span>
+        <div>
+          <strong>Move Entry</strong>
+          <small>Entry will be moved to other book</small>
+        </div>
+      </button>
+
+      <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('COPY')">
+        <span class="action-sheet-icon">⧉</span>
+        <div>
+          <strong>Copy Entry</strong>
+          <small>Entry will stay in both books</small>
+        </div>
+      </button>
+
+      <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('OPPOSITE')">
+        <span class="action-sheet-icon">±</span>
+        <div>
+          <strong>Copy Opposite Entry</strong>
+          <small>Cash In entry will be added as Cash out entry in other book and vice versa</small>
+        </div>
+      </button>
+
+      <button type="button" class="action-sheet-row danger" onclick="confirmDeleteEntryFromActions()">
+        <span class="action-sheet-icon">🗑️</span>
+        <div>
+          <strong>Delete Entry</strong>
+          <small>Entry will get deleted permanently. There is no way to recover</small>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- SELECT TARGET BOOK FOR MOVE / COPY / COPY OPPOSITE -->
+  <div class="overlay" id="targetBookModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="targetBookModalTitle">Select Target Book</h3>
+        <button class="icon-btn" onclick="closeModal('targetBookModal')">✕</button>
+      </div>
+      <div id="targetBooksList"></div>
+    </div>
+  </div>
+
   <!-- ADD / RENAME OPTION MODAL (CATEGORY / PAYMENT MODE / MANUAL CONTACT) -->
   <div class="overlay" id="optionModal">
     <div class="modal">
@@ -2217,7 +2294,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'rk_cashbook_pro_v6';
+    const STORAGE_KEY = 'rk_cashbook_pro_v7';
     const PIN_KEY = 'rk_cashbook_pin_v1';
 
     /* ---------- 4-DIGIT PIN SYSTEM ---------- */
@@ -2353,12 +2430,6 @@
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
     }
 
-    function formatDateShortSlash(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return isoDate || '';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
     function formatDateShortMonth(isoDate) {
       if (!isoDate) return '';
       const d = new Date(isoDate + 'T00:00:00');
@@ -2448,6 +2519,7 @@
     let db = loadDB();
     let activeBookId = null;
     let viewingEntryId = null;
+    let transferActionType = 'MOVE';
     let currentSubView = 'BOOKS';
     let fieldSettingsReturnView = 'SETTINGS';
     let selectedReportType = 'ALL_ENTRIES';
@@ -2822,7 +2894,7 @@
       setTimeout(triggerVoiceRemark, 120);
     }
 
-    /* ---------- ENTRY DETAILS & EDIT ENTRY ---------- */
+    /* ---------- ENTRY DETAILS, ACTIONS (MOVE / COPY / OPPOSITE / DELETE) & EDIT ENTRY ---------- */
     function getEntryById(entryId) {
       const book = getActiveBook();
       if (!book) return null;
@@ -2878,6 +2950,92 @@
       document.getElementById('edCreatedByName').textContent = entry.member || 'You';
       document.getElementById('edCreatedAtText').textContent =
         `On ${formatDateShortMonth(entry.date)}, ${String(entry.timeLabel || '').toUpperCase()}`;
+    }
+
+    function openEntryActionsModal() {
+      if (!viewingEntryId) return;
+      document.getElementById('entryActionsModal').classList.add('open');
+    }
+
+    function prepareTransferEntry(actionType) {
+      transferActionType = actionType;
+      closeModal('entryActionsModal');
+
+      const biz = getActiveBusiness();
+      const currentBook = getActiveBook();
+      const otherBooks = (biz.books || []).filter(b => b.id !== (currentBook && currentBook.id));
+
+      const titleMap = {
+        MOVE: 'Move Entry to Book',
+        COPY: 'Copy Entry to Book',
+        OPPOSITE: 'Copy Opposite Entry to Book'
+      };
+      document.getElementById('targetBookModalTitle').textContent = titleMap[actionType] || 'Select Target Book';
+
+      const listEl = document.getElementById('targetBooksList');
+      if (!otherBooks.length) {
+        listEl.innerHTML = `<div class="empty-state">No other books in this business. Create a new book first.</div>`;
+      } else {
+        listEl.innerHTML = otherBooks.map(tb => `
+          <div class="biz-choice" onclick="executeTransferEntry('${tb.id}')">
+            <div>
+              <strong>${escapeHTML(tb.name)}</strong>
+              <div style="font-size:12px; color:var(--muted);">${(tb.entries || []).length} entries</div>
+            </div>
+            <span>›</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('targetBookModal').classList.add('open');
+    }
+
+    function executeTransferEntry(targetBookId) {
+      const biz = getActiveBusiness();
+      const sourceBook = getActiveBook();
+      const entry = getEntryById(viewingEntryId);
+      const targetBook = (biz.books || []).find(b => b.id === targetBookId);
+      if (!sourceBook || !entry || !targetBook) return;
+
+      const nextType = transferActionType === 'OPPOSITE'
+        ? (entry.type === 'IN' ? 'OUT' : 'IN')
+        : entry.type;
+
+      const clonedEntry = {
+        ...JSON.parse(JSON.stringify(entry)),
+        id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        createdSeq: Date.now(),
+        type: nextType
+      };
+
+      targetBook.entries = targetBook.entries || [];
+      targetBook.entries.push(clonedEntry);
+      targetBook.updatedAt = todayISO();
+      logBookActivity(targetBook, `${transferActionType === 'OPPOSITE' ? 'Opposite entry' : 'Entry'} (${formatNum(entry.amount)}) received from ${sourceBook.name}`);
+
+      if (transferActionType === 'MOVE') {
+        sourceBook.entries = (sourceBook.entries || []).filter(e => e.id !== entry.id);
+        sourceBook.updatedAt = todayISO();
+        logBookActivity(sourceBook, `Moved entry (${formatNum(entry.amount)}) to ${targetBook.name}`);
+      }
+
+      saveDB();
+      closeModal('targetBookModal');
+
+      if (transferActionType === 'MOVE') {
+        viewingEntryId = null;
+        showToast(`Moved to ${targetBook.name}`);
+        backToBookDetail();
+      } else if (transferActionType === 'OPPOSITE') {
+        showToast(`Copied as ${nextType === 'IN' ? 'Cash In' : 'Cash Out'} to ${targetBook.name}`);
+      } else {
+        showToast(`Copied to ${targetBook.name}`);
+      }
+    }
+
+    function confirmDeleteEntryFromActions() {
+      closeModal('entryActionsModal');
+      deleteViewingEntry();
     }
 
     function shareCurrentEntry() {
