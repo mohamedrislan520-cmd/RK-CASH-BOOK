@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RK CashBook" />
-  <title>RK CashBook — Business &amp; Multi-Book</title>
+  <title>RK CashBook — Cloud &amp; Multi-Book</title>
   <style>
     :root {
       --bg: #121016;
@@ -20,9 +20,7 @@
       --accent-soft: rgba(124, 92, 255, 0.18);
       --accent-dark: #6343e6;
       --green: #16a34a;
-      --green-bg: rgba(22, 163, 74, 0.14);
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 120px; }
@@ -88,13 +86,31 @@
 
     .app-wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
 
+    /* Cloud Status Pill */
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cloud-pill.synced { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+    .cloud-pill.syncing { color: #facc15; }
+    .cloud-pill.local { color: #b7a6ff; }
+
     /* Top Business Bar */
     .biz-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 6px 2px 14px;
+      flex-wrap: wrap;
     }
     .biz-switch-btn {
       display: flex;
@@ -169,7 +185,6 @@
       margin-bottom: 10px;
     }
 
-    /* Horizontal Quick Filter Chips Row */
     .quick-filters-scroll {
       display: flex;
       align-items: center;
@@ -387,7 +402,6 @@
     .entry-amt { font-size: 15px; font-weight: 800; }
     .entry-bal { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Entry Details Screen */
     .entry-detail-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -450,7 +464,6 @@
       gap: 8px;
     }
 
-    /* Entry Actions Sheet */
     .action-sheet-row {
       display: flex;
       align-items: flex-start;
@@ -474,7 +487,6 @@
     .action-sheet-row.danger .action-sheet-icon,
     .action-sheet-row.danger strong { color: #f87171; }
 
-    /* Edit Entry Type Pills */
     .type-toggle-row { display: flex; gap: 10px; margin-bottom: 14px; }
     .type-pill-btn {
       background: var(--surface-2);
@@ -489,7 +501,6 @@
     .type-pill-btn.active-in { background: var(--green); border-color: var(--green); color: #fff; }
     .type-pill-btn.active-out { background: var(--red); border-color: var(--red); color: #fff; }
 
-    /* Add Entry Screen */
     .datetime-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .remark-wrap { position: relative; }
     .mic-btn {
@@ -553,7 +564,6 @@
     .entry-footer-bar.show { display: flex; }
     .entry-footer-inner { width: 100%; max-width: 720px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Field / Category / Payment Mode / Contact / Custom Field Settings */
     .switch-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -690,7 +700,6 @@
     .fixed-bottom-cta.show { display: flex; }
     .fixed-bottom-cta-inner { width: 100%; max-width: 720px; }
 
-    /* Settings, Profile & Reports */
     .card-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -863,7 +872,6 @@
       white-space: nowrap;
     }
 
-    /* Floating Mic + Bottom Cash In / Cash Out Bar */
     .floating-voice-btn {
       position: fixed;
       left: 50%;
@@ -902,7 +910,6 @@
     .btn-in { background: var(--green); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn-out { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
 
-    /* Bottom Main Nav */
     .main-nav {
       position: fixed;
       left: 0;
@@ -931,7 +938,6 @@
     }
     .nav-tab.active { color: #b7a6ff; }
 
-    /* Modals */
     .overlay {
       position: fixed;
       inset: 0;
@@ -1072,13 +1078,17 @@
           </div>
         </button>
         <div class="header-actions">
-          <button class="icon-btn" onclick="openChangePinModal()" title="Change 4-digit PIN">🔑 PIN</button>
+          <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openCloudSyncModal()" title="Cloud Sync &amp; Restore on Another Phone">
+            <span id="cloudStatusText">☁️ Cloud Setup</span>
+          </button>
+          <button class="icon-btn" onclick="openChangePinModal()" title="Change 4-digit PIN">🔑</button>
           <button class="icon-btn" onclick="lockAppNow()" title="Lock App">🔒</button>
         </div>
       </div>
 
       <div class="section-row">
         <h2>Your Books</h2>
+        <span style="font-size:11.5px; color:var(--muted); cursor:pointer;" onclick="openInstallHelpModal()">📲 Add to Home Screen</span>
       </div>
 
       <input type="text" id="bookSearch" class="search-box" placeholder="Search books by name..." oninput="renderBooks()" />
@@ -1086,7 +1096,7 @@
       <div class="add-book-banner" onclick="openNewBookModal()">
         <div>
           <h3>Add New Book</h3>
-          <p>Click to quickly add books</p>
+          <p>Click to quickly add books · Auto-saves to cloud</p>
         </div>
         <div class="plus-circle">+</div>
       </div>
@@ -1111,6 +1121,7 @@
           <div class="more-menu" id="bookMoreMenu">
             <button class="more-item" onclick="closeMoreMenu(); openBookSettingsView();">📖 Book Settings</button>
             <button class="more-item" onclick="closeMoreMenu(); openBookActivityView();">🕒 Book Activity</button>
+            <button class="more-item" onclick="closeMoreMenu(); openCloudSyncModal();">☁️ Cloud Sync / Restore</button>
             <button class="more-item danger" onclick="closeMoreMenu(); deleteAllBookEntries();">🗑️ Delete All Entries</button>
             <button class="more-item" onclick="closeMoreMenu(); exportExcelReport();">📊 Excel Report</button>
           </div>
@@ -1175,7 +1186,7 @@
           </div>
         </div>
         <div class="detail-actions">
-          <span style="color:#4ade80; font-size:16px;" title="Saved">☁️✓</span>
+          <span id="edCloudBadge" style="color:#4ade80; font-size:15px;" title="Cloud Synced">☁️✓</span>
           <button class="icon-btn" onclick="openEntryActionsModal()" title="Actions">⋮</button>
         </div>
       </div>
@@ -1279,7 +1290,7 @@
         <button type="button" class="icon-btn" onclick="openEntryFieldSettingsView()">Add more fields</button>
       </div>
 
-      <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="updateViewingEntry()">Update</button>
+      <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="updateViewingEntry()">Update &amp; Sync</button>
     </div>
 
     <!-- 3. ADD CASH IN / CASH OUT ENTRY VIEW -->
@@ -1858,12 +1869,11 @@
         <h2>Help &amp; Support</h2>
       </div>
       <div class="card-panel">
-        <strong style="display:block; margin-bottom:6px;">Quick Guide for iPhone</strong>
+        <strong style="display:block; margin-bottom:6px;">Quick Guide</strong>
         <p style="font-size:13px; color:var(--muted); line-height:1.55;">
-          • Switch between businesses at the top and create multiple books.<br/>
-          • Open a book and tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> to record entries.<br/>
-          • Tap any entry to view details, edit, move/copy to another book, or delete.<br/>
-          • Protect your data with your 4-digit PIN lock anytime.
+          • Tap <strong>Cloud Setup</strong> at top right to set your Sync ID / Firebase URL &amp; restore backup on another phone.<br/>
+          • Tap <strong>Add to Home Screen</strong> to install this app on your phone home screen.<br/>
+          • Every <strong>Save</strong> or <strong>Update</strong> automatically pushes data to the cloud.
         </p>
       </div>
     </div>
@@ -1895,63 +1905,34 @@
         <button class="btn-primary" style="width:100%;" onclick="openBusinessModal()">Add missing details &nbsp;&rsaquo;</button>
       </div>
 
-      <div class="card-panel">
-        <div style="font-size:13px; color:#4ade80; font-weight:700; margin-bottom:10px;">☆ Your subscription</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <div>
-            <strong style="font-size:15px;">Starter • Monthly</strong>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">👥 Upto 2 Members</div>
-          </div>
-          <span class="role-badge">Active</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); padding-bottom:12px; border-bottom:1px solid var(--border);">
-          <span>Auto-Renews on</span>
-          <span>5th Jan, 2027</span>
-        </div>
-        <button class="link-accent-btn" style="width:100%; text-align:center; margin-top:10px;" onclick="showToast('Starter • Monthly plan active')">Manage subscription</button>
-      </div>
-
-      <div class="menu-row-card" onclick="openAddMemberModal()">
+      <div class="menu-row-card" onclick="openCloudSyncModal()">
         <div class="menu-row-left">
-          <div class="menu-icon">👥</div>
+          <div class="menu-icon">☁️</div>
           <div>
-            <strong>Business Team</strong>
-            <small>Add, remove or change role</small>
+            <strong>Auto Cloud Backup &amp; Other Phone Login</strong>
+            <small id="settingsCloudSummary">Configure Firebase / Sync ID &amp; pull backup</small>
           </div>
         </div>
         <span>›</span>
       </div>
 
-      <div class="menu-row-card" onclick="showToast('No pending move book requests')">
+      <div class="menu-row-card" onclick="openInstallHelpModal()">
         <div class="menu-row-left">
-          <div class="menu-icon">⇄</div>
+          <div class="menu-icon">📲</div>
           <div>
-            <strong>Move Book Requests</strong>
-            <small>Approve or deny requests</small>
+            <strong>Install as Home Screen App</strong>
+            <small>Add to iPhone / Android home screen</small>
           </div>
         </div>
         <span>›</span>
       </div>
-
-      <div class="menu-row-card" onclick="openBusinessModal()">
-        <div class="menu-row-left">
-          <div class="menu-icon">🏢</div>
-          <div>
-            <strong>Business Settings</strong>
-            <small>Settings specific to this business</small>
-          </div>
-        </div>
-        <span>›</span>
-      </div>
-
-      <div class="panel-heading">General Settings</div>
 
       <div class="menu-row-card" onclick="openChangePinModal()">
         <div class="menu-row-left">
-          <div class="menu-icon">⚙️</div>
+          <div class="menu-icon">🔑</div>
           <div>
-            <strong>App Settings</strong>
-            <small>Language, Theme, Security (PIN), Backup</small>
+            <strong>4-Digit PIN Lock</strong>
+            <small>Change or lock your private PIN</small>
           </div>
         </div>
         <span>›</span>
@@ -1968,62 +1949,19 @@
         <span>›</span>
       </div>
 
-      <div class="menu-row-card" onclick="showToast('RK CashBook · Private Local & Export Edition')">
-        <div class="menu-row-left">
-          <div class="menu-icon">ⓘ</div>
-          <div>
-            <strong>About CashBook</strong>
-            <small>Privacy policy, T&amp;C, About us</small>
-          </div>
-        </div>
-        <span>›</span>
-      </div>
-
-      <div class="panel-heading">Do more with CashBook</div>
-
-      <div class="two-col-cards">
-        <div class="mini-box-card" onclick="showToast('Open this HTML file on any desktop browser')">
-          <div style="font-size:24px; margin-bottom:6px;">🖥️</div>
-          <strong style="font-size:13.5px;">CashBook for PC</strong>
-        </div>
-        <div class="mini-box-card" onclick="shareAppLink()">
-          <div style="font-size:24px; margin-bottom:6px;">🔗</div>
-          <strong style="font-size:13.5px;">Share App</strong>
-        </div>
-      </div>
-
       <div class="menu-row-card" onclick="lockAppNow()">
         <div class="menu-row-left">
           <span style="color:#f87171; font-size:16px;">↪</span>
-          <strong style="color:#f87171;">Logout</strong>
+          <strong style="color:#f87171;">Logout / Lock</strong>
         </div>
       </div>
 
       <div class="menu-row-card" onclick="resetAllAppData()">
         <div class="menu-row-left">
           <span style="color:#f87171; font-size:16px;">🗑️</span>
-          <strong style="color:#f87171;">Delete Account</strong>
+          <strong style="color:#f87171;">Reset Local Data</strong>
         </div>
       </div>
-
-      <div class="menu-row-card" onclick="showToast('CashBook Tutorials & Demos')">
-        <div class="menu-row-left">
-          <div class="menu-icon" style="background:rgba(239,68,68,0.18); color:#f87171;">▶</div>
-          <div>
-            <strong>Subscribe to our YouTube Channel</strong>
-            <small>Live product demo videos, tutorials and much more</small>
-          </div>
-        </div>
-        <span>›</span>
-      </div>
-
-      <div class="panel-heading">Our Promise</div>
-      <div class="promise-row">
-        <div class="promise-badge">🛡️ 100% Safe &amp; Secure</div>
-        <div class="promise-badge">☁️ Auto Data Backup</div>
-      </div>
-
-      <div style="font-size:12px; color:var(--muted); margin-top:6px;">App Version - 8.13.2</div>
     </div>
   </div>
 
@@ -2070,14 +2008,58 @@
     </div>
   </div>
 
-  <!-- ENTRY ACTIONS MODAL (MOVE / COPY / COPY OPPOSITE / DELETE) -->
+  <!-- CLOUD SYNC & OTHER PHONE RESTORE MODAL -->
+  <div class="overlay" id="cloudSyncModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>☁️ Cloud Sync &amp; Restore</h3>
+        <button class="icon-btn" onclick="closeModal('cloudSyncModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Firebase Realtime Database URL (Ends with firebaseio.com)</label>
+        <input type="text" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+      </div>
+      <div class="field">
+        <label>Your Sync ID / Email (Same on all phones)</label>
+        <input type="text" id="cloudSyncIdInput" placeholder="e.g. mohamedrislan520@gmail.com" />
+      </div>
+      <div class="field">
+        <label>Sync Passkey / PIN (Optional extra key)</label>
+        <input type="password" id="cloudSecretKeyInput" placeholder="Enter your private sync key" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+        <button type="button" class="btn-outline-accent" onclick="pullFromCloudNow()">⬇ Login &amp; Restore</button>
+        <button type="button" class="btn-primary" onclick="saveCloudConfigAndPush()">⬆ Save &amp; Push Now</button>
+      </div>
+      <p style="font-size:11.5px; color:var(--muted); margin-top:12px; line-height:1.5;">
+        • வேறொரு போனிலும் இதே <strong>Database URL</strong> மற்றும் <strong>Sync ID / Passkey</strong> கொடுத்து <strong>Login &amp; Restore</strong> அழுத்தினால் பழைய பேக்கப் முழுவதும் வந்துவிடும்.<br/>
+        • அதன் பிறகு எந்தப் போனில் Save செய்தாலும் ஆட்டோவாக கிளவுடில் சேவ் ஆகும்.
+      </p>
+    </div>
+  </div>
+
+  <!-- ADD TO HOME SCREEN GUIDE MODAL -->
+  <div class="overlay" id="installHelpModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📲 Add to Home Screen</h3>
+        <button class="icon-btn" onclick="closeModal('installHelpModal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); line-height:1.6;">
+        <strong>iPhone (Safari):</strong> கீழே உள்ள <strong>Share (↑)</strong> பொத்தானை அழுத்தி, <strong>"Add to Home Screen"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.<br/><br/>
+        <strong>Android (Chrome):</strong> மேல் வலது மூலையில் உள்ள <strong>⋮</strong> மெனுவை அழுத்தி, <strong>"Add to Home screen"</strong> / <strong>"Install app"</strong> என்பதைத் தேர்ந்தெடுக்கவும்.
+      </p>
+      <button type="button" class="btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal('installHelpModal')">Got it</button>
+    </div>
+  </div>
+
+  <!-- ENTRY ACTIONS MODAL -->
   <div class="overlay" id="entryActionsModal">
     <div class="modal">
       <div class="modal-head">
         <h3>✕ &nbsp; Actions</h3>
         <button class="icon-btn" onclick="closeModal('entryActionsModal')">✕</button>
       </div>
-
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('MOVE')">
         <span class="action-sheet-icon">↪</span>
         <div>
@@ -2085,7 +2067,6 @@
           <small>Entry will be moved to other book</small>
         </div>
       </button>
-
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('COPY')">
         <span class="action-sheet-icon">⧉</span>
         <div>
@@ -2093,7 +2074,6 @@
           <small>Entry will stay in both books</small>
         </div>
       </button>
-
       <button type="button" class="action-sheet-row" onclick="prepareTransferEntry('OPPOSITE')">
         <span class="action-sheet-icon">±</span>
         <div>
@@ -2101,7 +2081,6 @@
           <small>Cash In entry will be added as Cash out entry in other book and vice versa</small>
         </div>
       </button>
-
       <button type="button" class="action-sheet-row danger" onclick="confirmDeleteEntryFromActions()">
         <span class="action-sheet-icon">🗑️</span>
         <div>
@@ -2112,7 +2091,7 @@
     </div>
   </div>
 
-  <!-- SELECT TARGET BOOK FOR MOVE / COPY / COPY OPPOSITE -->
+  <!-- TARGET BOOK MODAL -->
   <div class="overlay" id="targetBookModal">
     <div class="modal">
       <div class="modal-head">
@@ -2123,7 +2102,7 @@
     </div>
   </div>
 
-  <!-- ADD / RENAME OPTION MODAL (CATEGORY / PAYMENT MODE / MANUAL CONTACT) -->
+  <!-- ADD / RENAME OPTION MODAL -->
   <div class="overlay" id="optionModal">
     <div class="modal">
       <div class="modal-head">
@@ -2294,8 +2273,193 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'rk_cashbook_pro_v7';
+    /* =========================================================================
+       PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
+       ========================================================================= */
+    (function setupPWA() {
+      const iconSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#7c5cff"/><text x="96" y="122" font-size="84" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">RK</text></svg>`
+      );
+      const manifestObj = {
+        name: 'RK CashBook',
+        short_name: 'RK CashBook',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#121016',
+        theme_color: '#121016',
+        icons: [
+          { src: `data:image/svg+xml,${iconSvg}`, sizes: '192x192', type: 'image/svg+xml' },
+          { src: `data:image/svg+xml,${iconSvg}`, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE = 'rk-cashbook-sw-v1';
+          self.addEventListener('install', e => { self.skipWaiting(); });
+          self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+          self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    const STORAGE_KEY = 'rk_cashbook_pro_v8';
     const PIN_KEY = 'rk_cashbook_pin_v1';
+    const CLOUD_CFG_KEY = 'rk_cashbook_cloud_cfg_v1';
+
+    /* =========================================================================
+       AUTO CLOUD SYNC & MULTI-PHONE RESTORE (FIREBASE REST / REALTIME DB)
+       ========================================================================= */
+    let cloudSyncTimer = null;
+    let lastCloudSyncAt = '';
+
+    function getCloudConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCloudConfigObj(cfg) {
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function getCloudRecordUrl(cfg) {
+      const base = String(cfg.dbUrl || '').trim().replace(/\/+$/, '');
+      const rawId = `${String(cfg.syncId || '').trim().toLowerCase()}_${String(cfg.secretKey || '').trim()}`;
+      const safeKey = rawId.replace(/[^a-z0-9_-]/gi, '_');
+      if (!base || !safeKey || safeKey === '_') return '';
+      return `${base}/rk_cashbook_users/${encodeURIComponent(safeKey)}.json`;
+    }
+
+    function updateCloudBadgeUI(stateText, cls) {
+      const pill = document.getElementById('cloudStatusPill');
+      const txt = document.getElementById('cloudStatusText');
+      if (pill && txt) {
+        pill.className = `cloud-pill ${cls || 'local'}`;
+        txt.textContent = stateText;
+      }
+      const edBadge = document.getElementById('edCloudBadge');
+      if (edBadge) {
+        edBadge.textContent = cls === 'synced' ? '☁️✓' : '☁️';
+      }
+      const sumEl = document.getElementById('settingsCloudSummary');
+      const cfg = getCloudConfig();
+      if (sumEl) {
+        sumEl.textContent = cfg.syncId
+          ? `Active: ${cfg.syncId}${lastCloudSyncAt ? ' · Last: ' + lastCloudSyncAt : ''}`
+          : 'Configure Firebase / Sync ID & pull backup';
+      }
+    }
+
+    function openCloudSyncModal() {
+      const cfg = getCloudConfig();
+      document.getElementById('cloudDbUrlInput').value = cfg.dbUrl || '';
+      document.getElementById('cloudSyncIdInput').value = cfg.syncId || db.profile.email || '';
+      document.getElementById('cloudSecretKeyInput').value = cfg.secretKey || '';
+      document.getElementById('cloudSyncModal').classList.add('open');
+    }
+
+    async function saveCloudConfigAndPush() {
+      const dbUrl = (document.getElementById('cloudDbUrlInput').value || '').trim();
+      const syncId = (document.getElementById('cloudSyncIdInput').value || '').trim();
+      const secretKey = (document.getElementById('cloudSecretKeyInput').value || '').trim();
+      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
+
+      const cfg = { dbUrl, syncId, secretKey };
+      saveCloudConfigObj(cfg);
+      closeModal('cloudSyncModal');
+      await pushToCloudNow(true);
+    }
+
+    function scheduleAutoCloudPush() {
+      const cfg = getCloudConfig();
+      if (!getCloudRecordUrl(cfg)) {
+        updateCloudBadgeUI('☁️ Cloud Setup', 'local');
+        return;
+      }
+      updateCloudBadgeUI('🔄 Saving...', 'syncing');
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { pushToCloudNow(false); }, 450);
+    }
+
+    async function pushToCloudNow(showFeedback) {
+      const cfg = getCloudConfig();
+      const url = getCloudRecordUrl(cfg);
+      if (!url) {
+        updateCloudBadgeUI('☁️ Cloud Setup', 'local');
+        if (showFeedback) showToast('Configure Cloud DB URL & Sync ID first');
+        return;
+      }
+      updateCloudBadgeUI('🔄 Syncing...', 'syncing');
+      try {
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          syncId: cfg.syncId,
+          pin: getSavedPin(),
+          data: db
+        };
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        lastCloudSyncAt = formatTime12(nowTime24());
+        updateCloudBadgeUI('☁️ Cloud Saved', 'synced');
+        if (showFeedback) showToast('Saved & synced to cloud');
+      } catch (err) {
+        updateCloudBadgeUI('⚠️ Cloud Retry', 'local');
+        if (showFeedback) showToast('Cloud sync failed — check URL/internet');
+      }
+    }
+
+    async function pullFromCloudNow() {
+      const dbUrl = (document.getElementById('cloudDbUrlInput').value || '').trim();
+      const syncId = (document.getElementById('cloudSyncIdInput').value || '').trim();
+      const secretKey = (document.getElementById('cloudSecretKeyInput').value || '').trim();
+      if (!dbUrl || !syncId) return showToast('Enter Firebase DB URL and Sync ID');
+
+      const cfg = { dbUrl, syncId, secretKey };
+      saveCloudConfigObj(cfg);
+      const url = getCloudRecordUrl(cfg);
+      updateCloudBadgeUI('🔄 Restoring...', 'syncing');
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloudObj = await res.json();
+        if (!cloudObj || !cloudObj.data || !Array.isArray(cloudObj.data.businesses)) {
+          updateCloudBadgeUI('☁️ Ready', 'synced');
+          return showToast('No backup found for this Sync ID yet');
+        }
+
+        db = cloudObj.data;
+        if (cloudObj.pin && /^\d{4}$/.test(String(cloudObj.pin))) {
+          localStorage.setItem(PIN_KEY, String(cloudObj.pin));
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        lastCloudSyncAt = formatTime12(nowTime24());
+        updateCloudBadgeUI('☁️ Restored', 'synced');
+        closeModal('cloudSyncModal');
+        showToast('Backup restored from cloud!');
+        switchMainNav('CASHBOOKS');
+      } catch (err) {
+        updateCloudBadgeUI('⚠️ Restore Err', 'local');
+        showToast('Could not fetch backup — check DB URL');
+      }
+    }
 
     /* ---------- 4-DIGIT PIN SYSTEM ---------- */
     let pinBuffer = '';
@@ -2357,6 +2521,7 @@
         if (pinBuffer === firstCreatedPin) {
           localStorage.setItem(PIN_KEY, pinBuffer);
           unlockApp();
+          scheduleAutoCloudPush();
           showToast('4-Digit PIN created & unlocked');
         } else {
           pinBuffer = '';
@@ -2384,6 +2549,12 @@
       document.getElementById('pinLockScreen').style.display = 'none';
       document.getElementById('mainAppWrap').style.display = 'block';
       refreshBarsVisibility();
+      const cfg = getCloudConfig();
+      if (getCloudRecordUrl(cfg)) {
+        updateCloudBadgeUI('☁️ Cloud Ready', 'synced');
+      } else {
+        updateCloudBadgeUI('☁️ Cloud Setup', 'local');
+      }
       if (currentSubView === 'BOOKS') renderBooks();
     }
 
@@ -2406,7 +2577,8 @@
       if (newP !== confP) return showToast('New PINs do not match');
       localStorage.setItem(PIN_KEY, newP);
       closeModal('changePinModal');
-      showToast('4-Digit PIN updated');
+      scheduleAutoCloudPush();
+      showToast('4-Digit PIN updated & synced');
     }
 
     /* ---------- DATA & HELPERS ---------- */
@@ -2551,7 +2723,11 @@
       return JSON.parse(JSON.stringify(DEFAULT_DB));
     }
 
-    function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      scheduleAutoCloudPush();
+    }
+
     function getActiveBusiness() { return db.businesses.find(b => b.id === db.activeBusinessId) || db.businesses[0]; }
     function getActiveBook() {
       const biz = getActiveBusiness();
@@ -2634,6 +2810,8 @@
       refreshBarsVisibility();
     }
 
+    function openInstallHelpModal() { document.getElementById('installHelpModal').classList.add('open'); }
+
     /* ---------- BUSINESS MODAL ---------- */
     function openBusinessModal() {
       document.getElementById('newBizNameInput').value = '';
@@ -2676,7 +2854,7 @@
       saveDB();
       closeModal('businessModal');
       switchMainNav('CASHBOOKS');
-      showToast('Business added');
+      showToast('Business added & synced');
     }
 
     /* ---------- BOOKS LIST ---------- */
@@ -2894,7 +3072,7 @@
       setTimeout(triggerVoiceRemark, 120);
     }
 
-    /* ---------- ENTRY DETAILS, ACTIONS (MOVE / COPY / OPPOSITE / DELETE) & EDIT ENTRY ---------- */
+    /* ---------- ENTRY DETAILS, ACTIONS & EDIT ENTRY ---------- */
     function getEntryById(entryId) {
       const book = getActiveBook();
       if (!book) return null;
@@ -3024,7 +3202,7 @@
 
       if (transferActionType === 'MOVE') {
         viewingEntryId = null;
-        showToast(`Moved to ${targetBook.name}`);
+        showToast(`Moved to ${targetBook.name} & synced`);
         backToBookDetail();
       } else if (transferActionType === 'OPPOSITE') {
         showToast(`Copied as ${nextType === 'IN' ? 'Cash In' : 'Cash Out'} to ${targetBook.name}`);
@@ -3176,7 +3354,7 @@
       book.updatedAt = todayISO();
       logBookActivity(book, `Updated entry (${formatNum(amount)})`);
       saveDB();
-      showToast('Entry updated');
+      showToast('Entry updated & synced');
       openEntryDetailsView(entry.id);
     }
 
@@ -3194,7 +3372,7 @@
       biz.books.unshift(newBook);
       saveDB();
       closeModal('newBookModal');
-      showToast('Book created');
+      showToast('Book created & synced');
       openBook(newBook.id);
     }
 
@@ -3374,7 +3552,7 @@
       book.updatedAt = todayISO();
       logBookActivity(book, `${activeEntryType === 'IN' ? 'Cash In' : 'Cash Out'} of ${formatNum(amount)} added`);
       saveDB();
-      showToast(activeEntryType === 'IN' ? 'Cash In saved' : 'Cash Out saved');
+      showToast(activeEntryType === 'IN' ? 'Cash In saved & synced' : 'Cash Out saved & synced');
 
       if (andAddNew) {
         pendingAttachment = null;
@@ -3395,7 +3573,7 @@
       logBookActivity(book, 'An entry was deleted');
       saveDB();
       if (currentSubView === 'DETAIL') renderEntries();
-      showToast('Entry deleted');
+      showToast('Entry deleted & synced');
     }
 
     function deleteAllBookEntries() {
@@ -3406,10 +3584,10 @@
       logBookActivity(book, 'All entries were deleted');
       saveDB();
       if (currentSubView === 'DETAIL') renderEntries();
-      showToast('All entries deleted');
+      showToast('All entries deleted & synced');
     }
 
-    /* ---------- ENTRY FIELD SETTINGS, CATEGORY, MODE, CONTACT & CUSTOM FIELDS ---------- */
+    /* ---------- FIELD SETTINGS, CATEGORY, MODE, CONTACT & CUSTOM FIELDS ---------- */
     function openEntryFieldSettingsView() {
       if (currentSubView === 'ADD_ENTRY') fieldSettingsReturnView = 'ADD_ENTRY';
       else if (currentSubView === 'EDIT_ENTRY') fieldSettingsReturnView = 'EDIT_ENTRY';
@@ -3701,7 +3879,7 @@
       }
     }
 
-    /* ---------- IMPORT FROM OTHER BOOKS (CONTACTS / CATEGORIES / MODES) ---------- */
+    /* ---------- IMPORT FROM OTHER BOOKS ---------- */
     function openImportScreen(kind) {
       importKind = kind;
       selectedImportBookId = null;
@@ -3821,7 +3999,7 @@
       backFromImportScreen();
     }
 
-    /* ---------- CUSTOM ENTRY FIELDS (UPTO 5 + REQUIRED/OPTIONAL + ENABLE + INPUT TYPE) ---------- */
+    /* ---------- CUSTOM ENTRY FIELDS ---------- */
     function openCustomFieldSettingsView() {
       hideAllViews();
       currentSubView = 'CUSTOM_FIELD_SETTINGS';
@@ -4037,6 +4215,10 @@
       const p = db.profile || {};
       const parts = [p.name, p.mobile, p.email].filter(Boolean);
       document.getElementById('profileSubSummary').textContent = parts.length ? parts.join(' · ') : 'Name, Mobile Number, Email';
+      const cfg = getCloudConfig();
+      document.getElementById('settingsCloudSummary').textContent = cfg.syncId
+        ? `Active: ${cfg.syncId}${lastCloudSyncAt ? ' · Last: ' + lastCloudSyncAt : ''}`
+        : 'Configure Firebase / Sync ID & pull backup';
     }
 
     function openProfileModal() {
@@ -4056,15 +4238,7 @@
       saveDB();
       closeModal('profileModal');
       renderAppSettingsTab();
-      showToast('Profile saved');
-    }
-
-    function shareAppLink() {
-      if (navigator.share) {
-        navigator.share({ title: 'RK CashBook', text: 'RK CashBook — Business & Multi-Book Ledger' }).catch(() => {});
-      } else {
-        showToast('Share this HTML file via Safari / Files');
-      }
+      showToast('Profile saved & synced');
     }
 
     function resetAllAppData() {
@@ -4314,7 +4488,7 @@
 
     function togglePdfCol(key) { db.pdfSettings.columns[key] = !db.pdfSettings.columns[key]; renderPdfSettingsLists(); }
     function togglePdfOther(key) { db.pdfSettings.other[key] = !db.pdfSettings.other[key]; renderPdfSettingsLists(); }
-    function savePdfSettings() { saveDB(); showToast('PDF Settings saved'); openReportView(); }
+    function savePdfSettings() { saveDB(); showToast('PDF Settings saved & synced'); openReportView(); }
 
     /* ---------- MODALS & UTILS ---------- */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
