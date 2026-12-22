@@ -3266,6 +3266,32 @@
         if (fCon !== 'ALL' && (e.contact || '') !== fCon) return false;
         if (fCat !== 'ALL' && (e.category || '') !== fCat) return false;
         if (fMode !== 'ALL' && (e.paymentMode || '') !== fMode) return false;
+              // Date filter inside renderEntries()
+      if (state.filters.period && state.filters.period !== 'all') {
+        const now = new Date();
+        const entryDate = new Date(e.date || e.createdAt);
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
+
+        if (state.filters.period === 'today') {
+          if (startOfEntry.getTime() !== startOfToday.getTime()) return false;
+        } else if (state.filters.period === 'yesterday') {
+          const startOfYesterday = new Date(startOfToday);
+          startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+          if (startOfEntry.getTime() !== startOfYesterday.getTime()) return false;
+        } else if (state.filters.period === 'this_week') {
+          const day = startOfToday.getDay();
+          const diffToMonday = day === 0 ? 6 : day - 1;
+          const startOfWeek = new Date(startOfToday);
+          startOfWeek.setDate(startOfWeek.getDate() - diffToMonday);
+          if (startOfEntry < startOfWeek) return false;
+        } else if (state.filters.period === 'this_month') {
+          if (entryDate.getFullYear() !== now.getFullYear() || entryDate.getMonth() !== now.getMonth()) return false;
+        } else if (state.filters.period === 'last_month') {
+          const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          if (entryDate.getFullYear() !== lastMonth.getFullYear() || entryDate.getMonth() !== lastMonth.getMonth()) return false;
+        }
+      }
         if (!q) return true;
         const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
         return hay.includes(q);
