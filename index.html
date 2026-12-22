@@ -3339,7 +3339,143 @@
         return `<div class="date-group-title">${formatDateReadable(dateStr)}</div>${itemsHtml}`;
       }).join('');
     }
+          // Filters Modal State & Control Functions
+      if (!window.state) window.state = {};
+      if (!state.filters) {
+        state.filters = {
+          period: 'all',
+          type: 'ALL',
+          party: 'ALL',
+          category: 'ALL',
+          payment: 'ALL'
+        };
+      }
 
+      let draftFilters = { ...state.filters };
+      let activeFilterTab = 'period';
+
+      function openFilterModal(initialTab = 'period') {
+        if (!state.filters) {
+          state.filters = { period: 'all', type: 'ALL', party: 'ALL', category: 'ALL', payment: 'ALL' };
+        }
+        draftFilters = { ...state.filters };
+        activeFilterTab = initialTab;
+        const overlay = document.getElementById('filterModalOverlay');
+        if (overlay) {
+          overlay.classList.add('open');
+          overlay.style.display = 'flex';
+        }
+        switchFilterTab(activeFilterTab);
+      }
+
+      function closeFilterModal() {
+        const overlay = document.getElementById('filterModalOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.style.display = '';
+        }
+      }
+
+      function handleFilterBackdropClick(event) {
+        if (event.target && event.target.id === 'filterModalOverlay') {
+          closeFilterModal();
+        }
+      }
+
+      function switchFilterTab(tabName) {
+        activeFilterTab = tabName;
+        const tabs = document.querySelectorAll('#fmSidebar .fm-tab');
+        tabs.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        renderFilterTabContent(tabName);
+      }
+
+      function renderFilterTabContent(tabName) {
+        const content = document.getElementById('fmContent');
+        if (!content) return;
+
+        if (tabName === 'period') {
+          const periods = [
+            { value: 'all', label: 'All time' },
+            { value: 'today', label: 'Today' },
+            { value: 'yesterday', label: 'Yesterday' },
+            { value: 'this_week', label: 'This week' },
+            { value: 'this_month', label: 'This month' },
+            { value: 'last_month', label: 'Last month' }
+          ];
+          content.innerHTML = periods.map(p => `
+            <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
+              <span>${p.label}</span>
+              <span>${draftFilters.period === p.value ? '✓' : ''}</span>
+            </button>
+          `).join('');
+          return;
+        }
+
+        if (tabName === 'type') {
+          const types = [
+            { value: 'ALL', label: 'All entries' },
+            { value: 'IN', label: 'Cash In' },
+            { value: 'OUT', label: 'Cash Out' }
+          ];
+          content.innerHTML = types.map(t => `
+            <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
+              <span>${t.label}</span>
+              <span>${draftFilters.type === t.value ? '✓' : ''}</span>
+            </button>
+          `).join('');
+          return;
+        }
+
+        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+        const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
+
+        const dynamicValues = {
+          party: Array.from(new Set(entries.map(e => e.party || e.member || e.contact).filter(Boolean))),
+          category: Array.from(new Set(entries.map(e => e.category).filter(Boolean))),
+          payment: Array.from(new Set(entries.map(e => e.paymentMode || e.mode).filter(Boolean)))
+        };
+
+        const items = ['ALL', ...(dynamicValues[tabName] || [])];
+        content.innerHTML = items.map(val => {
+          const label = val === 'ALL' ? 'All' : val;
+          const isSelected = draftFilters[tabName] === val;
+          return `
+            <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${String(val).replace(/'/g, "\\'")}')">
+              <span>${label}</span>
+              <span>${isSelected ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectDraftFilter(key, value) {
+        draftFilters[key] = value;
+        renderFilterTabContent(activeFilterTab);
+      }
+
+      function clearDraftFilters() {
+        draftFilters = {
+          period: 'all',
+          type: 'ALL',
+          party: 'ALL',
+          category: 'ALL',
+          payment: 'ALL'
+        };
+        renderFilterTabContent(activeFilterTab);
+      }
+
+      function applyDraftFilters() {
+        state.filters = { ...draftFilters };
+        closeFilterModal();
+        if (typeof renderEntries === 'function') {
+          renderEntries();
+        }
+        if (typeof showToast === 'function') {
+          showToast('Filters applied');
+        }
+      }
     function openCoachSummary() {
       const book = getActiveBook();
       if (!book) return;
