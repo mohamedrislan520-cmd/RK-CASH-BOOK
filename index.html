@@ -2393,7 +2393,46 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <!-- FULLSCREEN FILTERS MODAL -->
+  <div class="filter-modal-overlay" id="filterModalOverlay" onclick="handleFilterBackdropClick(event)">
+    <div class="filter-modal" onclick="event.stopPropagation()">
+      <div class="fm-header">
+        <button class="icon-btn" onclick="closeFilterModal()" aria-label="Close">✕</button>
+        <h2>Filters</h2>
+        <span></span>
+      </div>
 
+      <div class="fm-body">
+        <div class="fm-sidebar" id="fmSidebar">
+          <button class="fm-tab active" data-tab="period" onclick="switchFilterTab('period')">
+            <span>Time period</span>
+          </button>
+          <button class="fm-tab" data-tab="type" onclick="switchFilterTab('type')">
+            <span>Entry type</span>
+          </button>
+          <button class="fm-tab" data-tab="party" onclick="switchFilterTab('party')">
+            <span>Party</span>
+          </button>
+          <button class="fm-tab" data-tab="category" onclick="switchFilterTab('category')">
+            <span>Category</span>
+          </button>
+          <button class="fm-tab" data-tab="payment" onclick="switchFilterTab('payment')">
+            <span>Payment mode</span>
+          </button>
+        </div>
+
+        <div class="fm-content" id="fmContent"></div>
+      </div>
+
+      <div class="fm-footer">
+        <button class="fm-clear-btn" onclick="clearDraftFilters()">
+          <span>✕</span>
+          <span>Clear all</span>
+        </button>
+        <button class="fm-apply-btn" onclick="applyDraftFilters()">Apply</button>
+      </div>
+    </div>
+  </div>
   <script>
         /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
