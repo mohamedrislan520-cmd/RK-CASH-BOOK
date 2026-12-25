@@ -2425,11 +2425,17 @@
   </div>
 
   <script>
-    /* ---------- DOMAIN GATE (RISLANKN ONLY) ---------- */
+        /* ---------- DOMAIN GATE (RISLANKN ONLY) ---------- */
     (function enforceRislanknDomain() {
-      const ALLOWED_DOMAINS = ['rislankn.vercel.app', 'rislankn-cashbook.vercel.app'];
+      const ALLOWED_DOMAINS = [
+        'rislankn.vercel.app',
+        'rislankn-cashbook.vercel.app',
+        'rk-cash-book.vercel.app'
+      ];
       const host = String(window.location.hostname || '').toLowerCase();
-      if (!ALLOWED_DOMAINS.includes(host)) {
+      const isAllowed = ALLOWED_DOMAINS.includes(host);
+
+      if (!isAllowed) {
         document.documentElement.innerHTML = `
           <body style="background:#121016;color:#f5f3f7;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center;">
             <div style="max-width:360px;background:#1b1722;border:1px solid #322b40;border-radius:20px;padding:24px;">
@@ -2443,7 +2449,6 @@
         throw new Error('Blocked by rislankn domain gate');
       }
     })();
-
     /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
        ========================================================================= */
