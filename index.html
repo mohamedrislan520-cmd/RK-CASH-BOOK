@@ -2739,7 +2739,40 @@ function openChangePinModal() {
 function updatePin() {
   if (typeof showToast === 'function') showToast('PIN is permanently locked');
 }
+function updatePinDots() {
+  const dots = document.querySelectorAll('#pinDots .pin-dot');
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('filled', idx < pinBuffer.length);
+  });
+}
 
+function pressDigit(digit) {
+  const errEl = document.getElementById('pinError');
+  if (errEl) errEl.textContent = '';
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += String(digit);
+  updatePinDots();
+  if (pinBuffer.length === 4) {
+    const completed = pinBuffer;
+    setTimeout(() => verifyEnteredPin(completed), 120);
+  }
+}
+
+function backspacePin() {
+  const errEl = document.getElementById('pinError');
+  if (errEl) errEl.textContent = '';
+  if (pinBuffer.length > 0) {
+    pinBuffer = pinBuffer.slice(0, -1);
+    updatePinDots();
+  }
+}
+
+function clearPinInput() {
+  const errEl = document.getElementById('pinError');
+  if (errEl) errEl.textContent = '';
+  pinBuffer = '';
+  updatePinDots();
+}
     /* ---------- DATA & HELPERS ---------- */
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function nowTime24() { return new Date().toTimeString().slice(0, 5); }
