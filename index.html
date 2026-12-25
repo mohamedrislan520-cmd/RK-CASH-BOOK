@@ -2676,122 +2676,69 @@
       }
     }
 
-    /* ---------- 4-DIGIT PIN SYSTEM ---------- */
-    let pinBuffer = '';
-    let pinSetupStep = 1;
-    let firstCreatedPin = '';
-    let isUnlocked = false;
+  /* --------- 4-DIGIT PIN SYSTEM (PERMANENT: 8991) --------- */
+const PERMANENT_PIN = '8991';
+let pinBuffer = '';
+let pinSetupStep = 1;
+let firstCreatedPin = '';
+let isUnlocked = false;
 
-    function getSavedPin() { return localStorage.getItem(PIN_KEY) || ''; }
+function getSavedPin() {
+  return PERMANENT_PIN;
+}
 
-    function initPinScreen() {
-      const saved = getSavedPin();
-      pinBuffer = '';
-      updatePinDots();
-      document.getElementById('pinError').textContent = '';
+function initPinScreen() {
+  pinBuffer = '';
+  pinSetupStep = 1;
+  firstCreatedPin = '';
+  isUnlocked = false;
+  if (typeof updatePinDots === 'function') updatePinDots();
+  const errEl = document.getElementById('pinError');
+  if (errEl) errEl.textContent = '';
 
-      if (!saved) {
-        pinSetupStep = 1;
-        firstCreatedPin = '';
-        document.getElementById('pinTitle').textContent = 'Create 4-Digit PIN';
-        document.getElementById('pinSubtitle').textContent = 'Set a private 4-digit passcode for your CashBook';
-      } else {
-        document.getElementById('pinTitle').textContent = 'Enter 4-Digit PIN';
-        document.getElementById('pinSubtitle').textContent = 'Only you can unlock this CashBook';
-      }
+  const titleEl = document.getElementById('pinTitle');
+  const subEl = document.getElementById('pinSubtitle');
+  if (titleEl) titleEl.textContent = 'Enter 4-Digit PIN';
+  if (subEl) subEl.textContent = 'Enter your 4-digit PIN to unlock';
 
-      document.getElementById('pinLockScreen').style.display = 'flex';
-      document.getElementById('mainAppWrap').style.display = 'none';
-      refreshBarsVisibility();
-    }
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainWrap = document.getElementById('mainAppWrap');
+  if (lockScreen) lockScreen.style.display = 'flex';
+  if (mainWrap) mainWrap.style.display = 'none';
+  if (typeof refreshBarsVisibility === 'function') refreshBarsVisibility();
+}
 
-    function updatePinDots() {
-      const dots = document.querySelectorAll('#pinDots .pin-dot');
-      dots.forEach((d, idx) => d.classList.toggle('filled', idx < pinBuffer.length));
-    }
+function verifyEnteredPin(pin) {
+  const errEl = document.getElementById('pinError');
+  if (String(pin) === PERMANENT_PIN) {
+    isUnlocked = true;
+    pinBuffer = '';
+    if (typeof updatePinDots === 'function') updatePinDots();
+    if (errEl) errEl.textContent = '';
+    const lockScreen = document.getElementById('pinLockScreen');
+    const mainWrap = document.getElementById('mainAppWrap');
+    if (lockScreen) lockScreen.style.display = 'none';
+    if (mainWrap) mainWrap.style.display = 'block';
+    if (typeof initMainApp === 'function') initMainApp();
+  } else {
+    pinBuffer = '';
+    if (typeof updatePinDots === 'function') updatePinDots();
+    if (errEl) errEl.textContent = 'Incorrect PIN. Try again.';
+  }
+}
 
-    function pressDigit(digit) {
-      if (pinBuffer.length >= 4) return;
-      pinBuffer += digit;
-      updatePinDots();
-      document.getElementById('pinError').textContent = '';
-      if (pinBuffer.length === 4) setTimeout(handleFourDigitsComplete, 120);
-    }
+function lockAppNow() {
+  isUnlocked = false;
+  initPinScreen();
+}
 
-    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-    function clearPinInput() { pinBuffer = ''; updatePinDots(); document.getElementById('pinError').textContent = ''; }
+function openChangePinModal() {
+  if (typeof showToast === 'function') showToast('PIN is permanently locked');
+}
 
-    function handleFourDigitsComplete() {
-      const saved = getSavedPin();
-      if (!saved) {
-        if (pinSetupStep === 1) {
-          firstCreatedPin = pinBuffer;
-          pinBuffer = '';
-          pinSetupStep = 2;
-          updatePinDots();
-          document.getElementById('pinTitle').textContent = 'Confirm 4-Digit PIN';
-          document.getElementById('pinSubtitle').textContent = 'Re-enter the same 4 digits to confirm';
-          return;
-        }
-        if (pinBuffer === firstCreatedPin) {
-          localStorage.setItem(PIN_KEY, pinBuffer);
-          unlockApp();
-          scheduleAutoCloudPush();
-          showToast('4-Digit PIN created & unlocked');
-        } else {
-          pinBuffer = '';
-          pinSetupStep = 1;
-          firstCreatedPin = '';
-          updatePinDots();
-          document.getElementById('pinTitle').textContent = 'Create 4-Digit PIN';
-          document.getElementById('pinSubtitle').textContent = 'Set a private 4-digit passcode';
-          document.getElementById('pinError').textContent = 'PINs did not match. Try again.';
-        }
-        return;
-      }
-
-      if (pinBuffer === saved) unlockApp();
-      else {
-        pinBuffer = '';
-        updatePinDots();
-        document.getElementById('pinError').textContent = 'Incorrect PIN. Try again.';
-      }
-    }
-
-    function unlockApp() {
-      isUnlocked = true;
-      pinBuffer = '';
-      document.getElementById('pinLockScreen').style.display = 'none';
-      document.getElementById('mainAppWrap').style.display = 'block';
-      applyThemeFromSettings();
-      refreshBarsVisibility();
-      const cfg = getFirebaseConfig();
-      updateCloudBadgeUI(hasFirebaseConfig(cfg) ? '☁️ Firebase Ready' : '☁️ Cloud Setup', hasFirebaseConfig(cfg) ? 'synced' : 'local');
-      if (currentSubView === 'BOOKS') renderBooks();
-    }
-
-    function lockAppNow() { isUnlocked = false; initPinScreen(); }
-
-    function openChangePinModal() {
-      document.getElementById('oldPinInput').value = '';
-      document.getElementById('newPinInput').value = '';
-      document.getElementById('confirmPinInput').value = '';
-      document.getElementById('changePinModal').classList.add('open');
-    }
-
-    function updatePin() {
-      const saved = getSavedPin();
-      const oldP = (document.getElementById('oldPinInput').value || '').trim();
-      const newP = (document.getElementById('newPinInput').value || '').trim();
-      const confP = (document.getElementById('confirmPinInput').value || '').trim();
-      if (oldP !== saved) return showToast('Current PIN is incorrect');
-      if (!/^\d{4}$/.test(newP)) return showToast('New PIN must be 4 digits');
-      if (newP !== confP) return showToast('New PINs do not match');
-      localStorage.setItem(PIN_KEY, newP);
-      closeModal('changePinModal');
-      scheduleAutoCloudPush();
-      showToast('4-Digit PIN updated & synced');
-    }
+function updatePin() {
+  if (typeof showToast === 'function') showToast('PIN is permanently locked');
+}
 
     /* ---------- DATA & HELPERS ---------- */
     function todayISO() { return new Date().toISOString().slice(0, 10); }
