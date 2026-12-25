@@ -1140,7 +1140,9 @@
       display: none;
       z-index: 200;
       white-space: nowrap;
-    }    /* FULLSCREEN FILTERS MODAL */
+    }
+
+    /* FULLSCREEN FILTERS MODAL */
     .filter-modal-overlay {
       position: fixed;
       inset: 0;
@@ -1150,6 +1152,12 @@
       flex-direction: column;
     }
     .filter-modal-overlay.open { display: flex; }
+    .filter-modal {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
     .fm-header {
       display: flex;
       align-items: center;
@@ -1260,6 +1268,59 @@
       border-radius: 12px;
       padding: 13px;
       cursor: pointer;
+    }
+
+    /* Quick Date Pills & Option Controls inside Filters Modal */
+    .fm-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .fm-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fm-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #d6cfff;
+    }
+    .fm-option-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .fm-option-btn.selected {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .fm-date-inputs {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: grid;
+      gap: 10px;
     }
   </style>
 </head>
@@ -1385,10 +1446,10 @@
         <select id="qfModeSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
           <option value="ALL">Payment Mode</option>
         </select>
-        <button type="button" class="btn-secondary" onclick="openFilterModal()" style="padding:6px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
-  <span>⚡</span>
-  <span>Filters</span>
-</button>
+        <button type="button" class="q-filter-btn" onclick="openFilterModal()" style="padding:6px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
+          <span>⚡</span>
+          <span>Filters</span>
+        </button>
       </div>
 
       <div class="summary-card">
@@ -2397,6 +2458,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
   <!-- FULLSCREEN FILTERS MODAL -->
   <div class="filter-modal-overlay" id="filterModalOverlay" onclick="handleFilterBackdropClick(event)">
     <div class="filter-modal" onclick="event.stopPropagation()">
@@ -2408,20 +2470,23 @@
 
       <div class="fm-body">
         <div class="fm-sidebar" id="fmSidebar">
-          <button class="fm-tab active" data-tab="period" onclick="switchFilterTab('period')">
-            <span>Time period</span>
+          <button type="button" class="fm-tab active" data-tab="period" onclick="switchFilterTab('period')">
+            <span>Date</span>
           </button>
-          <button class="fm-tab" data-tab="type" onclick="switchFilterTab('type')">
-            <span>Entry type</span>
+          <button type="button" class="fm-tab" data-tab="type" onclick="switchFilterTab('type')">
+            <span>Entry Type</span>
           </button>
-          <button class="fm-tab" data-tab="party" onclick="switchFilterTab('party')">
-            <span>Party</span>
+          <button type="button" class="fm-tab" data-tab="member" onclick="switchFilterTab('member')">
+            <span>Members</span>
           </button>
-          <button class="fm-tab" data-tab="category" onclick="switchFilterTab('category')">
+          <button type="button" class="fm-tab" data-tab="contact" onclick="switchFilterTab('contact')">
+            <span>Contact</span>
+          </button>
+          <button type="button" class="fm-tab" data-tab="category" onclick="switchFilterTab('category')">
             <span>Category</span>
           </button>
-          <button class="fm-tab" data-tab="payment" onclick="switchFilterTab('payment')">
-            <span>Payment mode</span>
+          <button type="button" class="fm-tab" data-tab="payment" onclick="switchFilterTab('payment')">
+            <span>Payment Mode</span>
           </button>
         </div>
 
@@ -2429,16 +2494,17 @@
       </div>
 
       <div class="fm-footer">
-        <button class="fm-clear-btn" onclick="clearDraftFilters()">
+        <button type="button" class="fm-clear-btn" onclick="clearDraftFilters()">
           <span>✕</span>
           <span>Clear all</span>
         </button>
-        <button class="fm-apply-btn" onclick="applyDraftFilters()">Apply</button>
+        <button type="button" class="fm-apply-btn" onclick="applyDraftFilters()">Apply</button>
       </div>
     </div>
   </div>
+
   <script>
-        /* =========================================================================
+    /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
        ========================================================================= */
     (function setupPWA() {
@@ -3228,7 +3294,25 @@
       document.querySelectorAll('.item-menu-pop').forEach(m => m.classList.remove('open'));
     });
 
-    /* ---------- LEDGER ENTRIES ---------- */
+    /* ---------- LEDGER ENTRIES & FILTERING SYSTEM ---------- */
+    if (!window.state) window.state = {};
+    if (!state.filters) {
+      state.filters = {
+        period: 'all',
+        singleDate: '',
+        fromDate: '',
+        toDate: '',
+        type: 'ALL',
+        member: 'ALL',
+        contact: 'ALL',
+        category: 'ALL',
+        payment: 'ALL'
+      };
+    }
+
+    let draftFilters = { ...state.filters };
+    let activeFilterTab = 'period';
+
     function getChronologicalEntriesWithBalance(book) {
       const chrono = [...(book.entries || [])].sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -3263,39 +3347,52 @@
 
       document.getElementById('qfToggleChip').classList.toggle('active', fType !== 'ALL');
 
+      const activePeriod = (state.filters && state.filters.period) || 'all';
+      const activeType = (fType !== 'ALL') ? fType : ((state.filters && state.filters.type) || 'ALL');
+      const activeMember = (fMem !== 'ALL') ? fMem : ((state.filters && state.filters.member) || 'ALL');
+      const activeContact = (fCon !== 'ALL') ? fCon : ((state.filters && state.filters.contact) || 'ALL');
+      const activeCategory = (fCat !== 'ALL') ? fCat : ((state.filters && state.filters.category) || 'ALL');
+      const activePayment = (fMode !== 'ALL') ? fMode : ((state.filters && state.filters.payment) || 'ALL');
+
       const filtered = withBalance.reverse().filter(e => {
         if (fDate && e.date !== fDate) return false;
-        if (fType !== 'ALL' && e.type !== fType) return false;
-        if (fMem !== 'ALL' && (e.member || 'You') !== fMem) return false;
-        if (fCon !== 'ALL' && (e.contact || '') !== fCon) return false;
-        if (fCat !== 'ALL' && (e.category || '') !== fCat) return false;
-        if (fMode !== 'ALL' && (e.paymentMode || '') !== fMode) return false;
-              // Date filter inside renderEntries()
-      if (state.filters.period && state.filters.period !== 'all') {
-        const now = new Date();
-        const entryDate = new Date(e.date || e.createdAt);
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
+        if (activeType !== 'ALL' && e.type !== activeType) return false;
+        if (activeMember !== 'ALL' && (e.member || 'You') !== activeMember) return false;
+        if (activeContact !== 'ALL' && (e.contact || '') !== activeContact) return false;
+        if (activeCategory !== 'ALL' && (e.category || '') !== activeCategory) return false;
+        if (activePayment !== 'ALL' && (e.paymentMode || '') !== activePayment) return false;
 
-        if (state.filters.period === 'today') {
-          if (startOfEntry.getTime() !== startOfToday.getTime()) return false;
-        } else if (state.filters.period === 'yesterday') {
-          const startOfYesterday = new Date(startOfToday);
-          startOfYesterday.setDate(startOfYesterday.getDate() - 1);
-          if (startOfEntry.getTime() !== startOfYesterday.getTime()) return false;
-        } else if (state.filters.period === 'this_week') {
-          const day = startOfToday.getDay();
-          const diffToMonday = day === 0 ? 6 : day - 1;
-          const startOfWeek = new Date(startOfToday);
-          startOfWeek.setDate(startOfWeek.getDate() - diffToMonday);
-          if (startOfEntry < startOfWeek) return false;
-        } else if (state.filters.period === 'this_month') {
-          if (entryDate.getFullYear() !== now.getFullYear() || entryDate.getMonth() !== now.getMonth()) return false;
-        } else if (state.filters.period === 'last_month') {
-          const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-          if (entryDate.getFullYear() !== lastMonth.getFullYear() || entryDate.getMonth() !== lastMonth.getMonth()) return false;
+        if (activePeriod && activePeriod !== 'all') {
+          const now = new Date();
+          const entryDate = new Date(e.date || e.createdAt);
+          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
+
+          if (activePeriod === 'today') {
+            if (startOfEntry.getTime() !== startOfToday.getTime()) return false;
+          } else if (activePeriod === 'yesterday') {
+            const startOfYesterday = new Date(startOfToday);
+            startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+            if (startOfEntry.getTime() !== startOfYesterday.getTime()) return false;
+          } else if (activePeriod === 'this_week') {
+            const day = startOfToday.getDay();
+            const diffToMonday = day === 0 ? 6 : day - 1;
+            const startOfWeek = new Date(startOfToday);
+            startOfWeek.setDate(startOfWeek.getDate() - diffToMonday);
+            if (startOfEntry < startOfWeek) return false;
+          } else if (activePeriod === 'this_month') {
+            if (entryDate.getFullYear() !== now.getFullYear() || entryDate.getMonth() !== now.getMonth()) return false;
+          } else if (activePeriod === 'last_month') {
+            const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            if (entryDate.getFullYear() !== lastMonth.getFullYear() || entryDate.getMonth() !== lastMonth.getMonth()) return false;
+          } else if (activePeriod === 'single_day') {
+            if (state.filters.singleDate && e.date !== state.filters.singleDate) return false;
+          } else if (activePeriod === 'date_range') {
+            if (state.filters.fromDate && e.date < state.filters.fromDate) return false;
+            if (state.filters.toDate && e.date > state.filters.toDate) return false;
+          }
         }
-      }
+
         if (!q) return true;
         const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
         return hay.includes(q);
@@ -3343,143 +3440,189 @@
         return `<div class="date-group-title">${formatDateReadable(dateStr)}</div>${itemsHtml}`;
       }).join('');
     }
-          // Filters Modal State & Control Functions
-      if (!window.state) window.state = {};
+
+    // Filters Modal State & Control Functions
+    function openFilterModal(initialTab = 'period') {
       if (!state.filters) {
         state.filters = {
           period: 'all',
+          singleDate: '',
+          fromDate: '',
+          toDate: '',
           type: 'ALL',
-          party: 'ALL',
+          member: 'ALL',
+          contact: 'ALL',
           category: 'ALL',
           payment: 'ALL'
         };
       }
-
-      let draftFilters = { ...state.filters };
-      let activeFilterTab = 'period';
-
-      function openFilterModal(initialTab = 'period') {
-        if (!state.filters) {
-          state.filters = { period: 'all', type: 'ALL', party: 'ALL', category: 'ALL', payment: 'ALL' };
-        }
-        draftFilters = { ...state.filters };
-        activeFilterTab = initialTab;
-        const overlay = document.getElementById('filterModalOverlay');
-        if (overlay) {
-          overlay.classList.add('open');
-          overlay.style.display = 'flex';
-        }
-        switchFilterTab(activeFilterTab);
+      draftFilters = { ...state.filters };
+      activeFilterTab = initialTab;
+      const overlay = document.getElementById('filterModalOverlay');
+      if (overlay) {
+        overlay.classList.add('open');
+        overlay.style.display = 'flex';
       }
+      switchFilterTab(activeFilterTab);
+    }
 
-      function closeFilterModal() {
-        const overlay = document.getElementById('filterModalOverlay');
-        if (overlay) {
-          overlay.classList.remove('open');
-          overlay.style.display = '';
-        }
+    function closeFilterModal() {
+      const overlay = document.getElementById('filterModalOverlay');
+      if (overlay) {
+        overlay.classList.remove('open');
+        overlay.style.display = '';
       }
+    }
 
-      function handleFilterBackdropClick(event) {
-        if (event.target && event.target.id === 'filterModalOverlay') {
-          closeFilterModal();
-        }
-      }
-
-      function switchFilterTab(tabName) {
-        activeFilterTab = tabName;
-        const tabs = document.querySelectorAll('#fmSidebar .fm-tab');
-        tabs.forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tab === tabName);
-        });
-        renderFilterTabContent(tabName);
-      }
-
-      function renderFilterTabContent(tabName) {
-        const content = document.getElementById('fmContent');
-        if (!content) return;
-
-        if (tabName === 'period') {
-          const periods = [
-            { value: 'all', label: 'All time' },
-            { value: 'today', label: 'Today' },
-            { value: 'yesterday', label: 'Yesterday' },
-            { value: 'this_week', label: 'This week' },
-            { value: 'this_month', label: 'This month' },
-            { value: 'last_month', label: 'Last month' }
-          ];
-          content.innerHTML = periods.map(p => `
-            <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
-              <span>${p.label}</span>
-              <span>${draftFilters.period === p.value ? '✓' : ''}</span>
-            </button>
-          `).join('');
-          return;
-        }
-
-        if (tabName === 'type') {
-          const types = [
-            { value: 'ALL', label: 'All entries' },
-            { value: 'IN', label: 'Cash In' },
-            { value: 'OUT', label: 'Cash Out' }
-          ];
-          content.innerHTML = types.map(t => `
-            <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
-              <span>${t.label}</span>
-              <span>${draftFilters.type === t.value ? '✓' : ''}</span>
-            </button>
-          `).join('');
-          return;
-        }
-
-        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
-        const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
-
-        const dynamicValues = {
-          party: Array.from(new Set(entries.map(e => e.party || e.member || e.contact).filter(Boolean))),
-          category: Array.from(new Set(entries.map(e => e.category).filter(Boolean))),
-          payment: Array.from(new Set(entries.map(e => e.paymentMode || e.mode).filter(Boolean)))
-        };
-
-        const items = ['ALL', ...(dynamicValues[tabName] || [])];
-        content.innerHTML = items.map(val => {
-          const label = val === 'ALL' ? 'All' : val;
-          const isSelected = draftFilters[tabName] === val;
-          return `
-            <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${String(val).replace(/'/g, "\\'")}')">
-              <span>${label}</span>
-              <span>${isSelected ? '✓' : ''}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      function selectDraftFilter(key, value) {
-        draftFilters[key] = value;
-        renderFilterTabContent(activeFilterTab);
-      }
-
-      function clearDraftFilters() {
-        draftFilters = {
-          period: 'all',
-          type: 'ALL',
-          party: 'ALL',
-          category: 'ALL',
-          payment: 'ALL'
-        };
-        renderFilterTabContent(activeFilterTab);
-      }
-
-      function applyDraftFilters() {
-        state.filters = { ...draftFilters };
+    function handleFilterBackdropClick(event) {
+      if (event.target && event.target.id === 'filterModalOverlay') {
         closeFilterModal();
-        if (typeof renderEntries === 'function') {
-          renderEntries();
-        }
-        if (typeof showToast === 'function') {
-          showToast('Filters applied');
-        }
       }
+    }
+
+    function switchFilterTab(tabName) {
+      activeFilterTab = tabName;
+      const tabs = document.querySelectorAll('#fmSidebar .fm-tab');
+      tabs.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      renderFilterTabContent(tabName);
+    }
+
+    function renderFilterTabContent(tabName) {
+      const content = document.getElementById('fmContent');
+      if (!content) return;
+
+      if (tabName === 'period') {
+        const periods = [
+          { value: 'all', label: 'All Time' },
+          { value: 'today', label: 'Today' },
+          { value: 'yesterday', label: 'Yesterday' },
+          { value: 'this_week', label: 'This Week' },
+          { value: 'this_month', label: 'This Month' },
+          { value: 'last_month', label: 'Last Month' },
+          { value: 'single_day', label: 'Single Day' },
+          { value: 'date_range', label: 'Date Range' }
+        ];
+
+        const pillsHtml = `<div class="fm-pill-group">` + periods.map(p => `
+          <button type="button" class="fm-pill ${draftFilters.period === p.value ? 'active' : ''}" onclick="selectDraftFilter('period', '${p.value}')">${p.label}</button>
+        `).join('') + `</div>`;
+
+        const listHtml = periods.map(p => `
+          <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
+            <span>${p.label}</span>
+            <span>${draftFilters.period === p.value ? '◉' : '○'}</span>
+          </button>
+        `).join('');
+
+        let dateInputsHtml = '';
+        if (draftFilters.period === 'single_day') {
+          dateInputsHtml = `
+            <div class="fm-date-inputs">
+              <div>
+                <label>Select specific date</label>
+                <input type="date" value="${draftFilters.singleDate || ''}" onchange="draftFilters.singleDate = this.value" />
+              </div>
+            </div>`;
+        } else if (draftFilters.period === 'date_range') {
+          dateInputsHtml = `
+            <div class="fm-date-inputs">
+              <div>
+                <label>From Date</label>
+                <input type="date" value="${draftFilters.fromDate || ''}" onchange="draftFilters.fromDate = this.value" />
+              </div>
+              <div>
+                <label>To Date</label>
+                <input type="date" value="${draftFilters.toDate || ''}" onchange="draftFilters.toDate = this.value" />
+              </div>
+            </div>`;
+        }
+
+        content.innerHTML = pillsHtml + listHtml + dateInputsHtml;
+        return;
+      }
+
+      if (tabName === 'type') {
+        const types = [
+          { value: 'ALL', label: 'All entries' },
+          { value: 'IN', label: 'Cash In' },
+          { value: 'OUT', label: 'Cash Out' }
+        ];
+        content.innerHTML = types.map(t => `
+          <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
+            <span>${t.label}</span>
+            <span>${draftFilters.type === t.value ? '◉' : '○'}</span>
+          </button>
+        `).join('');
+        return;
+      }
+
+      const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+      const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
+
+      const dynamicValues = {
+        member: Array.from(new Set(['You', ...(book && book.members ? book.members : []), ...entries.map(e => e.member).filter(Boolean)])),
+        contact: Array.from(new Set([...(book && book.contacts ? book.contacts.map(c => typeof c === 'string' ? c : c.name) : []), ...entries.map(e => e.contact).filter(Boolean)])),
+        category: Array.from(new Set([...(book && book.categories ? book.categories : []), ...entries.map(e => e.category).filter(Boolean)])),
+        payment: Array.from(new Set([...(book && book.paymentModes ? book.paymentModes : []), ...entries.map(e => e.paymentMode || e.mode).filter(Boolean)]))
+      };
+
+      const items = ['ALL', ...(dynamicValues[tabName] || [])];
+      content.innerHTML = items.map(val => {
+        const label = val === 'ALL' ? 'All' : val;
+        const isSelected = draftFilters[tabName] === val;
+        const safeVal = String(val).replace(/'/g, "\\'");
+        return `
+          <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${safeVal}')">
+            <span>${label}</span>
+            <span>${isSelected ? '◉' : '○'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDraftFilter(key, value) {
+      draftFilters[key] = value;
+      renderFilterTabContent(activeFilterTab);
+    }
+
+    function clearDraftFilters() {
+      draftFilters = {
+        period: 'all',
+        singleDate: '',
+        fromDate: '',
+        toDate: '',
+        type: 'ALL',
+        member: 'ALL',
+        contact: 'ALL',
+        category: 'ALL',
+        payment: 'ALL'
+      };
+      renderFilterTabContent(activeFilterTab);
+    }
+
+    function applyDraftFilters() {
+      state.filters = { ...draftFilters };
+      const qfType = document.getElementById('qfTypeSelect');
+      const qfMem = document.getElementById('qfMemberSelect');
+      const qfCon = document.getElementById('qfContactSelect');
+      const qfCat = document.getElementById('qfCategorySelect');
+      const qfMode = document.getElementById('qfModeSelect');
+      const qfDate = document.getElementById('qfDateInput');
+
+      if (qfType) qfType.value = state.filters.type || 'ALL';
+      if (qfMem) qfMem.value = state.filters.member || 'ALL';
+      if (qfCon) qfCon.value = state.filters.contact || 'ALL';
+      if (qfCat) qfCat.value = state.filters.category || 'ALL';
+      if (qfMode) qfMode.value = state.filters.payment || 'ALL';
+      if (qfDate) qfDate.value = state.filters.period === 'single_day' ? (state.filters.singleDate || '') : '';
+
+      closeFilterModal();
+      if (typeof renderEntries === 'function') renderEntries();
+      if (typeof showToast === 'function') showToast('Filters applied');
+    }
+
     function openCoachSummary() {
       const book = getActiveBook();
       if (!book) return;
@@ -4832,23 +4975,25 @@
         const checked = c.comp ? true : !!cols[c.key];
         return `<div class="check-row ${c.comp ? 'disabled' : ''}" onclick="${c.comp ? '' : `togglePdfCol('${c.key}')`}"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${checked ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">${c.label}</strong></div>${c.comp ? '<span style="font-size:11.5px; color:var(--muted);">Compulsory</span>' : ''}</div>`;
       }).join('');
-      const other = db.pdfSettings.other;
-      document.getElementById('pdfOtherOptionsContainer').innerHTML = `
-        <div class="check-row" onclick="togglePdfOther('nameAndMobile')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${other.nameAndMobile ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">Your name and mobile number</strong></div></div>
-        <div class="check-row" onclick="togglePdfOther('appliedFilters')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${other.appliedFilters ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">Applied filters</strong></div></div>
-      `;
+      const oth = db.pdfSettings.other;
+      document.getElementById('pdfOtherOptionsContainer').innerHTML = [
+        { key: 'nameAndMobile', label: 'Name and Mobile number' },
+        { key: 'appliedFilters', label: 'Applied Filters' }
+      ].map(o => {
+        const checked = !!oth[o.key];
+        return `<div class="check-row" onclick="togglePdfOther('${o.key}')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${checked ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">${o.label}</strong></div></div>`;
+      }).join('');
     }
 
     function togglePdfCol(key) { db.pdfSettings.columns[key] = !db.pdfSettings.columns[key]; renderPdfSettingsLists(); }
     function togglePdfOther(key) { db.pdfSettings.other[key] = !db.pdfSettings.other[key]; renderPdfSettingsLists(); }
-    function savePdfSettings() { saveDB(); showToast('PDF Settings saved & synced'); openReportView(); }
+    function savePdfSettings() { saveDB(); showToast('PDF settings saved'); openReportView(); }
 
-    /* ---------- MODALS & UTILS ---------- */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function escapeHTML(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-    function escapeAttr(str) { return escapeHTML(str); }
+    function escapeHTML(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeAttr(str) { return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
 
     initPinScreen();
   </script>
 </body>
-</html> எனக்கு இந்த கோடிங்க்கு அந்த permanent password system-ஐ ஆட் பண்ணி தரீங்களா? இது டோட்டலா change ஆயிட்டு. நீங்க அனுப்பின coding எல்லாம் ஃபுல்லா மாறிட்டது. கொஞ்சம் அதை பார்த்து இதாக்குங்க.
+</html>
