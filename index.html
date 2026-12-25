@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#121016" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="rislankn CashBook" />
-  <title>rislankn CashBook — Firebase Cloud &amp; Multi-Book</title>
+  <meta name="apple-mobile-web-app-title" content="RK CashBook" />
+  <title>RK CashBook — Firebase Cloud &amp; Multi-Book</title>
   <style>
     :root {
       --bg: #121016;
@@ -157,16 +157,6 @@
       cursor: pointer;
     }
     .icon-btn:hover { background: var(--surface); }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -1150,8 +1140,7 @@
       display: none;
       z-index: 200;
       white-space: nowrap;
-    }
-    /* FULLSCREEN FILTERS MODAL */
+    }    /* FULLSCREEN FILTERS MODAL */
     .filter-modal-overlay {
       position: fixed;
       inset: 0;
@@ -1206,26 +1195,40 @@
       overflow-y: auto;
       padding: 14px 12px;
     }
-    .fm-option-btn {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
+    .fm-option {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 14px;
       padding: 14px 12px;
       border-radius: 12px;
       margin-bottom: 8px;
       cursor: pointer;
       font-size: 14.5px;
       font-weight: 500;
-      text-align: left;
     }
-    .fm-option-btn.selected {
+    .fm-option.selected {
       background: var(--surface-2);
-      border-color: var(--border);
       font-weight: 700;
+    }
+    .fm-radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fm-option.selected .fm-radio {
+      border-color: var(--accent);
+    }
+    .fm-option.selected .fm-radio::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
     }
     .fm-footer {
       display: grid;
@@ -1262,12 +1265,12 @@
 </head>
 <body>
 
-  <!-- 4-DIGIT PIN LOCK SCREEN -->
+  <!-- 4-DIGIT PIN LOCK / SETUP SCREEN -->
   <div class="lock-screen" id="pinLockScreen">
     <div class="lock-card">
       <div class="lock-icon">🔒</div>
       <h2 id="pinTitle">Enter 4-Digit PIN</h2>
-      <p id="pinSubtitle">Only you can unlock this CashBook</p>
+      <p id="pinSubtitle">Unlock your private CashBook</p>
 
       <div class="pin-dots" id="pinDots">
         <span class="pin-dot"></span>
@@ -1312,7 +1315,7 @@
           <button type="button" class="cloud-pill local" id="cloudStatusPill" onclick="openDataBackupView()" title="Firebase Cloud Sync & Restore">
             <span id="cloudStatusText">☁️ Firebase Ready</span>
           </button>
-          <button class="icon-btn" onclick="openChangePinModal()" title="4-digit PIN locked">🔑</button>
+          <button class="icon-btn" onclick="openChangePinModal()" title="Change 4-digit PIN">🔑</button>
           <button class="icon-btn" onclick="lockAppNow()" title="Lock App">🔒</button>
         </div>
       </div>
@@ -1383,9 +1386,9 @@
           <option value="ALL">Payment Mode</option>
         </select>
         <button type="button" class="btn-secondary" onclick="openFilterModal()" style="padding:6px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
-          <span>⚡</span>
-          <span>Filters</span>
-        </button>
+  <span>⚡</span>
+  <span>Filters</span>
+</button>
       </div>
 
       <div class="summary-card">
@@ -1916,7 +1919,7 @@
       </div>
 
       <div class="menu-row-card" onclick="openChangePinModal()">
-        <div class="menu-row-left"><div class="menu-icon">🔑</div><div><strong>4-Digit PIN Lock</strong><small>Permanently locked PIN</small></div></div>
+        <div class="menu-row-left"><div class="menu-icon">🔑</div><div><strong>4-Digit PIN Lock</strong><small>Change or lock your private PIN</small></div></div>
         <span>›</span>
       </div>
 
@@ -2385,14 +2388,15 @@
   <!-- CHANGE PIN MODAL -->
   <div class="overlay" id="changePinModal">
     <div class="modal">
-      <div class="modal-head"><h3>4-Digit PIN Lock</h3><button class="icon-btn" onclick="closeModal('changePinModal')">✕</button></div>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">This app uses a permanent PIN and PIN changes are disabled.</p>
-      <button class="btn-primary" style="width:100%;" onclick="updatePin()">OK</button>
+      <div class="modal-head"><h3>Change 4-Digit PIN</h3><button class="icon-btn" onclick="closeModal('changePinModal')">✕</button></div>
+      <div class="field"><label>Current 4-Digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="oldPinInput" placeholder="••••" /></div>
+      <div class="field"><label>New 4-Digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="••••" /></div>
+      <div class="field"><label>Confirm New PIN</label><input type="password" inputmode="numeric" maxlength="4" id="confirmPinInput" placeholder="••••" /></div>
+      <button class="btn-primary" style="width:100%;" onclick="updatePin()">Update PIN</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
-
   <!-- FULLSCREEN FILTERS MODAL -->
   <div class="filter-modal-overlay" id="filterModalOverlay" onclick="handleFilterBackdropClick(event)">
     <div class="filter-modal" onclick="event.stopPropagation()">
@@ -2404,11 +2408,21 @@
 
       <div class="fm-body">
         <div class="fm-sidebar" id="fmSidebar">
-          <button class="fm-tab active" data-tab="period" onclick="switchFilterTab('period')"><span>Time period</span></button>
-          <button class="fm-tab" data-tab="type" onclick="switchFilterTab('type')"><span>Entry type</span></button>
-          <button class="fm-tab" data-tab="party" onclick="switchFilterTab('party')"><span>Party</span></button>
-          <button class="fm-tab" data-tab="category" onclick="switchFilterTab('category')"><span>Category</span></button>
-          <button class="fm-tab" data-tab="payment" onclick="switchFilterTab('payment')"><span>Payment mode</span></button>
+          <button class="fm-tab active" data-tab="period" onclick="switchFilterTab('period')">
+            <span>Time period</span>
+          </button>
+          <button class="fm-tab" data-tab="type" onclick="switchFilterTab('type')">
+            <span>Entry type</span>
+          </button>
+          <button class="fm-tab" data-tab="party" onclick="switchFilterTab('party')">
+            <span>Party</span>
+          </button>
+          <button class="fm-tab" data-tab="category" onclick="switchFilterTab('category')">
+            <span>Category</span>
+          </button>
+          <button class="fm-tab" data-tab="payment" onclick="switchFilterTab('payment')">
+            <span>Payment mode</span>
+          </button>
         </div>
 
         <div class="fm-content" id="fmContent"></div>
@@ -2423,33 +2437,8 @@
       </div>
     </div>
   </div>
-
   <script>
-        /* ---------- DOMAIN GATE (RISLANKN ONLY) ---------- */
-    (function enforceRislanknDomain() {
-      const ALLOWED_DOMAINS = [
-        'rislankn.vercel.app',
-        'rislankn-cashbook.vercel.app',
-        'rk-cash-book.vercel.app'
-      ];
-      const host = String(window.location.hostname || '').toLowerCase();
-      const isAllowed = ALLOWED_DOMAINS.includes(host);
-
-      if (!isAllowed) {
-        document.documentElement.innerHTML = `
-          <body style="background:#121016;color:#f5f3f7;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center;">
-            <div style="max-width:360px;background:#1b1722;border:1px solid #322b40;border-radius:20px;padding:24px;">
-              <h2 style="margin:0 0 10px;font-size:18px;">Access Restricted</h2>
-              <p style="margin:0;font-size:13px;color:#a69eb5;line-height:1.5;">
-                This link is inactive or moved to the <strong>rislankn</strong> domain.
-              </p>
-            </div>
-          </body>
-        `;
-        throw new Error('Blocked by rislankn domain gate');
-      }
-    })();
-    /* =========================================================================
+        /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
        ========================================================================= */
     (function setupPWA() {
@@ -2457,8 +2446,8 @@
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#7c5cff"/><text x="96" y="122" font-size="84" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">RK</text></svg>`
       );
       const manifestObj = {
-        name: 'rislankn CashBook',
-        short_name: 'rislankn',
+        name: 'RK CashBook',
+        short_name: 'RK CashBook',
         start_url: './',
         display: 'standalone',
         background_color: '#121016',
@@ -2673,6 +2662,9 @@
         }
 
         db = matched.payload;
+        if (matched.pin && /^\d{4}$/.test(String(matched.pin))) {
+          localStorage.setItem(PIN_KEY, String(matched.pin));
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         lastCloudSyncAt = `${formatDateShortMonth(todayISO())}, ${formatTime12(nowTime24()).toUpperCase()}`;
         updateCloudBadgeUI('☁️ Restored', 'synced');
@@ -2684,24 +2676,30 @@
       }
     }
 
-    /* ---------- 4-DIGIT PIN SYSTEM (PERMANENT: 8991) ---------- */
-    const PERMANENT_PIN = '8991';
+    /* ---------- 4-DIGIT PIN SYSTEM ---------- */
     let pinBuffer = '';
+    let pinSetupStep = 1;
+    let firstCreatedPin = '';
     let isUnlocked = false;
 
-    function getSavedPin() {
-      return PERMANENT_PIN;
-    }
+    function getSavedPin() { return localStorage.getItem(PIN_KEY) || ''; }
 
     function initPinScreen() {
+      const saved = getSavedPin();
       pinBuffer = '';
-      isUnlocked = false;
       updatePinDots();
-      const errEl = document.getElementById('pinError');
-      if (errEl) errEl.textContent = '';
+      document.getElementById('pinError').textContent = '';
 
-      document.getElementById('pinTitle').textContent = 'Enter 4-Digit PIN';
-      document.getElementById('pinSubtitle').textContent = 'Only you can unlock this CashBook';
+      if (!saved) {
+        pinSetupStep = 1;
+        firstCreatedPin = '';
+        document.getElementById('pinTitle').textContent = 'Create 4-Digit PIN';
+        document.getElementById('pinSubtitle').textContent = 'Set a private 4-digit passcode for your CashBook';
+      } else {
+        document.getElementById('pinTitle').textContent = 'Enter 4-Digit PIN';
+        document.getElementById('pinSubtitle').textContent = 'Only you can unlock this CashBook';
+      }
+
       document.getElementById('pinLockScreen').style.display = 'flex';
       document.getElementById('mainAppWrap').style.display = 'none';
       refreshBarsVisibility();
@@ -2714,40 +2712,55 @@
 
     function pressDigit(digit) {
       if (pinBuffer.length >= 4) return;
-      pinBuffer += String(digit);
+      pinBuffer += digit;
       updatePinDots();
-      const errEl = document.getElementById('pinError');
-      if (errEl) errEl.textContent = '';
+      document.getElementById('pinError').textContent = '';
       if (pinBuffer.length === 4) setTimeout(handleFourDigitsComplete, 120);
     }
 
-    function backspacePin() {
-      pinBuffer = pinBuffer.slice(0, -1);
-      updatePinDots();
-    }
-
-    function clearPinInput() {
-      pinBuffer = '';
-      updatePinDots();
-      const errEl = document.getElementById('pinError');
-      if (errEl) errEl.textContent = '';
-    }
+    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function clearPinInput() { pinBuffer = ''; updatePinDots(); document.getElementById('pinError').textContent = ''; }
 
     function handleFourDigitsComplete() {
-      if (pinBuffer === PERMANENT_PIN) {
-        unlockApp();
-      } else {
+      const saved = getSavedPin();
+      if (!saved) {
+        if (pinSetupStep === 1) {
+          firstCreatedPin = pinBuffer;
+          pinBuffer = '';
+          pinSetupStep = 2;
+          updatePinDots();
+          document.getElementById('pinTitle').textContent = 'Confirm 4-Digit PIN';
+          document.getElementById('pinSubtitle').textContent = 'Re-enter the same 4 digits to confirm';
+          return;
+        }
+        if (pinBuffer === firstCreatedPin) {
+          localStorage.setItem(PIN_KEY, pinBuffer);
+          unlockApp();
+          scheduleAutoCloudPush();
+          showToast('4-Digit PIN created & unlocked');
+        } else {
+          pinBuffer = '';
+          pinSetupStep = 1;
+          firstCreatedPin = '';
+          updatePinDots();
+          document.getElementById('pinTitle').textContent = 'Create 4-Digit PIN';
+          document.getElementById('pinSubtitle').textContent = 'Set a private 4-digit passcode';
+          document.getElementById('pinError').textContent = 'PINs did not match. Try again.';
+        }
+        return;
+      }
+
+      if (pinBuffer === saved) unlockApp();
+      else {
         pinBuffer = '';
         updatePinDots();
-        const errEl = document.getElementById('pinError');
-        if (errEl) errEl.textContent = 'Incorrect PIN. Try again.';
+        document.getElementById('pinError').textContent = 'Incorrect PIN. Try again.';
       }
     }
 
     function unlockApp() {
       isUnlocked = true;
       pinBuffer = '';
-      updatePinDots();
       document.getElementById('pinLockScreen').style.display = 'none';
       document.getElementById('mainAppWrap').style.display = 'block';
       applyThemeFromSettings();
@@ -2757,18 +2770,27 @@
       if (currentSubView === 'BOOKS') renderBooks();
     }
 
-    function lockAppNow() {
-      isUnlocked = false;
-      initPinScreen();
-    }
+    function lockAppNow() { isUnlocked = false; initPinScreen(); }
 
     function openChangePinModal() {
-      showToast('PIN is permanently locked');
+      document.getElementById('oldPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmPinInput').value = '';
+      document.getElementById('changePinModal').classList.add('open');
     }
 
     function updatePin() {
+      const saved = getSavedPin();
+      const oldP = (document.getElementById('oldPinInput').value || '').trim();
+      const newP = (document.getElementById('newPinInput').value || '').trim();
+      const confP = (document.getElementById('confirmPinInput').value || '').trim();
+      if (oldP !== saved) return showToast('Current PIN is incorrect');
+      if (!/^\d{4}$/.test(newP)) return showToast('New PIN must be 4 digits');
+      if (newP !== confP) return showToast('New PINs do not match');
+      localStorage.setItem(PIN_KEY, newP);
       closeModal('changePinModal');
-      showToast('PIN is permanently locked');
+      scheduleAutoCloudPush();
+      showToast('4-Digit PIN updated & synced');
     }
 
     /* ---------- DATA & HELPERS ---------- */
@@ -3039,6 +3061,7 @@
 
     function openInstallHelpModal() { document.getElementById('installHelpModal').classList.add('open'); }
 
+    /* ---------- BUSINESS MODAL ---------- */
     function openBusinessModal() {
       document.getElementById('newBizNameInput').value = '';
       document.getElementById('businessListContainer').innerHTML = db.businesses.map(biz => {
@@ -3078,6 +3101,7 @@
       showToast('Business added & synced');
     }
 
+    /* ---------- BOOKS LIST ---------- */
     function getBookStats(book) {
       let totalIn = 0, totalOut = 0;
       (book.entries || []).forEach(e => {
@@ -3204,6 +3228,7 @@
       document.querySelectorAll('.item-menu-pop').forEach(m => m.classList.remove('open'));
     });
 
+    /* ---------- LEDGER ENTRIES ---------- */
     function getChronologicalEntriesWithBalance(book) {
       const chrono = [...(book.entries || [])].sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -3214,11 +3239,6 @@
         running += (e.type === 'IN' ? Number(e.amount) : -Number(e.amount));
         return { ...e, runningBalance: running };
       });
-    }
-
-    if (!window.state) window.state = {};
-    if (!state.filters) {
-      state.filters = { period: 'all', type: 'ALL', party: 'ALL', category: 'ALL', payment: 'ALL' };
     }
 
     function renderEntries() {
@@ -3250,35 +3270,32 @@
         if (fCon !== 'ALL' && (e.contact || '') !== fCon) return false;
         if (fCat !== 'ALL' && (e.category || '') !== fCat) return false;
         if (fMode !== 'ALL' && (e.paymentMode || '') !== fMode) return false;
+              // Date filter inside renderEntries()
+      if (state.filters.period && state.filters.period !== 'all') {
+        const now = new Date();
+        const entryDate = new Date(e.date || e.createdAt);
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
 
-        if (state.filters.period && state.filters.period !== 'all') {
-          const now = new Date();
-          const entryDate = new Date((e.date || todayISO()) + 'T00:00:00');
-          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
-
-          if (state.filters.period === 'today' && startOfEntry.getTime() !== startOfToday.getTime()) return false;
-          if (state.filters.period === 'yesterday') {
-            const y = new Date(startOfToday); y.setDate(y.getDate() - 1);
-            if (startOfEntry.getTime() !== y.getTime()) return false;
-          }
-          if (state.filters.period === 'this_week') {
-            const day = startOfToday.getDay();
-            const diff = day === 0 ? 6 : day - 1;
-            const w = new Date(startOfToday); w.setDate(w.getDate() - diff);
-            if (startOfEntry < w) return false;
-          }
-          if (state.filters.period === 'this_month' && (entryDate.getFullYear() !== now.getFullYear() || entryDate.getMonth() !== now.getMonth())) return false;
-          if (state.filters.period === 'last_month') {
-            const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-            if (entryDate.getFullYear() !== lm.getFullYear() || entryDate.getMonth() !== lm.getMonth()) return false;
-          }
+        if (state.filters.period === 'today') {
+          if (startOfEntry.getTime() !== startOfToday.getTime()) return false;
+        } else if (state.filters.period === 'yesterday') {
+          const startOfYesterday = new Date(startOfToday);
+          startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+          if (startOfEntry.getTime() !== startOfYesterday.getTime()) return false;
+        } else if (state.filters.period === 'this_week') {
+          const day = startOfToday.getDay();
+          const diffToMonday = day === 0 ? 6 : day - 1;
+          const startOfWeek = new Date(startOfToday);
+          startOfWeek.setDate(startOfWeek.getDate() - diffToMonday);
+          if (startOfEntry < startOfWeek) return false;
+        } else if (state.filters.period === 'this_month') {
+          if (entryDate.getFullYear() !== now.getFullYear() || entryDate.getMonth() !== now.getMonth()) return false;
+        } else if (state.filters.period === 'last_month') {
+          const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          if (entryDate.getFullYear() !== lastMonth.getFullYear() || entryDate.getMonth() !== lastMonth.getMonth()) return false;
         }
-        if (state.filters.type && state.filters.type !== 'ALL' && e.type !== state.filters.type) return false;
-        if (state.filters.party && state.filters.party !== 'ALL' && (e.contact || e.member || 'You') !== state.filters.party) return false;
-        if (state.filters.category && state.filters.category !== 'ALL' && (e.category || '') !== state.filters.category) return false;
-        if (state.filters.payment && state.filters.payment !== 'ALL' && (e.paymentMode || '') !== state.filters.payment) return false;
-
+      }
         if (!q) return true;
         const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
         return hay.includes(q);
@@ -3326,109 +3343,143 @@
         return `<div class="date-group-title">${formatDateReadable(dateStr)}</div>${itemsHtml}`;
       }).join('');
     }
-
-    let draftFilters = { ...state.filters };
-    let activeFilterTab = 'period';
-
-    function openFilterModal(initialTab = 'period') {
-      draftFilters = { ...state.filters };
-      activeFilterTab = initialTab;
-      const overlay = document.getElementById('filterModalOverlay');
-      if (overlay) {
-        overlay.classList.add('open');
-        overlay.style.display = 'flex';
-      }
-      switchFilterTab(activeFilterTab);
-    }
-
-    function closeFilterModal() {
-      const overlay = document.getElementById('filterModalOverlay');
-      if (overlay) {
-        overlay.classList.remove('open');
-        overlay.style.display = '';
-      }
-    }
-
-    function handleFilterBackdropClick(event) {
-      if (event.target && event.target.id === 'filterModalOverlay') closeFilterModal();
-    }
-
-    function switchFilterTab(tabName) {
-      activeFilterTab = tabName;
-      document.querySelectorAll('#fmSidebar .fm-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
-      renderFilterTabContent(tabName);
-    }
-
-    function renderFilterTabContent(tabName) {
-      const content = document.getElementById('fmContent');
-      if (!content) return;
-
-      if (tabName === 'period') {
-        const periods = [
-          { value: 'all', label: 'All time' },
-          { value: 'today', label: 'Today' },
-          { value: 'yesterday', label: 'Yesterday' },
-          { value: 'this_week', label: 'This week' },
-          { value: 'this_month', label: 'This month' },
-          { value: 'last_month', label: 'Last month' }
-        ];
-        content.innerHTML = periods.map(p => `
-          <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
-            <span>${p.label}</span>
-            <span>${draftFilters.period === p.value ? '✓' : ''}</span>
-          </button>
-        `).join('');
-        return;
+          // Filters Modal State & Control Functions
+      if (!window.state) window.state = {};
+      if (!state.filters) {
+        state.filters = {
+          period: 'all',
+          type: 'ALL',
+          party: 'ALL',
+          category: 'ALL',
+          payment: 'ALL'
+        };
       }
 
-      if (tabName === 'type') {
-        const types = [
-          { value: 'ALL', label: 'All entries' },
-          { value: 'IN', label: 'Cash In' },
-          { value: 'OUT', label: 'Cash Out' }
-        ];
-        content.innerHTML = types.map(t => `
-          <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
-            <span>${t.label}</span>
-            <span>${draftFilters.type === t.value ? '✓' : ''}</span>
-          </button>
-        `).join('');
-        return;
+      let draftFilters = { ...state.filters };
+      let activeFilterTab = 'period';
+
+      function openFilterModal(initialTab = 'period') {
+        if (!state.filters) {
+          state.filters = { period: 'all', type: 'ALL', party: 'ALL', category: 'ALL', payment: 'ALL' };
+        }
+        draftFilters = { ...state.filters };
+        activeFilterTab = initialTab;
+        const overlay = document.getElementById('filterModalOverlay');
+        if (overlay) {
+          overlay.classList.add('open');
+          overlay.style.display = 'flex';
+        }
+        switchFilterTab(activeFilterTab);
       }
 
-      const book = getActiveBook();
-      const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
-      const dynamicValues = {
-        party: Array.from(new Set(entries.map(e => e.contact || e.member || 'You').filter(Boolean))),
-        category: Array.from(new Set(entries.map(e => e.category).filter(Boolean))),
-        payment: Array.from(new Set(entries.map(e => e.paymentMode).filter(Boolean)))
-      };
+      function closeFilterModal() {
+        const overlay = document.getElementById('filterModalOverlay');
+        if (overlay) {
+          overlay.classList.remove('open');
+          overlay.style.display = '';
+        }
+      }
 
-      const items = ['ALL', ...(dynamicValues[tabName] || [])];
-      content.innerHTML = items.map(val => {
-        const label = val === 'ALL' ? 'All' : val;
-        const isSelected = draftFilters[tabName] === val;
-        return `
-          <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${String(val).replace(/'/g, "\\'")}')">
-            <span>${escapeHTML(label)}</span>
-            <span>${isSelected ? '✓' : ''}</span>
-          </button>
-        `;
-      }).join('');
-    }
+      function handleFilterBackdropClick(event) {
+        if (event.target && event.target.id === 'filterModalOverlay') {
+          closeFilterModal();
+        }
+      }
 
-    function selectDraftFilter(key, value) { draftFilters[key] = value; renderFilterTabContent(activeFilterTab); }
-    function clearDraftFilters() {
-      draftFilters = { period: 'all', type: 'ALL', party: 'ALL', category: 'ALL', payment: 'ALL' };
-      renderFilterTabContent(activeFilterTab);
-    }
-    function applyDraftFilters() {
-      state.filters = { ...draftFilters };
-      closeFilterModal();
-      renderEntries();
-      showToast('Filters applied');
-    }
+      function switchFilterTab(tabName) {
+        activeFilterTab = tabName;
+        const tabs = document.querySelectorAll('#fmSidebar .fm-tab');
+        tabs.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        renderFilterTabContent(tabName);
+      }
 
+      function renderFilterTabContent(tabName) {
+        const content = document.getElementById('fmContent');
+        if (!content) return;
+
+        if (tabName === 'period') {
+          const periods = [
+            { value: 'all', label: 'All time' },
+            { value: 'today', label: 'Today' },
+            { value: 'yesterday', label: 'Yesterday' },
+            { value: 'this_week', label: 'This week' },
+            { value: 'this_month', label: 'This month' },
+            { value: 'last_month', label: 'Last month' }
+          ];
+          content.innerHTML = periods.map(p => `
+            <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
+              <span>${p.label}</span>
+              <span>${draftFilters.period === p.value ? '✓' : ''}</span>
+            </button>
+          `).join('');
+          return;
+        }
+
+        if (tabName === 'type') {
+          const types = [
+            { value: 'ALL', label: 'All entries' },
+            { value: 'IN', label: 'Cash In' },
+            { value: 'OUT', label: 'Cash Out' }
+          ];
+          content.innerHTML = types.map(t => `
+            <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
+              <span>${t.label}</span>
+              <span>${draftFilters.type === t.value ? '✓' : ''}</span>
+            </button>
+          `).join('');
+          return;
+        }
+
+        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+        const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
+
+        const dynamicValues = {
+          party: Array.from(new Set(entries.map(e => e.party || e.member || e.contact).filter(Boolean))),
+          category: Array.from(new Set(entries.map(e => e.category).filter(Boolean))),
+          payment: Array.from(new Set(entries.map(e => e.paymentMode || e.mode).filter(Boolean)))
+        };
+
+        const items = ['ALL', ...(dynamicValues[tabName] || [])];
+        content.innerHTML = items.map(val => {
+          const label = val === 'ALL' ? 'All' : val;
+          const isSelected = draftFilters[tabName] === val;
+          return `
+            <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${String(val).replace(/'/g, "\\'")}')">
+              <span>${label}</span>
+              <span>${isSelected ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectDraftFilter(key, value) {
+        draftFilters[key] = value;
+        renderFilterTabContent(activeFilterTab);
+      }
+
+      function clearDraftFilters() {
+        draftFilters = {
+          period: 'all',
+          type: 'ALL',
+          party: 'ALL',
+          category: 'ALL',
+          payment: 'ALL'
+        };
+        renderFilterTabContent(activeFilterTab);
+      }
+
+      function applyDraftFilters() {
+        state.filters = { ...draftFilters };
+        closeFilterModal();
+        if (typeof renderEntries === 'function') {
+          renderEntries();
+        }
+        if (typeof showToast === 'function') {
+          showToast('Filters applied');
+        }
+      }
     function openCoachSummary() {
       const book = getActiveBook();
       if (!book) return;
@@ -3438,6 +3489,7 @@
 
     function quickVoiceEntry() { openAddEntryScreen('OUT'); setTimeout(triggerVoiceRemark, 120); }
 
+    /* ---------- ENTRY DETAILS, ACTIONS & EDIT ENTRY ---------- */
     function getEntryById(entryId) {
       const book = getActiveBook();
       if (!book) return null;
@@ -3695,6 +3747,7 @@
       openBook(newBook.id);
     }
 
+    /* ---------- ADD ENTRY SCREEN ---------- */
     function openAddEntryScreen(type) {
       const book = getActiveBook();
       if (!book) return;
@@ -3872,6 +3925,7 @@
       showToast('All entries deleted & synced');
     }
 
+    /* ---------- FIELD SETTINGS, CATEGORY, MODE, CONTACT & CUSTOM FIELDS ---------- */
     function openEntryFieldSettingsView() {
       if (currentSubView === 'ADD_ENTRY') fieldSettingsReturnView = 'ADD_ENTRY';
       else if (currentSubView === 'EDIT_ENTRY') fieldSettingsReturnView = 'EDIT_ENTRY';
@@ -4134,6 +4188,7 @@
       }
     }
 
+    /* ---------- IMPORT FROM OTHER BOOKS ---------- */
     function openImportScreen(kind) {
       importKind = kind;
       selectedImportBookId = null;
@@ -4213,6 +4268,7 @@
       backFromImportScreen();
     }
 
+    /* ---------- CUSTOM ENTRY FIELDS ---------- */
     function openCustomFieldSettingsView() { hideAllViews(); currentSubView = 'CUSTOM_FIELD_SETTINGS'; document.getElementById('customFieldSettingsView').style.display = 'block'; refreshBarsVisibility(); renderCustomFieldSettingsUI(); }
 
     function renderCustomFieldSettingsUI() {
@@ -4293,6 +4349,7 @@
       openCustomFieldSettingsView();
     }
 
+    /* ---------- BOOK ACTIVITY & BOOK SETTINGS ---------- */
     function openBookActivityView() {
       const book = getActiveBook();
       if (!book) return;
@@ -4337,6 +4394,7 @@
       activeBookId = null; saveDB(); showToast('Book deleted'); switchMainNav('CASHBOOKS');
     }
 
+    /* ---------- BUSINESS PROFILE, TEAM, BUSINESS SETTINGS & APP SETTINGS ---------- */
     function computeProfileStrength(biz) {
       const p = biz.profile || {};
       const checks = [
@@ -4495,6 +4553,8 @@
 
     function changePrimaryAdminPrompt() {
       const biz = getActiveBusiness();
+      optionModalMode = 'EDIT_BIZ_FIELD';
+      editingBizFieldKey = 'primaryAdmin_custom';
       const cur = (biz.businessSettings && biz.businessSettings.primaryAdmin) || 'Mohamed Rislan (You)';
       const val = prompt('Enter Primary Admin Name:', cur);
       if (val && val.trim()) {
@@ -4650,6 +4710,7 @@
       switchMainNav('CASHBOOKS');
     }
 
+    /* ---------- REPORTS & PDF SETTINGS ---------- */
     function openReportView() {
       const book = getActiveBook();
       if (!book) return;
@@ -4782,6 +4843,7 @@
     function togglePdfOther(key) { db.pdfSettings.other[key] = !db.pdfSettings.other[key]; renderPdfSettingsLists(); }
     function savePdfSettings() { saveDB(); showToast('PDF Settings saved & synced'); openReportView(); }
 
+    /* ---------- MODALS & UTILS ---------- */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function escapeHTML(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function escapeAttr(str) { return escapeHTML(str); }
