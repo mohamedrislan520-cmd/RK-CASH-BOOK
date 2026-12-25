@@ -206,13 +206,14 @@
       margin-bottom: 10px;
     }
 
+    /* SCREENSHOT STYLE FILTER BAR & BANNER */
     .quick-filters-scroll {
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .quick-filters-scroll::-webkit-scrollbar { display: none; }
@@ -220,8 +221,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: 999px;
+      padding: 8px 13px;
       font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
@@ -229,8 +230,53 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
-    .q-filter-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #d6cfff; }
+    .q-filter-btn.filters-primary {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e4deff;
+    }
+    .q-filter-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #d6cfff;
+    }
+    .filter-count-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .active-filter-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .active-filter-banner.has-active {
+      border-color: rgba(124, 92, 255, 0.5);
+      background: rgba(124, 92, 255, 0.08);
+      color: var(--text);
+    }
+    .reset-filter-link {
+      background: none;
+      border: none;
+      color: #b7a6ff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     .add-book-banner {
       background: var(--surface);
@@ -1142,21 +1188,30 @@
       white-space: nowrap;
     }
 
-    /* FULLSCREEN FILTERS MODAL */
+    /* FULLSCREEN FILTERS MODAL (SCREENSHOT MATCHED) */
     .filter-modal-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: rgba(0, 0, 0, 0.78);
       z-index: 120;
       display: none;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
     }
     .filter-modal-overlay.open { display: flex; }
     .filter-modal {
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100%;
+      max-width: 460px;
+      height: 92vh;
+      max-height: 780px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
     }
     .fm-header {
       display: flex;
@@ -1183,7 +1238,7 @@
       background: none;
       border: none;
       border-bottom: 1px solid var(--border);
-      color: var(--text);
+      color: var(--muted);
       text-align: left;
       padding: 16px 14px;
       font-size: 14px;
@@ -1195,54 +1250,19 @@
     }
     .fm-tab.active {
       background: var(--surface-2);
-      color: #a5b4fc;
-      border-right: 3px solid var(--accent);
+      color: #c4b5fd;
+      border-left: 3px solid var(--accent);
     }
     .fm-content {
       background: var(--surface);
       overflow-y: auto;
       padding: 14px 12px;
     }
-    .fm-option {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 12px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      font-size: 14.5px;
-      font-weight: 500;
-    }
-    .fm-option.selected {
-      background: var(--surface-2);
-      font-weight: 700;
-    }
-    .fm-radio {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .fm-option.selected .fm-radio {
-      border-color: var(--accent);
-    }
-    .fm-option.selected .fm-radio::after {
-      content: '';
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
     .fm-footer {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      padding: 12px 16px 22px;
+      padding: 12px 16px 16px;
       background: var(--surface);
       border-top: 1px solid var(--border);
     }
@@ -1270,7 +1290,7 @@
       cursor: pointer;
     }
 
-    /* Quick Date Pills & Option Controls inside Filters Modal */
+    /* Quick Date Pills & Radio Option Controls inside Filters Modal */
     .fm-pill-group {
       display: flex;
       flex-wrap: wrap;
@@ -1282,29 +1302,29 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
     .fm-pill.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: #d6cfff;
+      color: #e4deff;
     }
     .fm-option-btn {
       width: 100%;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px 14px;
       margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 14px;
+      font-size: 14.5px;
       cursor: pointer;
       text-align: left;
     }
@@ -1312,6 +1332,26 @@
       background: var(--surface-2);
       border-color: var(--accent);
       font-weight: 700;
+    }
+    .fm-radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fm-option-btn.selected .fm-radio-circle {
+      border-color: #a78bfa;
+    }
+    .fm-option-btn.selected .fm-radio-circle::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #a78bfa;
     }
     .fm-date-inputs {
       background: var(--surface-2);
@@ -1426,30 +1466,38 @@
       <input type="text" id="entrySearch" class="search-box" placeholder="Search by remark or amount" oninput="renderEntries()" />
 
       <div class="quick-filters-scroll" id="ledgerQuickFilters">
-        <button type="button" class="q-filter-btn" id="qfToggleChip" onclick="cycleEntryTypeFilter()" title="Filter">🎚️</button>
-        <input type="date" id="qfDateInput" class="q-filter-btn" style="padding:6px 10px;" onchange="renderEntries()" title="Select Date" />
-        <select id="qfTypeSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+        <button type="button" class="q-filter-btn filters-primary" id="qfFiltersPillBtn" onclick="openFilterModal('period')">
+          <span>⚡</span>
+          <span>Filters</span>
+          <span class="filter-count-badge" id="qfActiveCountBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="q-filter-btn" id="qfSelectDateBtn" onclick="openFilterModal('period')">
+          <span>Select Date</span>
+        </button>
+        <input type="date" id="qfDateInput" style="display:none;" onchange="handleQuickDateInputChange(this.value)" />
+        <select id="qfTypeSelect" class="q-filter-btn" onchange="handleQuickSelectChange('type', this.value)">
           <option value="ALL">Entry Type</option>
           <option value="IN">Cash In (+)</option>
           <option value="OUT">Cash Out (-)</option>
         </select>
-        <select id="qfMemberSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+        <select id="qfMemberSelect" class="q-filter-btn" onchange="handleQuickSelectChange('member', this.value)">
           <option value="ALL">Members</option>
           <option value="You">You</option>
         </select>
-        <select id="qfContactSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+        <select id="qfContactSelect" class="q-filter-btn" onchange="handleQuickSelectChange('contact', this.value)">
           <option value="ALL">Contact</option>
         </select>
-        <select id="qfCategorySelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+        <select id="qfCategorySelect" class="q-filter-btn" onchange="handleQuickSelectChange('category', this.value)">
           <option value="ALL">Category</option>
         </select>
-        <select id="qfModeSelect" class="q-filter-btn" style="padding:7px 10px;" onchange="renderEntries()">
+        <select id="qfModeSelect" class="q-filter-btn" onchange="handleQuickSelectChange('payment', this.value)">
           <option value="ALL">Payment Mode</option>
         </select>
-        <button type="button" class="q-filter-btn" onclick="openFilterModal()" style="padding:6px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0;">
-          <span>⚡</span>
-          <span>Filters</span>
-        </button>
+      </div>
+
+      <div class="active-filter-banner" id="activeFilterBanner">
+        <span id="activeFilterBannerText">Showing all entries</span>
+        <button type="button" class="reset-filter-link" onclick="resetAllLedgerFilters()">Reset</button>
       </div>
 
       <div class="summary-card">
@@ -3228,12 +3276,7 @@
       activeBookId = bookId;
       viewingEntryId = null;
       document.getElementById('entrySearch').value = '';
-      document.getElementById('qfDateInput').value = '';
-      document.getElementById('qfTypeSelect').value = 'ALL';
-      document.getElementById('qfMemberSelect').value = 'ALL';
-      document.getElementById('qfContactSelect').value = 'ALL';
-      document.getElementById('qfCategorySelect').value = 'ALL';
-      document.getElementById('qfModeSelect').value = 'ALL';
+      resetFiltersStateInternal();
 
       hideAllViews();
       currentSubView = 'DETAIL';
@@ -3241,7 +3284,42 @@
       refreshBarsVisibility();
       renderActiveBookHeader();
       populateQuickFilterDropdowns();
+      syncFilterBarAndBannerUI();
       renderEntries();
+    }
+
+    function resetFiltersStateInternal() {
+      state.filters = {
+        period: 'all',
+        singleDate: '',
+        fromDate: '',
+        toDate: '',
+        type: 'ALL',
+        member: 'ALL',
+        contact: 'ALL',
+        category: 'ALL',
+        payment: 'ALL'
+      };
+      draftFilters = { ...state.filters };
+      const qfDate = document.getElementById('qfDateInput');
+      const qfType = document.getElementById('qfTypeSelect');
+      const qfMem = document.getElementById('qfMemberSelect');
+      const qfCon = document.getElementById('qfContactSelect');
+      const qfCat = document.getElementById('qfCategorySelect');
+      const qfMode = document.getElementById('qfModeSelect');
+      if (qfDate) qfDate.value = '';
+      if (qfType) qfType.value = 'ALL';
+      if (qfMem) qfMem.value = 'ALL';
+      if (qfCon) qfCon.value = 'ALL';
+      if (qfCat) qfCat.value = 'ALL';
+      if (qfMode) qfMode.value = 'ALL';
+    }
+
+    function resetAllLedgerFilters() {
+      resetFiltersStateInternal();
+      syncFilterBarAndBannerUI();
+      renderEntries();
+      showToast('Showing all entries');
     }
 
     function populateQuickFilterDropdowns() {
@@ -3249,26 +3327,98 @@
       if (!book) return;
 
       const memSel = document.getElementById('qfMemberSelect');
-      const members = ['You', ...(book.members || [])];
+      const members = Array.from(new Set(['You', ...(book.members || []), ...(book.entries || []).map(e => e.member).filter(Boolean)]));
       memSel.innerHTML = `<option value="ALL">Members</option>` + members.map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
 
       const conSel = document.getElementById('qfContactSelect');
-      const contacts = (book.contacts || []).map(c => typeof c === 'string' ? c : c.name);
+      const contacts = Array.from(new Set([...(book.contacts || []).map(c => typeof c === 'string' ? c : c.name), ...(book.entries || []).map(e => e.contact).filter(Boolean)]));
       conSel.innerHTML = `<option value="ALL">Contact</option>` + contacts.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
 
       const catSel = document.getElementById('qfCategorySelect');
-      catSel.innerHTML = `<option value="ALL">Category</option>` + (book.categories || []).map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
+      const cats = Array.from(new Set([...(book.categories || []), ...(book.entries || []).map(e => e.category).filter(Boolean)]));
+      catSel.innerHTML = `<option value="ALL">Category</option>` + cats.map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
 
       const modeSel = document.getElementById('qfModeSelect');
-      modeSel.innerHTML = `<option value="ALL">Payment Mode</option>` + (book.paymentModes || []).map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
+      const modes = Array.from(new Set([...(book.paymentModes || []), ...(book.entries || []).map(e => e.paymentMode || e.mode).filter(Boolean)]));
+      modeSel.innerHTML = `<option value="ALL">Payment Mode</option>` + modes.map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
     }
 
-    function cycleEntryTypeFilter() {
-      const sel = document.getElementById('qfTypeSelect');
-      if (sel.value === 'ALL') sel.value = 'IN';
-      else if (sel.value === 'IN') sel.value = 'OUT';
-      else sel.value = 'ALL';
+    function handleQuickSelectChange(key, value) {
+      state.filters[key] = value || 'ALL';
+      draftFilters = { ...state.filters };
+      syncFilterBarAndBannerUI();
       renderEntries();
+    }
+
+    function handleQuickDateInputChange(val) {
+      if (val) {
+        state.filters.period = 'single_day';
+        state.filters.singleDate = val;
+      } else {
+        state.filters.period = 'all';
+        state.filters.singleDate = '';
+      }
+      draftFilters = { ...state.filters };
+      syncFilterBarAndBannerUI();
+      renderEntries();
+    }
+
+    function syncFilterBarAndBannerUI() {
+      const f = state.filters || {};
+      const periodLabels = {
+        all: 'Select Date',
+        today: 'Today',
+        yesterday: 'Yesterday',
+        this_week: 'This Week',
+        this_month: 'This Month',
+        last_month: 'Last Month',
+        single_day: f.singleDate ? `Date: ${f.singleDate}` : 'Single Day',
+        date_range: (f.fromDate || f.toDate) ? `${f.fromDate || '...'} → ${f.toDate || '...'}` : 'Date Range'
+      };
+
+      const dateBtn = document.getElementById('qfSelectDateBtn');
+      if (dateBtn) {
+        dateBtn.textContent = periodLabels[f.period] || 'Select Date';
+        dateBtn.classList.toggle('active', !!(f.period && f.period !== 'all'));
+      }
+
+      const qfType = document.getElementById('qfTypeSelect');
+      const qfMem = document.getElementById('qfMemberSelect');
+      const qfCon = document.getElementById('qfContactSelect');
+      const qfCat = document.getElementById('qfCategorySelect');
+      const qfMode = document.getElementById('qfModeSelect');
+
+      if (qfType) { qfType.value = f.type || 'ALL'; qfType.classList.toggle('active', f.type && f.type !== 'ALL'); }
+      if (qfMem) { qfMem.value = f.member || 'ALL'; qfMem.classList.toggle('active', f.member && f.member !== 'ALL'); }
+      if (qfCon) { qfCon.value = f.contact || 'ALL'; qfCon.classList.toggle('active', f.contact && f.contact !== 'ALL'); }
+      if (qfCat) { qfCat.value = f.category || 'ALL'; qfCat.classList.toggle('active', f.category && f.category !== 'ALL'); }
+      if (qfMode) { qfMode.value = f.payment || 'ALL'; qfMode.classList.toggle('active', f.payment && f.payment !== 'ALL'); }
+
+      const activeParts = [];
+      if (f.period && f.period !== 'all') activeParts.push(periodLabels[f.period] || f.period);
+      if (f.type && f.type !== 'ALL') activeParts.push(f.type === 'IN' ? 'Cash In' : 'Cash Out');
+      if (f.member && f.member !== 'ALL') activeParts.push(`Member: ${f.member}`);
+      if (f.contact && f.contact !== 'ALL') activeParts.push(`Contact: ${f.contact}`);
+      if (f.category && f.category !== 'ALL') activeParts.push(`Category: ${f.category}`);
+      if (f.payment && f.payment !== 'ALL') activeParts.push(`Mode: ${f.payment}`);
+
+      const badge = document.getElementById('qfActiveCountBadge');
+      if (badge) {
+        badge.textContent = String(activeParts.length);
+        badge.style.display = activeParts.length > 0 ? 'inline-block' : 'none';
+      }
+
+      const banner = document.getElementById('activeFilterBanner');
+      const bannerText = document.getElementById('activeFilterBannerText');
+      if (banner && bannerText) {
+        if (activeParts.length > 0) {
+          banner.classList.add('has-active');
+          bannerText.textContent = `Filtered by: ${activeParts.join(' · ')}`;
+        } else {
+          banner.classList.remove('has-active');
+          bannerText.textContent = 'Showing all entries';
+        }
+      }
     }
 
     function goBackToBooks() { activeBookId = null; switchMainNav('CASHBOOKS'); }
@@ -3329,42 +3479,26 @@
       const book = getActiveBook();
       if (!book) return;
 
-      const st = getBookStats(book);
-      const netEl = document.getElementById('sumNet');
-      netEl.textContent = formatNum(st.netBalance);
-      netEl.className = st.netBalance > 0 ? 'pos' : st.netBalance < 0 ? 'neg' : 'zero';
-      document.getElementById('sumIn').textContent = formatNum(st.totalIn);
-      document.getElementById('sumOut').textContent = formatNum(st.totalOut);
-
       const withBalance = getChronologicalEntriesWithBalance(book);
       const q = (document.getElementById('entrySearch').value || '').trim().toLowerCase();
-      const fDate = document.getElementById('qfDateInput').value;
-      const fType = document.getElementById('qfTypeSelect').value;
-      const fMem = document.getElementById('qfMemberSelect').value;
-      const fCon = document.getElementById('qfContactSelect').value;
-      const fCat = document.getElementById('qfCategorySelect').value;
-      const fMode = document.getElementById('qfModeSelect').value;
-
-      document.getElementById('qfToggleChip').classList.toggle('active', fType !== 'ALL');
 
       const activePeriod = (state.filters && state.filters.period) || 'all';
-      const activeType = (fType !== 'ALL') ? fType : ((state.filters && state.filters.type) || 'ALL');
-      const activeMember = (fMem !== 'ALL') ? fMem : ((state.filters && state.filters.member) || 'ALL');
-      const activeContact = (fCon !== 'ALL') ? fCon : ((state.filters && state.filters.contact) || 'ALL');
-      const activeCategory = (fCat !== 'ALL') ? fCat : ((state.filters && state.filters.category) || 'ALL');
-      const activePayment = (fMode !== 'ALL') ? fMode : ((state.filters && state.filters.payment) || 'ALL');
+      const activeType = (state.filters && state.filters.type) || 'ALL';
+      const activeMember = (state.filters && state.filters.member) || 'ALL';
+      const activeContact = (state.filters && state.filters.contact) || 'ALL';
+      const activeCategory = (state.filters && state.filters.category) || 'ALL';
+      const activePayment = (state.filters && state.filters.payment) || 'ALL';
 
       const filtered = withBalance.reverse().filter(e => {
-        if (fDate && e.date !== fDate) return false;
         if (activeType !== 'ALL' && e.type !== activeType) return false;
         if (activeMember !== 'ALL' && (e.member || 'You') !== activeMember) return false;
         if (activeContact !== 'ALL' && (e.contact || '') !== activeContact) return false;
         if (activeCategory !== 'ALL' && (e.category || '') !== activeCategory) return false;
-        if (activePayment !== 'ALL' && (e.paymentMode || '') !== activePayment) return false;
+        if (activePayment !== 'ALL' && (e.paymentMode || e.mode || '') !== activePayment) return false;
 
         if (activePeriod && activePeriod !== 'all') {
           const now = new Date();
-          const entryDate = new Date(e.date || e.createdAt);
+          const entryDate = new Date((e.date || todayISO()) + 'T00:00:00');
           const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
 
@@ -3394,15 +3528,28 @@
         }
 
         if (!q) return true;
-        const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
+        const hay = `${e.remark || ''} ${e.category || ''} ${e.paymentMode || e.mode || ''} ${e.contact || ''} ${e.amount}`.toLowerCase();
         return hay.includes(q);
       });
+
+      let sumIn = 0, sumOut = 0;
+      filtered.forEach(e => {
+        if (e.type === 'IN') sumIn += Number(e.amount) || 0;
+        else sumOut += Number(e.amount) || 0;
+      });
+      const sumNet = sumIn - sumOut;
+
+      const netEl = document.getElementById('sumNet');
+      netEl.textContent = formatNum(sumNet);
+      netEl.className = sumNet > 0 ? 'pos' : sumNet < 0 ? 'neg' : 'zero';
+      document.getElementById('sumIn').textContent = formatNum(sumIn);
+      document.getElementById('sumOut').textContent = formatNum(sumOut);
 
       document.getElementById('entriesCountHint').textContent = `Showing ${filtered.length} entries`;
 
       const container = document.getElementById('entriesContainer');
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">No entries yet. Tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> below.</div>`;
+        container.innerHTML = `<div class="empty-state">No matching entries found. Tap <strong>+ Cash In</strong> or <strong>- Cash Out</strong> below.</div>`;
         return;
       }
 
@@ -3418,7 +3565,7 @@
           const isIn = e.type === 'IN';
           const tags = [];
           if (book.fieldConfig.category.show && e.category) tags.push(e.category);
-          if (book.fieldConfig.paymentMode.show && e.paymentMode) tags.push(e.paymentMode);
+          if (book.fieldConfig.paymentMode.show && (e.paymentMode || e.mode)) tags.push(e.paymentMode || e.mode);
           if (book.fieldConfig.contact.show && e.contact) tags.push(e.contact);
 
           return `
@@ -3495,26 +3642,31 @@
 
       if (tabName === 'period') {
         const periods = [
-          { value: 'all', label: 'All Time' },
-          { value: 'today', label: 'Today' },
-          { value: 'yesterday', label: 'Yesterday' },
-          { value: 'this_week', label: 'This Week' },
-          { value: 'this_month', label: 'This Month' },
-          { value: 'last_month', label: 'Last Month' },
-          { value: 'single_day', label: 'Single Day' },
-          { value: 'date_range', label: 'Date Range' }
+          { value: 'all', label: 'All Time', sub: '' },
+          { value: 'today', label: 'Today', sub: '' },
+          { value: 'yesterday', label: 'Yesterday', sub: '' },
+          { value: 'this_month', label: 'This Month', sub: '' },
+          { value: 'last_month', label: 'Last Month', sub: '' },
+          { value: 'single_day', label: 'Single Day', sub: 'Select specific date 📅' },
+          { value: 'date_range', label: 'Date Range', sub: 'Select start & end date' }
         ];
 
         const pillsHtml = `<div class="fm-pill-group">` + periods.map(p => `
           <button type="button" class="fm-pill ${draftFilters.period === p.value ? 'active' : ''}" onclick="selectDraftFilter('period', '${p.value}')">${p.label}</button>
         `).join('') + `</div>`;
 
-        const listHtml = periods.map(p => `
-          <button type="button" class="fm-option-btn ${draftFilters.period === p.value ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
-            <span>${p.label}</span>
-            <span>${draftFilters.period === p.value ? '◉' : '○'}</span>
-          </button>
-        `).join('');
+        const listHtml = periods.map(p => {
+          const sel = draftFilters.period === p.value;
+          return `
+            <button type="button" class="fm-option-btn ${sel ? 'selected' : ''}" onclick="selectDraftFilter('period', '${p.value}')">
+              <div>
+                <div>${p.label}</div>
+                ${p.sub ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">${p.sub}</div>` : ''}
+              </div>
+              <span class="fm-radio-circle"></span>
+            </button>
+          `;
+        }).join('');
 
         let dateInputsHtml = '';
         if (draftFilters.period === 'single_day') {
@@ -3522,7 +3674,7 @@
             <div class="fm-date-inputs">
               <div>
                 <label>Select specific date</label>
-                <input type="date" value="${draftFilters.singleDate || ''}" onchange="draftFilters.singleDate = this.value" />
+                <input type="date" value="${draftFilters.singleDate || todayISO()}" onchange="draftFilters.singleDate = this.value" />
               </div>
             </div>`;
         } else if (draftFilters.period === 'date_range') {
@@ -3545,16 +3697,19 @@
 
       if (tabName === 'type') {
         const types = [
-          { value: 'ALL', label: 'All entries' },
-          { value: 'IN', label: 'Cash In' },
-          { value: 'OUT', label: 'Cash Out' }
+          { value: 'ALL', label: 'All Entries' },
+          { value: 'IN', label: 'Cash In (+)' },
+          { value: 'OUT', label: 'Cash Out (-)' }
         ];
-        content.innerHTML = types.map(t => `
-          <button type="button" class="fm-option-btn ${draftFilters.type === t.value ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
-            <span>${t.label}</span>
-            <span>${draftFilters.type === t.value ? '◉' : '○'}</span>
-          </button>
-        `).join('');
+        content.innerHTML = types.map(t => {
+          const isSelected = draftFilters.type === t.value;
+          return `
+            <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('type', '${t.value}')">
+              <span>${t.label}</span>
+              <span class="fm-radio-circle"></span>
+            </button>
+          `;
+        }).join('');
         return;
       }
 
@@ -3575,8 +3730,8 @@
         const safeVal = String(val).replace(/'/g, "\\'");
         return `
           <button type="button" class="fm-option-btn ${isSelected ? 'selected' : ''}" onclick="selectDraftFilter('${tabName}', '${safeVal}')">
-            <span>${label}</span>
-            <span>${isSelected ? '◉' : '○'}</span>
+            <span>${escapeHTML(label)}</span>
+            <span class="fm-radio-circle"></span>
           </button>
         `;
       }).join('');
@@ -3584,6 +3739,9 @@
 
     function selectDraftFilter(key, value) {
       draftFilters[key] = value;
+      if (key === 'period' && value === 'single_day' && !draftFilters.singleDate) {
+        draftFilters.singleDate = todayISO();
+      }
       renderFilterTabContent(activeFilterTab);
     }
 
@@ -3604,20 +3762,7 @@
 
     function applyDraftFilters() {
       state.filters = { ...draftFilters };
-      const qfType = document.getElementById('qfTypeSelect');
-      const qfMem = document.getElementById('qfMemberSelect');
-      const qfCon = document.getElementById('qfContactSelect');
-      const qfCat = document.getElementById('qfCategorySelect');
-      const qfMode = document.getElementById('qfModeSelect');
-      const qfDate = document.getElementById('qfDateInput');
-
-      if (qfType) qfType.value = state.filters.type || 'ALL';
-      if (qfMem) qfMem.value = state.filters.member || 'ALL';
-      if (qfCon) qfCon.value = state.filters.contact || 'ALL';
-      if (qfCat) qfCat.value = state.filters.category || 'ALL';
-      if (qfMode) qfMode.value = state.filters.payment || 'ALL';
-      if (qfDate) qfDate.value = state.filters.period === 'single_day' ? (state.filters.singleDate || '') : '';
-
+      syncFilterBarAndBannerUI();
       closeFilterModal();
       if (typeof renderEntries === 'function') renderEntries();
       if (typeof showToast === 'function') showToast('Filters applied');
@@ -4911,45 +5056,37 @@
         if (r.type === 'IN') cur.cashIn += Number(r.amount) || 0;
         else cur.cashOut += Number(r.amount) || 0;
       });
-      const summaryArr = Array.from(map.values());
-      if (!summaryArr.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No summary data for selected filters.</div>`; return; }
-      box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview Summary (${summaryArr.length})</div><table class="rep-table"><thead><tr><th>Group</th><th>Cash In (+)</th><th>Cash Out (-)</th><th>Net</th></tr></thead><tbody>${summaryArr.map(s => `<tr><td>${escapeHTML(s.key)}</td><td class="pos">${formatNum(s.cashIn)}</td><td class="neg">${formatNum(s.cashOut)}</td><td>${formatNum(s.cashIn - s.cashOut)}</td></tr>`).join('')}</tbody></table>`;
+      const grouped = Array.from(map.values());
+      if (!grouped.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No summary data for selected filters.</div>`; return; }
+
+      box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview: Summary (${grouped.length})</div><table class="rep-table"><thead><tr><th>Group</th><th>Total In</th><th>Total Out</th><th>Net</th></tr></thead><tbody>${grouped.map(g => `<tr><td>${escapeHTML(g.key)}</td><td class="pos">${formatNum(g.cashIn)}</td><td class="neg">${formatNum(g.cashOut)}</td><td>${formatNum(g.cashIn - g.cashOut)}</td></tr>`).join('')}</tbody></table>`;
     }
 
     function exportExcelReport() {
-      const rows = getFilteredReportRows();
       const book = getActiveBook();
-      const csvLines = [['Date', 'Time', 'Type', 'Amount', 'Category', 'Payment Mode', 'Contact', 'Member', 'Remark', 'Balance'].join(',')];
-      rows.forEach(r => csvLines.push([r.date, r.timeLabel || '', r.type, r.amount, r.category || '', r.paymentMode || '', r.contact || '', r.member || 'You', `"${String(r.remark || '').replace(/"/g, '""')}"`, r.runningBalance].join(',')));
-      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const rows = getFilteredReportRows();
+      if (!book || !rows.length) return showToast('No entries to export');
+      const header = ['Date', 'Time', 'Type', 'Remark', 'Category', 'Payment Mode', 'Contact', 'Amount', 'Balance'];
+      const csv = [header.join(','), ...rows.map(r => [r.date, r.timeLabel || '', r.type, r.remark || '', r.category || '', r.paymentMode || '', r.contact || '', r.amount, r.runningBalance].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url; a.download = `${(book ? book.name : 'CashBook').replace(/\s+/g, '_')}_Report.csv`; a.click();
-      URL.revokeObjectURL(url);
-      showToast('Excel (CSV) report downloaded');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${book.name.replace(/\s+/g, '_')}_report.csv`;
+      a.click();
+      showToast('CSV / Excel report downloaded');
     }
 
     function generatePdfReport() {
-      const rows = getFilteredReportRows();
       const book = getActiveBook();
       const biz = getActiveBusiness();
-      const cols = db.pdfSettings.columns;
+      const rows = getFilteredReportRows();
+      if (!book) return;
+      let totalIn = 0, totalOut = 0;
+      rows.forEach(r => { if (r.type === 'IN') totalIn += Number(r.amount) || 0; else totalOut += Number(r.amount) || 0; });
+
       const win = window.open('', '_blank');
-      if (!win) return showToast('Allow pop-ups to view PDF report');
-      const headers = [];
-      if (cols.date) headers.push('Date'); if (cols.time) headers.push('Time'); if (cols.remark) headers.push('Remark');
-      if (cols.contactName) headers.push('Contact Name'); if (cols.member) headers.push('Member'); if (cols.category) headers.push('Category');
-      if (cols.paymentMode) headers.push('Payment mode'); if (cols.cashIn) headers.push('Cash In'); if (cols.cashOut) headers.push('Cash Out'); if (cols.balance) headers.push('Balance');
-      const bodyRows = rows.map(r => {
-        const cells = [];
-        if (cols.date) cells.push(`<td>${escapeHTML(r.date)}</td>`); if (cols.time) cells.push(`<td>${escapeHTML(r.timeLabel || '')}</td>`);
-        if (cols.remark) cells.push(`<td>${escapeHTML(r.remark || '')}</td>`); if (cols.contactName) cells.push(`<td>${escapeHTML(r.contact || '')}</td>`);
-        if (cols.member) cells.push(`<td>${escapeHTML(r.member || 'You')}</td>`); if (cols.category) cells.push(`<td>${escapeHTML(r.category || '')}</td>`);
-        if (cols.paymentMode) cells.push(`<td>${escapeHTML(r.paymentMode || '')}</td>`); if (cols.cashIn) cells.push(`<td>${r.type === 'IN' ? formatNum(r.amount) : '-'}</td>`);
-        if (cols.cashOut) cells.push(`<td>${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td>`); if (cols.balance) cells.push(`<td>${formatNum(r.runningBalance)}</td>`);
-        return `<tr>${cells.join('')}</tr>`;
-      }).join('');
-      win.document.write(`<html><head><title>${escapeHTML(book ? book.name : 'Report')}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:6px;font-size:12px;}th{background:#f3f4f6;}</style></head><body><h2>${escapeHTML(biz.name)} — ${escapeHTML(book ? book.name : 'CashBook')}</h2>${db.pdfSettings.other.nameAndMobile ? `<p>${escapeHTML(db.profile.name)} · ${escapeHTML(db.profile.email)}</p>` : ''}<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bodyRows}</tbody></table><script>window.print();<\/script></body></html>`);
+      if (!win) return showToast('Allow popups to print/save PDF');
+      win.document.write(`<!DOCTYPE html><html><head><title>${escapeHTML(book.name)} Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:7px;font-size:12px;text-align:left}th{background:#f3f4f6}</style></head><body><h2>${escapeHTML(biz.name)} — ${escapeHTML(book.name)}</h2><p><strong>Net Balance:</strong> ${formatNum(totalIn - totalOut)} | <strong>Total In:</strong> ${formatNum(totalIn)} | <strong>Total Out:</strong> ${formatNum(totalOut)}</p><table><thead><tr><th>Date</th><th>Type</th><th>Remark</th><th>Category</th><th>Mode</th><th>Amount</th><th>Balance</th></tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHTML(r.date)}</td><td>${r.type}</td><td>${escapeHTML(r.remark || '-')}</td><td>${escapeHTML(r.category || '-')}</td><td>${escapeHTML(r.paymentMode || '-')}</td><td>${formatNum(r.amount)}</td><td>${formatNum(r.runningBalance)}</td></tr>`).join('')}</tbody></table><script>window.print();<\/script></body></html>`);
       win.document.close();
     }
 
@@ -4959,41 +5096,59 @@
       document.getElementById('pdfBizNameLabel').textContent = biz.name;
       syncBizLogoBox('pdfBizIconBox', biz);
       refreshBarsVisibility();
-      renderPdfSettingsLists();
+      renderPdfSettingsUI();
     }
 
-    function renderPdfSettingsLists() {
+    function renderPdfSettingsUI() {
       const cols = db.pdfSettings.columns;
-      const colDefs = [
-        { key: 'balance', label: 'Balance', comp: false }, { key: 'remark', label: 'Remark', comp: false },
-        { key: 'contactName', label: 'Contact Name', comp: false }, { key: 'member', label: 'Member', comp: false },
-        { key: 'category', label: 'Category', comp: false }, { key: 'paymentMode', label: 'Payment mode', comp: false },
-        { key: 'time', label: 'Time', comp: false }, { key: 'date', label: 'Date', comp: true },
-        { key: 'cashIn', label: 'Cash In', comp: true }, { key: 'cashOut', label: 'Cash Out', comp: true }
+      const defs = [
+        ['balance', 'Balance', false], ['remark', 'Remark', false], ['contactName', 'Contact Name', false],
+        ['member', 'Member', false], ['category', 'Category', false], ['paymentMode', 'Payment Mode', false],
+        ['time', 'Time', false], ['date', 'Date', true], ['cashIn', 'Cash In', true], ['cashOut', 'Cash Out', true]
       ];
-      document.getElementById('pdfColumnsContainer').innerHTML = colDefs.map(c => {
-        const checked = c.comp ? true : !!cols[c.key];
-        return `<div class="check-row ${c.comp ? 'disabled' : ''}" onclick="${c.comp ? '' : `togglePdfCol('${c.key}')`}"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${checked ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">${c.label}</strong></div>${c.comp ? '<span style="font-size:11.5px; color:var(--muted);">Compulsory</span>' : ''}</div>`;
+      document.getElementById('pdfColumnsContainer').innerHTML = defs.map(([k, lbl, locked]) => {
+        const checked = locked ? true : !!cols[k];
+        return `<div class="check-row ${locked ? 'disabled' : ''}" onclick="${locked ? '' : `togglePdfCol('${k}')`}"><span style="font-size:13.5px; font-weight:600;">${lbl}</span><span class="check-box ${checked ? '' : 'unchecked'}">${checked ? '✓' : ''}</span></div>`;
       }).join('');
-      const oth = db.pdfSettings.other;
+
+      const other = db.pdfSettings.other;
       document.getElementById('pdfOtherOptionsContainer').innerHTML = [
-        { key: 'nameAndMobile', label: 'Name and Mobile number' },
-        { key: 'appliedFilters', label: 'Applied Filters' }
-      ].map(o => {
-        const checked = !!oth[o.key];
-        return `<div class="check-row" onclick="togglePdfOther('${o.key}')"><div style="display:flex; align-items:center; gap:10px;"><div class="check-box ${checked ? '' : 'unchecked'}">✓</div><strong style="font-size:13.5px;">${o.label}</strong></div></div>`;
+        ['nameAndMobile', 'Name and Mobile Number'],
+        ['appliedFilters', 'Applied Filters']
+      ].map(([k, lbl]) => {
+        const checked = !!other[k];
+        return `<div class="check-row" onclick="togglePdfOther('${k}')"><span style="font-size:13.5px; font-weight:600;">${lbl}</span><span class="check-box ${checked ? '' : 'unchecked'}">${checked ? '✓' : ''}</span></div>`;
       }).join('');
     }
 
-    function togglePdfCol(key) { db.pdfSettings.columns[key] = !db.pdfSettings.columns[key]; renderPdfSettingsLists(); }
-    function togglePdfOther(key) { db.pdfSettings.other[key] = !db.pdfSettings.other[key]; renderPdfSettingsLists(); }
-    function savePdfSettings() { saveDB(); showToast('PDF settings saved'); openReportView(); }
+    function togglePdfCol(k) { db.pdfSettings.columns[k] = !db.pdfSettings.columns[k]; renderPdfSettingsUI(); }
+    function togglePdfOther(k) { db.pdfSettings.other[k] = !db.pdfSettings.other[k]; renderPdfSettingsUI(); }
+    function savePdfSettings() { saveDB(); showToast('PDF report settings saved'); openReportView(); }
 
+    /* ---------- MODALS & ESCAPE ---------- */
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function escapeHTML(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function escapeAttr(str) { return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+    function escapeHTML(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeAttr(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-    initPinScreen();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.overlay.open').forEach(m => m.classList.remove('open'));
+        closeFilterModal();
+      }
+    });
+
+    /* ---------- BOOTSTRAP ---------- */
+    (function boot() {
+      const cfg = getFirebaseConfig();
+      if (!localStorage.getItem(FIREBASE_CFG_KEY)) {
+        saveFirebaseConfigObj(cfg);
+      }
+      initPinScreen();
+
+      if (hasFirebaseConfig(cfg) && navigator.onLine) {
+        pullFromFirebaseByInputs(cfg.databaseUrl, cfg.syncId, cfg.secretKey);
+      }
+    })();
   </script>
 </body>
 </html>
