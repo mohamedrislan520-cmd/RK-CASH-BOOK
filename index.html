@@ -5753,6 +5753,741 @@
   document.addEventListener('click', () => setTimeout(attachBulkEntryToTripleDot, 40));
   setInterval(attachBulkEntryToTripleDot, 800);
 })();
+    /* ---------- BULK ENTRY UNDER CASH BOOK TRIPLE DOT (⋮) MENU ---------- */
+(function initBookTripleDotBulkEntry() {
+  const DEFAULT_ROWS = 6;
+
+  function ensureBulkStylesV3() {
+    ['rkBulkEntryStyles', 'rkBulkEntryStylesV2', 'rkBulkEntryStylesV3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (id !== 'rkBulkEntryStylesV3' && el) el.remove();
+    });
+    if (document.getElementById('rkBulkEntryStylesV3')) return;
+
+    const style = document.createElement('style');
+    style.id = 'rkBulkEntryStylesV3';
+    style.textContent = `
+      .bulk-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .bulk-sheet-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 12px;
+        background: rgba(15,18,30,0.65);
+        margin-bottom: 12px;
+      }
+      .bulk-table {
+        width: 100%;
+        min-width: 980px;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .bulk-table th {
+        text-align: left;
+        padding: 8px 7px;
+        font-size: 11px;
+        letter-spacing: 0.2px;
+        background: rgba(124,92,255,0.2);
+        color: var(--text, #fff);
+        font-weight: 700;
+        border-bottom: 1px solid rgba(255,255,255,0.14);
+        white-space: nowrap;
+      }
+      .bulk-table td {
+        padding: 5px 6px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+      .bulk-table input,
+      .bulk-table select {
+        width: 100%;
+        min-width: 84px;
+        padding: 6px 7px;
+        border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(10,13,24,0.85);
+        color: var(--text, #fff);
+        font-size: 12px;
+      }
+      .bulk-table input.col-remark { min-width: 145px; }
+      .bulk-table input.col-entryby { min-width: 110px; }
+      .bulk-table input.col-amt { min-width: 86px; text-align: right; }
+      .bulk-bal-cell {
+        font-weight: 700;
+        text-align: right;
+        padding-right: 10px !important;
+      }
+      .bulk-bal-pos { color: #34d399; }
+      .bulk-bal-neg { color: #f87171; }
+      .bulk-del-btn {
+        background: rgba(239,68,68,0.16);
+        color: #f87171;
+        border: 1px solid rgba(239,68,68,0.3);
+        border-radius: 7px;
+        padding: 5px 8px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .bulk-paste-box {
+        width: 100%;
+        min-height: 76px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(10,13,24,0.75);
+        color: var(--text, #fff);
+        padding: 9px;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+      .bulk-summary-strip {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.1);
+        margin-bottom: 12px;
+        font-size: 12.5px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function getCurrentBookV3() {
+    if (typeof getActiveBook === 'function') {
+      const b = getActiveBook();
+      if (b) return b;
+    }
+    if (typeof state !== 'undefined' && state && state.activeBookId && typeof db !== 'undefined' && Array.isArray(db.businesses)) {
+      for (const biz of db.businesses) {
+        if (!Array.isArray(biz.books)) continue;
+        const found = biz.books.find(bk => bk.id === state.activeBookId);
+        if (found) return found;
+      }
+    }
+    if (typeof db !== 'undefined' && db && Array.isArray(db.businesses)) {
+      for (const biz of db.businesses) {
+        if (Array.isArray(biz.books) && biz.books.length) {
+          return biz.books.find(bk => String(bk.name || '').trim().toUpperCase().includes('DAY BOOK')) || biz.books[0];
+        }
+      }
+    }
+    return null;
+  }
+
+  function getBookStartBalanceV3(book) {
+    if (!book || !Array.isArray(book.entries)) return 0;
+    return book.entries.reduce((acc, e) => {
+      const amt = Math.abs(Number(e && e.amount) || 0);
+      return String(e && e.type || '').toUpperCase() === 'OUT' ? acc - amt : acc + amt;
+    }, 0);
+  }
+
+  function getCatsAndModesV3(book) {
+    const cats = new Set(['COM', 'SHOP', 'Rifkhan', 'Petrol', 'Home Meals', 'Mom', 'Dad', 'MY']);
+    const modes = new Set(['Online', 'Cash', 'UPI', 'Bank', 'Card']);
+    if (book) {
+      (book.categories || []).forEach(c => c && cats.add(String(c)));
+      (book.paymentModes || []).forEach(m => m && modes.add(String(m)));
+      (book.entries || []).forEach(e => {
+        if (e && e.category) cats.add(String(e.category));
+        if (e && e.paymentMode) modes.add(String(e.paymentMode));
+      });
+    }
+    return {
+      categories: Array.from(cats),
+      modes: Array.from(modes)
+    };
+  }
+
+  function buildRowV3(book, preset = {}) {
+    const { categories, modes } = getCatsAndModesV3(book);
+    const today = new Date().toISOString().slice(0, 10);
+    const defaultMember = (typeof db !== 'undefined' && db && db.profile && db.profile.name) || 'Mohamed Rislan';
+
+    const dateVal = preset.date || today;
+    const timeVal = preset.time || '09:00 am';
+    const remarkVal = preset.remark || '';
+    const entryByVal = preset.entryBy || defaultMember;
+    const catVal = preset.category || 'COM';
+    const modeVal = preset.mode || 'Online';
+    const cashInVal = preset.cashIn !== undefined && preset.cashIn !== '' ? preset.cashIn : '';
+    const cashOutVal = preset.cashOut !== undefined && preset.cashOut !== '' ? preset.cashOut : '';
+
+    const catOptions = [
+      ...categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}" ${c === catVal ? 'selected' : ''}>${c}</option>`),
+      `<option value="__CUSTOM__">+ New Category...</option>`
+    ].join('');
+
+    const modeOptions = [
+      ...modes.map(m => `<option value="${m.replace(/"/g, '&quot;')}" ${m === modeVal ? 'selected' : ''}>${m}</option>`),
+      `<option value="__CUSTOM__">+ New Mode...</option>`
+    ].join('');
+
+    return `
+      <tr>
+        <td><input type="date" class="b3-date" value="${dateVal}" /></td>
+        <td><input type="text" class="b3-time" value="${timeVal}" placeholder="HH:MM am/pm" /></td>
+        <td><input type="text" class="b3-remark col-remark" value="${remarkVal.replace(/"/g, '&quot;')}" placeholder="Remark" /></td>
+        <td><input type="text" class="b3-entryby col-entryby" value="${entryByVal.replace(/"/g, '&quot;')}" placeholder="Entry by" /></td>
+        <td>
+          <select class="b3-cat" onchange="window.__rkB3CustomPick(this, 'Category')">
+            ${catOptions}
+          </select>
+        </td>
+        <td>
+          <select class="b3-mode" onchange="window.__rkB3CustomPick(this, 'Mode')">
+            ${modeOptions}
+          </select>
+        </td>
+        <td><input type="number" step="0.01" min="0" class="b3-in col-amt" value="${cashInVal}" placeholder="0" oninput="window.__rkB3Recalc()" /></td>
+        <td><input type="number" step="0.01" min="0" class="b3-out col-amt" value="${cashOutVal}" placeholder="0" oninput="window.__rkB3Recalc()" /></td>
+        <td class="bulk-bal-cell b3-bal">0</td>
+        <td><button type="button" class="bulk-del-btn" onclick="window.__rkB3DelRow(this)">✕</button></td>
+      </tr>
+    `;
+  }
+
+  function ensureBulkViewV3() {
+    ensureBulkStylesV3();
+    const existing = document.getElementById('bulkEntrySheetView');
+    if (existing) existing.remove();
+
+    const container = document.querySelector('.app-shell') || document.body;
+    const view = document.createElement('div');
+    view.id = 'bulkEntrySheetView';
+    view.style.display = 'none';
+    view.innerHTML = `
+      <div class="detail-topbar">
+        <div class="detail-left">
+          <button type="button" class="icon-btn" onclick="window.__rkCloseBulkEntryView()">←</button>
+          <div class="detail-title">
+            <h1>Bulk Entry</h1>
+            <p id="bulkTargetBookLabel">Cash Book</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div class="bulk-toolbar">
+          <button type="button" class="icon-btn" onclick="window.__rkB3AddRows(1)">+ Add Row</button>
+          <button type="button" class="icon-btn" onclick="window.__rkB3AddRows(10)">+ 10 Rows</button>
+          <button type="button" class="icon-btn" onclick="window.__rkB3TogglePaste()">📋 Paste Excel Rows</button>
+          <button type="button" class="icon-btn" onclick="window.__rkB3DownloadCsv()">⬇️ CSV Template</button>
+        </div>
+
+        <div id="b3PastePanel" style="display:none; margin-bottom:12px;">
+          <textarea id="b3PasteTextarea" class="bulk-paste-box" placeholder="Paste rows in order: Date | Time | Remark | Entry by | Category | Mode | Cash In | Cash Out"></textarea>
+          <button type="button" class="icon-btn" onclick="window.__rkB3ApplyPastedRows()">Apply Pasted Rows</button>
+        </div>
+
+        <div class="bulk-sheet-wrap">
+          <table class="bulk-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Remark</th>
+                <th>Entry by</th>
+                <th>Category</th>
+                <th>Mode</th>
+                <th>Cash In</th>
+                <th>Cash Out</th>
+                <th>Balance</th>
+                <th>Del</th>
+              </tr>
+            </thead>
+            <tbody id="bulkEntryTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="bulk-summary-strip">
+          <span>Entries: <strong id="b3Count">0</strong></span>
+          <span>Cash In: <strong id="b3TotalIn">0</strong></span>
+          <span>Cash Out: <strong id="b3TotalOut">0</strong></span>
+          <span>Balance: <strong id="b3FinalBal">0</strong></span>
+        </div>
+
+        <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="window.__rkSaveBulkEntries()">
+          Save &amp; View in Cash Book
+        </button>
+      </div>
+    `;
+    container.appendChild(view);
+  }
+
+  window.__rkB3CustomPick = function (selectEl, kindLabel) {
+    if (selectEl.value !== '__CUSTOM__') return;
+    const val = (prompt(`Enter ${kindLabel} name:`) || '').trim();
+    if (!val) {
+      selectEl.selectedIndex = 0;
+      return;
+    }
+    const exists = Array.from(selectEl.options).some(o => o.value === val);
+    if (!exists) {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      selectEl.insertBefore(opt, selectEl.options[selectEl.options.length - 1]);
+    }
+    selectEl.value = val;
+  };
+
+  window.__rkB3Recalc = function () {
+    const book = getCurrentBookV3();
+    let running = getBookStartBalanceV3(book);
+    let count = 0;
+    let sumIn = 0;
+    let sumOut = 0;
+
+    document.querySelectorAll('#bulkEntryTbody tr').forEach(tr => {
+      const cIn = Math.abs(Number(tr.querySelector('.b3-in')?.value || 0));
+      const cOut = Math.abs(Number(tr.querySelector('.b3-out')?.value || 0));
+      if (cIn > 0 || cOut > 0) {
+        count += 1;
+        sumIn += cIn;
+        sumOut += cOut;
+        running = running + cIn - cOut;
+      }
+      const balTd = tr.querySelector('.b3-bal');
+      if (balTd) {
+        balTd.textContent = running.toLocaleString();
+        balTd.classList.remove('bulk-bal-pos', 'bulk-bal-neg');
+        balTd.classList.add(running < 0 ? 'bulk-bal-neg' : 'bulk-bal-pos');
+      }
+    });
+
+    const cEl = document.getElementById('b3Count');
+    const iEl = document.getElementById('b3TotalIn');
+    const oEl = document.getElementById('b3TotalOut');
+    const fEl = document.getElementById('b3FinalBal');
+    if (cEl) cEl.textContent = String(count);
+    if (iEl) iEl.textContent = sumIn.toLocaleString();
+    if (oEl) oEl.textContent = sumOut.toLocaleString();
+    if (fEl) fEl.textContent = running.toLocaleString();
+  };
+
+  window.__rkB3AddRows = function (n = 1) {
+    const book = getCurrentBookV3();
+    const tbody = document.getElementById('bulkEntryTbody');
+    if (!tbody) return;
+    let html = '';
+    for (let i = 0; i < n; i++) html += buildRowV3(book);
+    tbody.insertAdjacentHTML('beforeend', html);
+    window.__rkB3Recalc();
+  };
+
+  window.__rkB3DelRow = function (btn) {
+    const tr = btn.closest('tr');
+    if (tr) tr.remove();
+    const tbody = document.getElementById('bulkEntryTbody');
+    if (tbody && tbody.querySelectorAll('tr').length === 0) {
+      window.__rkB3AddRows(1);
+    } else {
+      window.__rkB3Recalc();
+    }
+  };
+
+  window.__rkB3TogglePaste = function () {
+    const panel = document.getElementById('b3PastePanel');
+    if (!panel) return;
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.__rkB3ApplyPastedRows = function () {
+    const ta = document.getElementById('b3PasteTextarea');
+    const book = getCurrentBookV3();
+    const tbody = document.getElementById('bulkEntryTbody');
+    if (!ta || !tbody) return;
+
+    const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+
+    const parsedHtml = lines.map(line => {
+      const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+      const cols = parts.map(p => p.trim());
+      if (/^date$/i.test(cols[0] || '')) return '';
+      return buildRowV3(book, {
+        date: cols[0] || '',
+        time: cols[1] || '09:00 am',
+        remark: cols[2] || '',
+        entryBy: cols[3] || '',
+        category: cols[4] || 'COM',
+        mode: cols[5] || 'Online',
+        cashIn: cols[6] || '',
+        cashOut: cols[7] || ''
+      });
+    }).join('');
+
+    if (parsedHtml) {
+      tbody.innerHTML = parsedHtml;
+      window.__rkB3Recalc();
+      ta.value = '';
+      document.getElementById('b3PastePanel').style.display = 'none';
+    }
+  };
+
+  window.__rkB3DownloadCsv = function () {
+    const csv = [
+      'Date,Time,Remark,Entry by,Category,Mode,Cash In,Cash Out',
+      '2026-12-26,09:00 am,Rifkhn am,Mohamed Rislan,COM,Online,,55000',
+      '2026-12-26,09:15 am,Shop cash in,Mohamed Rislan,SHOP,Cash,25000,'
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'RK_CashBook_Excel_Order_Template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  function closeBookMorePopup() {
+    if (typeof closeMoreMenu === 'function') {
+      try { closeMoreMenu(); } catch (_) {}
+    }
+    document.querySelectorAll('.more-menu-popover, .more-dropdown, .book-more-menu, [id*="moreMenu"], [class*="more-menu"]').forEach(el => {
+      if (el && el.id !== 'rkBulkEntryMenuCard') {
+        el.classList.remove('show', 'open', 'active');
+        if (el.style && (el.style.display === 'block' || el.style.display === 'flex')) {
+          el.style.display = 'none';
+        }
+      }
+    });
+  }
+
+  window.__rkSaveBulkEntries = function () {
+    const book = getCurrentBookV3();
+    if (!book) {
+      if (typeof showToast === 'function') showToast('Open a Cash Book first');
+      return;
+    }
+    book.entries = Array.isArray(book.entries) ? book.entries : [];
+    const baseTs = Date.now();
+    let added = 0;
+
+    document.querySelectorAll('#bulkEntryTbody tr').forEach((tr, idx) => {
+      const date = (tr.querySelector('.b3-date')?.value || '').trim() || new Date().toISOString().slice(0, 10);
+      const timeLabel = (tr.querySelector('.b3-time')?.value || '').trim() || '09:00 am';
+      const remark = (tr.querySelector('.b3-remark')?.value || '').trim();
+      const member = (tr.querySelector('.b3-entryby')?.value || '').trim() || ((typeof db !== 'undefined' && db.profile && db.profile.name) || 'Mohamed Rislan');
+      let category = (tr.querySelector('.b3-cat')?.value || '').trim();
+      let paymentMode = (tr.querySelector('.b3-mode')?.value || '').trim();
+      const cashIn = Math.abs(Number(tr.querySelector('.b3-in')?.value || 0));
+      const cashOut = Math.abs(Number(tr.querySelector('.b3-out')?.value || 0));
+
+      if (category === '__CUSTOM__') category = '';
+      if (paymentMode === '__CUSTOM__') paymentMode = 'Online';
+
+      if (category && Array.isArray(book.categories) && !book.categories.includes(category)) {
+        book.categories.push(category);
+      }
+      if (paymentMode && Array.isArray(book.paymentModes) && !book.paymentModes.includes(paymentMode)) {
+        book.paymentModes.push(paymentMode);
+      }
+
+      if (cashIn > 0) {
+        book.entries.push({
+          id: `b3_${baseTs}_${idx}_in_${added}`,
+          createdSeq: baseTs + added,
+          type: 'IN',
+          amount: cashIn,
+          date,
+          timeLabel,
+          category,
+          paymentMode,
+          contact: '',
+          customValues: {},
+          attachmentName: '',
+          member,
+          remark
+        });
+        added += 1;
+      }
+
+      if (cashOut > 0) {
+        book.entries.push({
+          id: `b3_${baseTs}_${idx}_out_${added}`,
+          createdSeq: baseTs + added,
+          type: 'OUT',
+          amount: cashOut,
+          date,
+          timeLabel,
+          category,
+          paymentMode,
+          contact: '',
+          customValues: {},
+          attachmentName: '',
+          member,
+          remark
+        });
+        added += 1;
+      }
+    });
+
+    if (added === 0) {
+      if (typeof showToast === 'function') showToast('Enter Cash In or Cash Out amount');
+      return;
+    }
+
+    book.updatedAt = new Date().toISOString().slice(0, 10);
+    if (typeof state !== 'undefined' && state && book.id) {
+      state.activeBookId = book.id;
+      if (state.filters) {
+        state.filters.type = 'ALL';
+        state.filters.category = 'ALL';
+        state.filters.paymentMode = 'ALL';
+        state.filters.member = 'ALL';
+        state.filters.contact = 'ALL';
+        state.filters.period = 'ALL';
+        state.filters.month = '';
+        state.filters.dateFrom = '';
+        state.filters.dateTo = '';
+        state.filters.search = '';
+      }
+    }
+
+    if (typeof logBookActivity === 'function') {
+      logBookActivity(book, `Added ${added} entries via Bulk Entry`);
+    }
+    if (typeof saveData === 'function') saveData(true);
+    else if (typeof saveDB === 'function') saveDB();
+
+    const bulkView = document.getElementById('bulkEntrySheetView');
+    if (bulkView) bulkView.style.display = 'none';
+
+    if (typeof openBookDetail === 'function' && book.id) {
+      openBookDetail(book.id);
+    }
+    if (typeof renderEntries === 'function') renderEntries();
+    if (typeof renderBooks === 'function') renderBooks();
+    if (typeof showToast === 'function') showToast(`${added} entries added to ${book.name || 'Cash Book'}`);
+  };
+
+  window.__rkOpenBulkEntryView = function () {
+    closeBookMorePopup();
+    ensureBulkViewV3();
+
+    const book = getCurrentBookV3();
+    if (typeof state !== 'undefined' && state && book && book.id) {
+      state.activeBookId = book.id;
+    }
+
+    if (typeof hideAllMainViews === 'function') hideAllMainViews();
+    document.querySelectorAll('#bookDetailView, #bookSettingsView, #entryFieldSettingsView, #dataBackupView, #reportView, #settingsView, #booksHomeView, #booksListView').forEach(el => {
+      if (el) el.style.display = 'none';
+    });
+
+    const bulkView = document.getElementById('bulkEntrySheetView');
+    if (bulkView) bulkView.style.display = 'block';
+
+    const label = document.getElementById('bulkTargetBookLabel');
+    if (label && book) {
+      label.textContent = `Cash Book: ${book.name || 'DAY BOOK'}`;
+    }
+
+    const tbody = document.getElementById('bulkEntryTbody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      for (let i = 0; i < DEFAULT_ROWS; i++) {
+        tbody.insertAdjacentHTML('beforeend', buildRowV3(book));
+      }
+    }
+    window.__rkB3Recalc();
+  };
+
+  window.__rkCloseBulkEntryView = function () {
+    const bulkView = document.getElementById('bulkEntrySheetView');
+    if (bulkView) bulkView.style.display = 'none';
+    const book = getCurrentBookV3();
+    if (typeof openBookDetail === 'function' && book && book.id) {
+      openBookDetail(book.id);
+    } else if (typeof renderEntries === 'function') {
+      const detail = document.getElementById('bookDetailView');
+      if (detail) detail.style.display = 'block';
+      renderEntries();
+    }
+  };
+
+  function injectBulkEntryUnderTripleDot() {
+    const bookDetail = document.getElementById('bookDetailView');
+    if (!bookDetail) return;
+
+    const candidates = Array.from(bookDetail.querySelectorAll('div, ul, nav, menu')).filter(el => {
+      if (el.id === 'bulkEntrySheetView') return false;
+      const txt = (el.textContent || '').trim();
+      const hasBookActions = /settings|report|activity|backup|field/i.test(txt);
+      const isSmallMenu = el.querySelectorAll('button, a, .menu-row-card, .menu-item, .more-item').length >= 1 &&
+                          el.querySelectorAll('button, a, .menu-row-card, .menu-item, .more-item').length <= 12;
+      return hasBookActions && isSmallMenu && el !== bookDetail;
+    });
+
+    const menuBox = candidates.find(el => {
+      const style = window.getComputedStyle(el);
+      return style.position === 'fixed' || style.position === 'absolute' || el.className.toLowerCase().includes('more');
+    }) || candidates[0];
+
+    if (!menuBox || document.getElementById('rkBulkEntryTripleDotItem')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'rkBulkEntryTripleDotItem';
+    btn.className = 'menu-item more-item';
+    btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
+    btn.innerHTML = '<span>📊</span><span>Bulk Entry</span>';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      window.__rkOpenBulkEntryView();
+    };
+
+    menuBox.appendChild(btn);
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(injectBulkEntryUnderTripleDot, 40);
+  });
+  setInterval(injectBulkEntryUnderTripleDot, 800);
+})();
+    /* ---------- REQUIRE APP UNLOCK PIN BEFORE DELETING ALL ENTRIES ---------- */
+(function initPinProtectedDeleteAllEntries() {
+  function getStoredAppPin() {
+    const candidates = [];
+    try {
+      if (typeof db !== 'undefined' && db) {
+        if (db.pin) candidates.push(String(db.pin));
+        if (db.passcode) candidates.push(String(db.passcode));
+        if (db.appPin) candidates.push(String(db.appPin));
+        if (db.security && db.security.pin) candidates.push(String(db.security.pin));
+        if (db.settings && db.settings.pin) candidates.push(String(db.settings.pin));
+        if (db.profile && db.profile.pin) candidates.push(String(db.profile.pin));
+      }
+    } catch (_) {}
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/pin|passcode/i.test(k)) {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const clean = raw.replace(/^"+|"+$/g, '').trim();
+            if (/^\d{4,8}$/.test(clean)) {
+              candidates.push(clean);
+            } else {
+              try {
+                const parsed = JSON.parse(raw);
+                const found = parsed && (parsed.pin || parsed.passcode || (parsed.security && parsed.security.pin));
+                if (found) candidates.push(String(found));
+              } catch (_) {}
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    return candidates.find(v => v && v.trim().length > 0) || '';
+  }
+
+  function verifyPinForDeleteAll() {
+    const expectedPin = getStoredAppPin();
+    const entered = prompt(
+      expectedPin
+        ? 'Enter your App Lock PIN to DELETE ALL ENTRIES:'
+        : 'Enter App Lock PIN to confirm DELETE ALL ENTRIES:'
+    );
+    if (entered === null) {
+      if (typeof showToast === 'function') showToast('Delete cancelled');
+      return false;
+    }
+    const cleanEntered = String(entered).trim();
+    if (!cleanEntered) {
+      if (typeof showToast === 'function') showToast('PIN is required to delete all entries');
+      return false;
+    }
+    if (expectedPin && cleanEntered !== expectedPin) {
+      if (typeof showToast === 'function') showToast('Incorrect PIN! Delete cancelled');
+      alert('Incorrect PIN! All entries are safe.');
+      return false;
+    }
+    return true;
+  }
+
+  function wrapGlobalDeleteFunctions() {
+    const fnNames = [
+      'deleteAllEntries',
+      'clearAllEntries',
+      'confirmDeleteAllEntries',
+      'deleteBookEntries',
+      'removeAllEntries'
+    ];
+    fnNames.forEach(name => {
+      const orig = window[name];
+      if (typeof orig === 'function' && !orig.__rkPinProtected) {
+        const wrapped = function (...args) {
+          if (!verifyPinForDeleteAll()) return false;
+          return orig.apply(this, args);
+        };
+        wrapped.__rkPinProtected = true;
+        window[name] = wrapped;
+      }
+    });
+  }
+
+  function interceptDeleteAllClicks(event) {
+    const target = event.target.closest('button, a, .menu-item, .more-item, .menu-row-card, [onclick]');
+    if (!target) return;
+
+    const onclickAttr = String(target.getAttribute('onclick') || '');
+    const labelText = String(target.textContent || '').trim();
+    const matchesDeleteAll =
+      /delete\s*all\s*entr/i.test(labelText) ||
+      /clear\s*all\s*entr/i.test(labelText) ||
+      /deleteAllEntries|clearAllEntries|deleteBookEntries/i.test(onclickAttr);
+
+    if (!matchesDeleteAll || target.dataset.rkPinBypass === '1') return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === 'function') {
+      event.stopImmediatePropagation();
+    }
+
+    if (!verifyPinForDeleteAll()) return;
+
+    target.dataset.rkPinBypass = '1';
+    setTimeout(() => {
+      try {
+        if (onclickAttr) {
+          const fnMatch = onclickAttr.match(/([a-zA-Z0-9_$]+)\s*\(/);
+          if (fnMatch && typeof window[fnMatch[1]] === 'function') {
+            window[fnMatch[1]]();
+          } else {
+            target.click();
+          }
+        } else {
+          target.click();
+        }
+      } finally {
+        delete target.dataset.rkPinBypass;
+      }
+    }, 10);
+  }
+
+  document.addEventListener('click', interceptDeleteAllClicks, true);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapGlobalDeleteFunctions);
+  } else {
+    wrapGlobalDeleteFunctions();
+  }
+  setTimeout(wrapGlobalDeleteFunctions, 500);
+})();
   </script>
 </body>
 </html>
