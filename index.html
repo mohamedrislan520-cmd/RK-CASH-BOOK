@@ -1362,6 +1362,74 @@
       display: grid;
       gap: 10px;
     }
+        /* ATTACHMENT & PDF PREVIEW MODALS */
+    .preview-modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .att-preview-stage {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+      padding: 8px;
+    }
+    .att-preview-stage img {
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+    .att-preview-stage iframe {
+      width: 100%;
+      height: 60vh;
+      border: none;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .pdf-paper-preview {
+      background: #ffffff;
+      color: #181421;
+      border: 1px solid #d8d1e8;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    .pdf-paper-preview h3 { font-size: 16px; font-weight: 800; color: #181421; margin-bottom: 4px; }
+    .pdf-paper-preview .pdf-sub { font-size: 12px; color: #5d5570; margin-bottom: 12px; }
+    .pdf-sum-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pdf-sum-box {
+      background: #f4f2f8;
+      border: 1px solid #e2dcf0;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .pdf-sum-box small { display: block; font-size: 11px; color: #5d5570; margin-bottom: 2px; }
+    .pdf-sum-box strong { font-size: 13.5px; color: #181421; }
+    .pdf-table-wrap { overflow-x: auto; border: 1px solid #e2dcf0; border-radius: 12px; }
+    .pdf-table { width: 100%; border-collapse: collapse; font-size: 11.5px; color: #181421; }
+    .pdf-table th, .pdf-table td { border-bottom: 1px solid #ece8f5; padding: 8px 7px; text-align: left; }
+    .pdf-table th { background: #f4f2f8; font-weight: 700; color: #362e49; }
+    .attach-chip.clickable { cursor: pointer; border: 1px solid rgba(124, 92, 255, 0.35); }
+    .attach-chip.clickable:hover { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
@@ -2550,7 +2618,35 @@
       </div>
     </div>
   </div>
+  <!-- PHOTO / PDF ATTACHMENT PREVIEW MODAL -->
+  <div class="overlay" id="attachmentPreviewModal" onclick="if(event.target===this) closeModal('attachmentPreviewModal')">
+    <div class="preview-modal-card">
+      <div class="modal-head">
+        <h3 id="attPreviewTitle" style="word-break:break-all;">Attachment Preview</h3>
+        <button class="icon-btn" onclick="closeModal('attachmentPreviewModal')">✕</button>
+      </div>
+      <div class="att-preview-stage" id="attPreviewStage"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <a id="attDownloadLink" class="btn-outline-accent" style="text-align:center; text-decoration:none;" download>⬇ Download</a>
+        <button type="button" class="btn-primary" onclick="closeModal('attachmentPreviewModal')">Close</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- ROUNDED-BORDER PDF REPORT PREVIEW MODAL -->
+  <div class="overlay" id="pdfPreviewModal" onclick="if(event.target===this) closeModal('pdfPreviewModal')">
+    <div class="preview-modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <h3>📄 PDF Report Preview</h3>
+        <button class="icon-btn" onclick="closeModal('pdfPreviewModal')">✕</button>
+      </div>
+      <div id="pdfPreviewPaperWrap"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+        <button type="button" class="btn-outline-accent" onclick="closeModal('pdfPreviewModal')">Close</button>
+        <button type="button" class="btn-primary" onclick="printPdfFromPreview()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
   <script>
     /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
@@ -5149,6 +5245,182 @@
         pullFromFirebaseByInputs(cfg.databaseUrl, cfg.syncId, cfg.secretKey);
       }
     })();
+        /* ---------- ATTACHMENT PREVIEW & DATA STORAGE ---------- */
+    let pendingAttachmentData = '';
+    let pendingAttachmentType = '';
+
+    function handleAttachmentSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      pendingAttachment = file.name;
+      pendingAttachmentType = file.type || '';
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAttachmentData = String(reader.result || '');
+        const targetBox = currentSubView === 'EDIT_ENTRY'
+          ? document.getElementById('editAttachedPreviewBox')
+          : document.getElementById('attachedPreviewBox');
+        targetBox.textContent = `📎 Attached: ${file.name} (Tap to preview)`;
+        targetBox.className = 'attach-chip clickable';
+        targetBox.style.display = 'inline-block';
+        targetBox.onclick = () => openAttachmentPreviewModal(pendingAttachment, pendingAttachmentData, pendingAttachmentType);
+        showToast('File attached');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openAttachmentPreviewModal(name, dataUrl, mimeType) {
+      document.getElementById('attPreviewTitle').textContent = name || 'Attachment Preview';
+      const stage = document.getElementById('attPreviewStage');
+      const dl = document.getElementById('attDownloadLink');
+
+      if (!dataUrl) {
+        stage.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:18px;">Preview not available for this older entry.<br/>Attach again to enable full preview.</div>`;
+        dl.style.display = 'none';
+      } else {
+        dl.style.display = 'inline-block';
+        dl.href = dataUrl;
+        dl.download = name || 'attachment';
+        const isPdf = (mimeType && mimeType.includes('pdf')) || String(name || '').toLowerCase().endsWith('.pdf') || dataUrl.startsWith('data:application/pdf');
+        if (isPdf) {
+          stage.innerHTML = `<iframe src="${dataUrl}" title="PDF Preview"></iframe>`;
+        } else {
+          stage.innerHTML = `<img src="${dataUrl}" alt="${escapeAttr(name || 'Attachment')}" />`;
+        }
+      }
+      document.getElementById('attachmentPreviewModal').classList.add('open');
+    }
+
+    function previewEntryAttachment(entryId) {
+      const entry = getEntryById(entryId);
+      if (!entry) return;
+      openAttachmentPreviewModal(entry.attachmentName, entry.attachmentData || '', entry.attachmentType || '');
+    }
+
+    /* Override Save / Update so attachmentData & attachmentType are saved */
+    const _origSaveEntry = saveEntryFromScreen;
+    saveEntryFromScreen = function(andAddNew) {
+      const book = getActiveBook();
+      const beforeCount = book ? (book.entries || []).length : 0;
+      _origSaveEntry(andAddNew);
+      if (book && (book.entries || []).length > beforeCount) {
+        const lastEntry = book.entries[book.entries.length - 1];
+        if (pendingAttachment) {
+          lastEntry.attachmentData = pendingAttachmentData || '';
+          lastEntry.attachmentType = pendingAttachmentType || '';
+          saveDB();
+        }
+      }
+      if (andAddNew) { pendingAttachmentData = ''; pendingAttachmentType = ''; }
+    };
+
+    const _origUpdateEntry = updateViewingEntry;
+    updateViewingEntry = function() {
+      _origUpdateEntry();
+      const entry = getEntryById(viewingEntryId);
+      if (entry && pendingAttachment) {
+        entry.attachmentData = pendingAttachmentData || entry.attachmentData || '';
+        entry.attachmentType = pendingAttachmentType || entry.attachmentType || '';
+        saveDB();
+      }
+    };
+
+    /* Make attach-chip clickable in Ledger & Entry Details */
+    const _origRenderEntries = renderEntries;
+    renderEntries = function() {
+      _origRenderEntries();
+      const book = getActiveBook();
+      if (!book) return;
+      document.querySelectorAll('#entriesContainer .entry-card').forEach(card => {
+        const oc = card.getAttribute('onclick') || '';
+        const m = oc.match(/openEntryDetailsView\('([^']+)'\)/);
+        const chip = card.querySelector('.attach-chip');
+        if (m && chip) {
+          chip.classList.add('clickable');
+          chip.title = 'Tap to preview attachment';
+          chip.onclick = (ev) => { ev.stopPropagation(); previewEntryAttachment(m[1]); };
+        }
+      });
+    };
+
+    const _origOpenEntryDetails = openEntryDetailsView;
+    openEntryDetailsView = function(entryId) {
+      _origOpenEntryDetails(entryId);
+      const attBox = document.getElementById('edAttachBox');
+      if (attBox && attBox.style.display !== 'none') {
+        attBox.classList.add('clickable');
+        attBox.textContent = attBox.textContent + ' (Tap to preview)';
+        attBox.onclick = () => previewEntryAttachment(entryId);
+      }
+    };
+
+    /* ---------- ROUNDED-BORDER PDF REPORT PREVIEW MODAL ---------- */
+    function generatePdfReport() {
+      const book = getActiveBook();
+      const biz = getActiveBusiness();
+      const rows = getFilteredReportRows();
+      if (!book) return;
+
+      let totalIn = 0, totalOut = 0, attachCount = 0;
+      rows.forEach(r => {
+        if (r.type === 'IN') totalIn += Number(r.amount) || 0;
+        else totalOut += Number(r.amount) || 0;
+        if (r.attachmentName) attachCount++;
+      });
+
+      const wrap = document.getElementById('pdfPreviewPaperWrap');
+      wrap.innerHTML = `
+        <div class="pdf-paper-preview">
+          <h3>${escapeHTML(biz.name)} — ${escapeHTML(book.name)}</h3>
+          <div class="pdf-sub">Generated on ${formatDateShortMonth(todayISO())} · ${rows.length} Entries · ${attachCount} Attachments</div>
+          <div class="pdf-sum-grid">
+            <div class="pdf-sum-box"><small>Total In (+)</small><strong style="color:#16a34a;">${formatNum(totalIn)}</strong></div>
+            <div class="pdf-sum-box"><small>Total Out (-)</small><strong style="color:#ef4444;">${formatNum(totalOut)}</strong></div>
+            <div class="pdf-sum-box"><small>Net Balance</small><strong>${formatNum(totalIn - totalOut)}</strong></div>
+          </div>
+          <div class="pdf-table-wrap">
+            <table class="pdf-table">
+              <thead>
+                <tr><th>Date</th><th>Type</th><th>Remark</th><th>Category</th><th>Mode</th><th>Amount</th><th>Balance</th></tr>
+              </thead>
+              <tbody>
+                ${rows.length ? rows.map(r => `
+                  <tr>
+                    <td>${escapeHTML(r.date)}</td>
+                    <td style="color:${r.type === 'IN' ? '#16a34a' : '#ef4444'}; font-weight:700;">${r.type}</td>
+                    <td>${escapeHTML(r.remark || '-')}${r.attachmentName ? `<br/><span style="font-size:10px;color:#6343e6;">📎 ${escapeHTML(r.attachmentName)}</span>` : ''}</td>
+                    <td>${escapeHTML(r.category || '-')}</td>
+                    <td>${escapeHTML(r.paymentMode || '-')}</td>
+                    <td style="font-weight:700;">${formatNum(r.amount)}</td>
+                    <td>${formatNum(r.runningBalance)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="7" style="text-align:center;color:#5d5570;padding:16px;">No matching entries</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      document.getElementById('pdfPreviewModal').classList.add('open');
+    }
+
+    function printPdfFromPreview() {
+      const book = getActiveBook();
+      const content = document.getElementById('pdfPreviewPaperWrap').innerHTML;
+      const win = window.open('', '_blank');
+      if (!win) return showToast('Allow popups to print/save PDF');
+      win.document.write(`<!DOCTYPE html><html><head><title>${escapeHTML(book ? book.name : 'CashBook')} Report</title><style>
+        body{font-family:Arial,sans-serif;padding:16px;color:#181421}
+        .pdf-paper-preview{border:1px solid #d8d1e8;border-radius:16px;padding:18px}
+        .pdf-sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+        .pdf-sum-box{background:#f4f2f8;border:1px solid #e2dcf0;border-radius:10px;padding:8px;text-align:center}
+        .pdf-table-wrap{border:1px solid #e2dcf0;border-radius:10px;overflow:hidden}
+        .pdf-table{width:100%;border-collapse:collapse;font-size:12px}
+        .pdf-table th,.pdf-table td{border-bottom:1px solid #ece8f5;padding:7px;text-align:left}
+        .pdf-table th{background:#f4f2f8}
+      </style></head><body>${content}<script>window.print();<\/script></body></html>`);
+      win.document.close();
+    }
   </script>
 </body>
 </html>
