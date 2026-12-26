@@ -6342,7 +6342,7 @@
     btn.id = 'rkBulkEntryTripleDotItem';
     btn.className = 'menu-item more-item';
     btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
-    btn.innerHTML = '<span>📊</span><span>Bulk Entry</span>';
+    btn.innerHTML = '<span>📥</span><span>Bulk Entry Excel</span>';
     btn.onclick = (e) => {
       e.stopPropagation();
       window.__rkOpenBulkEntryView();
@@ -6487,6 +6487,339 @@
     wrapGlobalDeleteFunctions();
   }
   setTimeout(wrapGlobalDeleteFunctions, 500);
+})();
+    /* ---------- TRIPLE DOT (⋮) -> SELECT (MULTI-SELECT DELETE / COPY / MOVE / PASTE) ---------- */
+(function initTripleDotMultiSelectActions() {
+  let selectModeActive = false;
+  let selectedEntryIds = new Set();
+  let clipboardEntries = [];
+
+  function ensureSelectStyles() {
+    if (document.getElementById('rkMultiSelectStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'rkMultiSelectStyles';
+    style.textContent = `
+      .rk-sel-bar {
+        position: sticky;
+        bottom: 10px;
+        z-index: 95;
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        margin-top: 12px;
+        border-radius: 14px;
+        background: rgba(18, 22, 38, 0.96);
+        border: 1px solid rgba(124, 92, 255, 0.55);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      }
+      .rk-sel-bar.show { display: flex; }
+      .rk-sel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .rk-sel-btn {
+        padding: 7px 11px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .rk-sel-btn.danger {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: rgba(239, 68, 68, 0.45);
+        color: #fca5a5;
+      }
+      .rk-sel-btn.primary {
+        background: var(--accent, #7c5cff);
+        border-color: transparent;
+        color: #fff;
+      }
+      .rk-row-chk {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent, #7c5cff);
+        cursor: pointer;
+        margin-right: 8px;
+        flex-shrink: 0;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function getActiveBookAndBusiness() {
+    if (typeof db === 'undefined' || !db || !Array.isArray(db.businesses)) return { book: null, biz: null, allBooks: [] };
+    const allBooks = [];
+    for (const biz of db.businesses) {
+      if (!Array.isArray(biz.books)) continue;
+      for (const bk of biz.books) {
+        allBooks.push({ book: bk, biz });
+      }
+    }
+
+    let currentBook = (typeof getActiveBook === 'function') ? getActiveBook() : null;
+    if (!currentBook && typeof state !== 'undefined' && state && state.activeBookId) {
+      const found = allBooks.find(item => item.book && item.book.id === state.activeBookId);
+      if (found) currentBook = found.book;
+    }
+    if (!currentBook && allBooks.length) {
+      currentBook = allBooks[0].book;
+    }
+    const match = allBooks.find(item => item.book === currentBook) || allBooks[0] || { book: null, biz: null };
+    return { book: match.book, biz: match.biz, allBooks };
+  }
+
+  function persistAndRefresh(targetBook) {
+    if (typeof saveData === 'function') saveData(true);
+    else if (typeof saveDB === 'function') saveDB();
+
+    if (typeof state !== 'undefined' && state && targetBook && targetBook.id) {
+      state.activeBookId = targetBook.id;
+    }
+    if (typeof renderEntries === 'function') renderEntries();
+    if (typeof renderBooks === 'function') renderBooks();
+    decorateEntryRowsWithCheckboxes();
+    updateSelectionBar();
+  }
+
+  function chooseDestinationBook(allBooks, currentBookId, titleText) {
+    const options = allBooks.filter(item => item.book && item.book.id !== currentBookId);
+    if (!options.length) {
+      if (typeof showToast === 'function') showToast('No other Cash Book available');
+      return null;
+    }
+    const listStr = options
+      .map((item, i) => `${i + 1}. ${item.book.name || 'Book'} (${item.biz && item.biz.name ? item.biz.name : 'Business'})`)
+      .join('\n');
+    const pick = prompt(`${titleText}\nEnter book number:\n${listStr}`);
+    if (!pick) return null;
+    const idx = parseInt(String(pick).trim(), 10) - 1;
+    if (isNaN(idx) || idx < 0 || idx >= options.length) {
+      if (typeof showToast === 'function') showToast('Invalid book number');
+      return null;
+    }
+    return options[idx].book;
+  }
+
+  function cloneEntriesForTarget(entries, destBook) {
+    const baseTs = Date.now();
+    return entries.map((e, i) => {
+      if (e.category && Array.isArray(destBook.categories) && !destBook.categories.includes(e.category)) {
+        destBook.categories.push(e.category);
+      }
+      if (e.paymentMode && Array.isArray(destBook.paymentModes) && !destBook.paymentModes.includes(e.paymentMode)) {
+        destBook.paymentModes.push(e.paymentMode);
+      }
+      return Object.assign({}, e, {
+        id: `sel_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        createdSeq: baseTs + i
+      });
+    });
+  }
+
+  function ensureSelectionBar() {
+    ensureSelectStyles();
+    const detailView = document.getElementById('bookDetailView');
+    if (!detailView) return null;
+    let bar = document.getElementById('rkMultiSelectBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'rkMultiSelectBar';
+      bar.className = 'rk-sel-bar';
+      bar.innerHTML = `
+        <strong id="rkSelCountLabel" style="font-size:12.5px;">0 selected</strong>
+        <div class="rk-sel-actions">
+          <button type="button" class="rk-sel-btn" onclick="window.__rkSelSelectAll()">All</button>
+          <button type="button" class="rk-sel-btn" onclick="window.__rkSelCopy()">Copy</button>
+          <button type="button" class="rk-sel-btn" onclick="window.__rkSelMove()">Move</button>
+          <button type="button" class="rk-sel-btn primary" onclick="window.__rkSelPaste()">Paste</button>
+          <button type="button" class="rk-sel-btn danger" onclick="window.__rkSelDelete()">Delete</button>
+          <button type="button" class="rk-sel-btn" onclick="window.__rkSelExit()">Done</button>
+        </div>
+      `;
+      detailView.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function updateSelectionBar() {
+    const bar = ensureSelectionBar();
+    if (!bar) return;
+    const pasteBtn = bar.querySelector('button[onclick*="rkSelPaste"]');
+    if (pasteBtn) {
+      pasteBtn.style.display = clipboardEntries.length > 0 ? 'inline-block' : 'none';
+    }
+    const label = document.getElementById('rkSelCountLabel');
+    if (label) {
+      const clipNote = clipboardEntries.length ? ` | Copied: ${clipboardEntries.length}` : '';
+      label.textContent = `${selectedEntryIds.size} selected${clipNote}`;
+    }
+    bar.classList.toggle('show', selectModeActive || clipboardEntries.length > 0);
+  }
+
+  function decorateEntryRowsWithCheckboxes() {
+    const detailView = document.getElementById('bookDetailView');
+    if (!detailView) return;
+    const { book } = getActiveBookAndBusiness();
+    const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
+
+    const rows = Array.from(detailView.querySelectorAll('[data-entry-id], .entry-item, .entry-card, .tx-row'));
+    rows.forEach((row, idx) => {
+      const existingChk = row.querySelector('.rk-row-chk');
+      if (!selectModeActive) {
+        if (existingChk) existingChk.remove();
+        return;
+      }
+      const entryId = row.getAttribute('data-entry-id') || (entries[idx] && entries[idx].id) || `idx_${idx}`;
+      row.setAttribute('data-rk-entry-key', entryId);
+
+      if (!existingChk) {
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'rk-row-chk';
+        chk.checked = selectedEntryIds.has(entryId);
+        chk.addEventListener('click', e => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          if (chk.checked) selectedEntryIds.add(entryId);
+          else selectedEntryIds.delete(entryId);
+          updateSelectionBar();
+        });
+        row.prepend(chk);
+      } else {
+        existingChk.checked = selectedEntryIds.has(entryId);
+      }
+    });
+  }
+
+  window.__rkSelToggleMode = function () {
+    if (typeof closeMoreMenu === 'function') {
+      try { closeMoreMenu(); } catch (_) {}
+    }
+    selectModeActive = !selectModeActive;
+    if (!selectModeActive) selectedEntryIds.clear();
+    decorateEntryRowsWithCheckboxes();
+    updateSelectionBar();
+  };
+
+  window.__rkSelExit = function () {
+    selectModeActive = false;
+    selectedEntryIds.clear();
+    decorateEntryRowsWithCheckboxes();
+    updateSelectionBar();
+  };
+
+  window.__rkSelSelectAll = function () {
+    const detailView = document.getElementById('bookDetailView');
+    if (!detailView) return;
+    const keys = Array.from(detailView.querySelectorAll('[data-rk-entry-key]')).map(el => el.getAttribute('data-rk-entry-key'));
+    if (selectedEntryIds.size === keys.length && keys.length > 0) {
+      selectedEntryIds.clear();
+    } else {
+      keys.forEach(k => selectedEntryIds.add(k));
+    }
+    decorateEntryRowsWithCheckboxes();
+    updateSelectionBar();
+  };
+
+  window.__rkSelDelete = function () {
+    if (!selectedEntryIds.size) return;
+    const { book } = getActiveBookAndBusiness();
+    if (!book || !Array.isArray(book.entries)) return;
+    if (!confirm(`Delete ${selectedEntryIds.size} selected entries?`)) return;
+
+    book.entries = book.entries.filter((e, idx) => {
+      const key = e.id || `idx_${idx}`;
+      return !selectedEntryIds.has(key);
+    });
+    selectedEntryIds.clear();
+    persistAndRefresh(book);
+    if (typeof showToast === 'function') showToast('Selected entries deleted');
+  };
+
+  window.__rkSelCopy = function () {
+    if (!selectedEntryIds.size) return;
+    const { book } = getActiveBookAndBusiness();
+    if (!book || !Array.isArray(book.entries)) return;
+
+    clipboardEntries = book.entries.filter((e, idx) => {
+      const key = e.id || `idx_${idx}`;
+      return selectedEntryIds.has(key);
+    }).map(e => Object.assign({}, e));
+
+    updateSelectionBar();
+    if (typeof showToast === 'function') showToast(`${clipboardEntries.length} entries copied. Open target book & tap Paste.`);
+  };
+
+  window.__rkSelMove = function () {
+    if (!selectedEntryIds.size) return;
+    const { book, allBooks } = getActiveBookAndBusiness();
+    if (!book || !Array.isArray(book.entries)) return;
+
+    const destBook = chooseDestinationBook(allBooks, book.id, `Move ${selectedEntryIds.size} selected entries to:`);
+    if (!destBook) return;
+    destBook.entries = Array.isArray(destBook.entries) ? destBook.entries : [];
+
+    const moving = book.entries.filter((e, idx) => selectedEntryIds.has(e.id || `idx_${idx}`));
+    book.entries = book.entries.filter((e, idx) => !selectedEntryIds.has(e.id || `idx_${idx}`));
+    destBook.entries.push(...cloneEntriesForTarget(moving, destBook));
+
+    selectedEntryIds.clear();
+    persistAndRefresh(book);
+    if (typeof showToast === 'function') showToast(`${moving.length} entries moved to ${destBook.name}`);
+  };
+
+  window.__rkSelPaste = function () {
+    if (!clipboardEntries.length) return;
+    const { book } = getActiveBookAndBusiness();
+    if (!book) return;
+    book.entries = Array.isArray(book.entries) ? book.entries : [];
+    book.entries.push(...cloneEntriesForTarget(clipboardEntries, book));
+    persistAndRefresh(book);
+    if (typeof showToast === 'function') showToast(`${clipboardEntries.length} entries pasted into ${book.name}`);
+  };
+
+  function injectSelectOptionIntoTripleDot() {
+    const detailView = document.getElementById('bookDetailView');
+    if (!detailView || document.getElementById('rkTripleDotSelectBtn')) return;
+
+    const popups = Array.from(detailView.querySelectorAll('div, ul, nav, menu')).filter(el => {
+      if (el.id === 'rkMultiSelectBar' || el === detailView) return false;
+      const items = el.querySelectorAll('button, a, .menu-item, .more-item, .menu-row-card');
+      return items.length >= 1 && items.length <= 12 && /settings|report|activity|backup|field|bulk/i.test(el.textContent || '');
+    });
+
+    const menuBox = popups.find(el => {
+      const pos = window.getComputedStyle(el).position;
+      return pos === 'fixed' || pos === 'absolute' || el.className.toLowerCase().includes('more');
+    }) || popups[0];
+
+    if (!menuBox) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'rkTripleDotSelectBtn';
+    btn.className = 'menu-item more-item';
+    btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
+    btn.innerHTML = '<span>☑️</span><span>Select</span>';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      window.__rkSelToggleMode();
+    };
+    menuBox.appendChild(btn);
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(() => {
+      injectSelectOptionIntoTripleDot();
+      decorateEntryRowsWithCheckboxes();
+    }, 50);
+  });
+  setInterval(() => {
+    injectSelectOptionIntoTripleDot();
+    decorateEntryRowsWithCheckboxes();
+  }, 900);
 })();
   </script>
 </body>
