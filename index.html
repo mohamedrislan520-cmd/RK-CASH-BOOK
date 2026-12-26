@@ -16,7 +16,7 @@
       --border: #322b40;
       --text: #f5f3f7;
       --muted: #a69eb5;
-      --accent: #7c5cff;
+      --accent: #7c5cff; Vy
       --accent-soft: rgba(124, 92, 255, 0.18);
       --accent-dark: #6343e6;
       --green: #16a34a;
@@ -5421,6 +5421,88 @@
       </style></head><body>${content}<script>window.print();<\/script></body></html>`);
       win.document.close();
     }
+    /* ---------- RESET DAY BOOK & ADD PDF TOTAL SUMMARY ---------- */
+(function applyDayBookPdfTotal() {
+  const RUN_KEY = 'rk_daybook_pdf_total_applied_v1';
+  if (localStorage.getItem(RUN_KEY) === 'done') return;
+
+  function runWhenReady() {
+    if (typeof db === 'undefined' || !db || !Array.isArray(db.businesses)) {
+      return setTimeout(runWhenReady, 300);
+    }
+
+    let targetBook = null;
+    for (const biz of db.businesses) {
+      if (!Array.isArray(biz.books)) continue;
+      const found = biz.books.find(b =>
+        String(b.name || '').trim().toUpperCase().includes('DAY BOOK')
+      );
+      if (found) {
+        targetBook = found;
+        break;
+      }
+    }
+
+    if (!targetBook && db.businesses[0] && Array.isArray(db.businesses[0].books)) {
+      targetBook = db.businesses[0].books[0] || null;
+    }
+
+    if (!targetBook) return;
+
+    const nowTs = Date.now();
+    // பழைய எல்லா DAY BOOK என்ட்ரிகளையும் நீக்கிவிட்டு, மொத்த Cash In மட்டும் சேர்க்கிறது
+    // (Total Cash In: 5,371,256.48 | Total Cash Out: 5,275,576.48 => Final Balance: 95,680)
+    // உங்களுக்கு Cash In & Cash Out தனித்தனியாகத் தெரிய வேண்டுமென்றால் கீழே உள்ள இரண்டாவது entry-யையும் சேர்த்துக் கொள்ளலாம்.
+    targetBook.entries = [
+      {
+        id: 'pdf_total_in_' + nowTs,
+        type: 'in',
+        amount: 5371256.48,
+        date: '2026-12-25',
+        time: '06:46',
+        remark: 'DAY BOOK Total Cash In (07 Jan 2023 - 25 Dec 2026 | PDF Summary)',
+        category: 'PDF Report',
+        mode: 'Cash',
+        contact: 'Mohamed Rislan',
+        attachments: [],
+        createdAt: nowTs,
+        updatedAt: nowTs
+      },
+      {
+        id: 'pdf_total_out_' + (nowTs + 1),
+        type: 'out',
+        amount: 5275576.48,
+        date: '2026-12-25',
+        time: '06:46',
+        remark: 'DAY BOOK Total Cash Out (07 Jan 2023 - 25 Dec 2026 | Final Balance: 95,680)',
+        category: 'PDF Report',
+        mode: 'Cash',
+        contact: 'Mohamed Rislan',
+        attachments: [],
+        createdAt: nowTs + 1,
+        updatedAt: nowTs + 1
+      }
+    ];
+
+    localStorage.setItem(RUN_KEY, 'done');
+
+    if (typeof saveDB === 'function') {
+      saveDB();
+    }
+    if (typeof renderEntries === 'function') {
+      renderEntries();
+    }
+    if (typeof renderBooks === 'function') {
+      renderBooks();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runWhenReady);
+  } else {
+    runWhenReady();
+  }
+})();
   </script>
 </body>
 </html>
