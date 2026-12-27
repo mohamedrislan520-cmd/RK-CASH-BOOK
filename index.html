@@ -5437,6 +5437,134 @@
       </style></head><body>${content}<script>window.print();<\/script></body></html>`);
       win.document.close();
     }
+    /* ---------- FIX: COMPRESS & SAVE PHOTO TO ENTRY ---------- */
+let _rkPendingPhotoData = '';
+let _rkPendingPhotoName = '';
+let _rkPendingPhotoType = '';
+
+function compressImageFileToDataURL(file, maxWidth = 800, quality = 0.7) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/')) {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => resolve('');
+      r.readAsDataURL(file);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(String(ev.target.result || ''));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+// போட்டோ தேர்ந்தெடுத்தவுடன் உடனே compress செய்து சேமிக்கத் தயாராக்கும்
+async function handleAttachmentSelected(e) {
+  const file = e.target && e.target.files && e.target.files[0];
+  if (!file) return;
+
+  _rkPendingPhotoName = file.name || 'photo.jpg';
+  _rkPendingPhotoType = file.type || 'image/jpeg';
+
+  // பழைய variables-உம் update செய்கிறோம்
+  if (typeof pendingAttachment !== 'undefined') pendingAttachment = _rkPendingPhotoName;
+  if (typeof pendingAttachmentType !== 'undefined') pendingAttachmentType = _rkPendingPhotoType;
+
+  _rkPendingPhotoData = await compressImageFileToDataURL(file, 800, 0.7);
+  if (typeof pendingAttachmentData !== 'undefined') pendingAttachmentData = _rkPendingPhotoData;
+
+  const isEdit = (typeof currentSubView !== 'undefined' && currentSubView === 'EDIT_ENTRY');
+  const box = document.getElementById(isEdit ? 'editAttachedPreviewBox' : 'attachedPreviewBox');
+  const nameEl = document.getElementById(isEdit ? 'editAttachPreviewName' : 'addAttachPreviewName');
+
+  if (box) {
+    box.textContent = `📎 ${_rkPendingPhotoName} (Ready · Tap to preview)`;
+    box.className = 'attach-chip clickable';
+    box.style.display = 'inline-block';
+    box.onclick = () => {
+      if (typeof openAttachmentPreviewModal === 'function') {
+        openAttachmentPreviewModal(_rkPendingPhotoName, _rkPendingPhotoData, _rkPendingPhotoType);
+      }
+    };
+  }
+  if (nameEl) {
+    nameEl.textContent = `📎 ${_rkPendingPhotoName}`;
+  }
+  if (typeof showToast === 'function') showToast('Photo ready to save');
+}
+
+// Save Entry ஆகும்போது attachmentData கட்டாயம் save ஆகும்
+if (typeof saveEntryFromScreen === 'function' && !saveEntryFromScreen._rkPatched) {
+  const _origSave = saveEntryFromScreen;
+  saveEntryFromScreen = function (andAddNew) {
+    const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+    const beforeLen = book && Array.isArray(book.entries) ? book.entries.length : 0;
+    _origSave.apply(this, arguments);
+    if (book && Array.isArray(book.entries) && book.entries.length > beforeLen) {
+      const savedEntry = book.entries[book.entries.length - 1];
+      if (_rkPendingPhotoData || _rkPendingPhotoName) {
+        savedEntry.attachmentName = _rkPendingPhotoName || savedEntry.attachmentName || '';
+        savedEntry.attachmentData = _rkPendingPhotoData || savedEntry.attachmentData || '';
+        savedEntry.attachmentType = _rkPendingPhotoType || savedEntry.attachmentType || 'image/jpeg';
+        if (typeof saveDB === 'function') saveDB();
+        else if (typeof saveData === 'function') saveData();
+      }
+    }
+    _rkPendingPhotoData = '';
+    _rkPendingPhotoName = '';
+    _rkPendingPhotoType = '';
+  };
+  saveEntryFromScreen._rkPatched = true;
+}
+
+// Edit Entry ஆகும்போது attachmentData கட்டாயம் update ஆகும்
+const _updateFnName =
+  typeof saveEditedEntry === 'function' ? 'saveEditedEntry' :
+  typeof updateViewingEntry === 'function' ? 'updateViewingEntry' : null;
+
+if (_updateFnName && !window[_updateFnName]._rkPatched) {
+  const _origUpd = window[_updateFnName];
+  window[_updateFnName] = function () {
+    const targetId =
+      (typeof viewingEntryId !== 'undefined' && viewingEntryId) ||
+      (typeof editingEntryId !== 'undefined' && editingEntryId) ||
+      (typeof state !== 'undefined' && state.editingEntryId) ||
+      null;
+    _origUpd.apply(this, arguments);
+    if (targetId && (_rkPendingPhotoData || _rkPendingPhotoName)) {
+      const entry = typeof getEntryById === 'function' ? getEntryById(targetId) : null;
+      if (entry) {
+        entry.attachmentName = _rkPendingPhotoName || entry.attachmentName || '';
+        entry.attachmentData = _rkPendingPhotoData || entry.attachmentData || '';
+        entry.attachmentType = _rkPendingPhotoType || entry.attachmentType || 'image/jpeg';
+        if (typeof saveDB === 'function') saveDB();
+        else if (typeof saveData === 'function') saveData();
+      }
+    }
+    _rkPendingPhotoData = '';
+    _rkPendingPhotoName = '';
+    _rkPendingPhotoType = '';
+  };
+  window[_updateFnName]._rkPatched = true;
+}
     /* ---------- PHOTO PREVIEW: ZOOM, GALLERY SAVE, SHARE & DELETE ---------- */
 let attZoomScale = 1;
 let currentPreviewSrc = '';
