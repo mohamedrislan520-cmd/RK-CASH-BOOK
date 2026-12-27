@@ -2618,20 +2618,36 @@
       </div>
     </div>
   </div>
-  <!-- PHOTO / PDF ATTACHMENT PREVIEW MODAL -->
   <div class="overlay" id="attachmentPreviewModal" onclick="if(event.target===this) closeModal('attachmentPreviewModal')">
-    <div class="preview-modal-card">
-      <div class="modal-head">
-        <h3 id="attPreviewTitle" style="word-break:break-all;">Attachment Preview</h3>
-        <button class="icon-btn" onclick="closeModal('attachmentPreviewModal')">✕</button>
+  <div class="preview-modal-card">
+    <div class="modal-head">
+      <h3 id="attPreviewTitle" style="word-break:break-all;">Attachment Preview</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('attachmentPreviewModal')" title="Close">✕</button>
+    </div>
+
+    <!-- Zoom, Save to Gallery, Share & Delete Icons -->
+    <div id="attActionToolbar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+      <div id="attZoomGroup" style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(-0.25)" title="Zoom Out">🔍-</button>
+        <span id="attZoomLabel" style="font-size:12.5px; font-weight:700; min-width:46px; text-align:center;">100%</span>
+        <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(0.25)" title="Zoom In">🔍+</button>
+        <button type="button" class="icon-btn" onclick="resetAttachmentZoom()" title="Reset Zoom">↺</button>
       </div>
-      <div class="att-preview-stage" id="attPreviewStage"></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <a id="attDownloadLink" class="btn-outline-accent" style="text-align:center; text-decoration:none;" download>⬇ Download</a>
-        <button type="button" class="btn-primary" onclick="closeModal('attachmentPreviewModal')">Close</button>
+
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" id="attSaveGalleryIconBtn" class="icon-btn" onclick="saveAttachmentToGallery()" title="Save to Gallery">📥</button>
+        <button type="button" id="attShareIconBtn" class="icon-btn" onclick="shareAttachmentFile()" title="Share Photo">📤</button>
+        <button type="button" id="attDeletePhotoIconBtn" class="icon-btn" style="color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="deletePreviewAttachment()" title="Delete Photo">🗑️</button>
       </div>
     </div>
+
+    <div class="att-preview-stage" id="attPreviewStage" style="overflow:auto;"></div>
+
+    <div style="margin-top:12px;">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeModal('attachmentPreviewModal')">Close</button>
+    </div>
   </div>
+</div>
 
   <!-- ROUNDED-BORDER PDF REPORT PREVIEW MODAL -->
   <div class="overlay" id="pdfPreviewModal" onclick="if(event.target===this) closeModal('pdfPreviewModal')">
@@ -5421,6 +5437,191 @@
       </style></head><body>${content}<script>window.print();<\/script></body></html>`);
       win.document.close();
     }
+    /* ---------- PHOTO PREVIEW: ZOOM, GALLERY SAVE, SHARE & DELETE ---------- */
+let attZoomScale = 1;
+let currentPreviewSrc = '';
+let currentPreviewName = 'attachment';
+let currentPreviewMime = '';
+let currentPreviewEntryId = null;
+
+function persistCashbookState() {
+  if (typeof saveDB === 'function') saveDB();
+  else if (typeof saveData === 'function') saveData();
+}
+
+function refreshCashbookViewsAfterAttachChange() {
+  if (typeof renderEntries === 'function') renderEntries();
+  if (currentPreviewEntryId && typeof openEntryDetailsView === 'function') {
+    const detailEl = document.getElementById('entryDetailView');
+    if (detailEl && detailEl.style.display !== 'none') {
+      openEntryDetailsView(currentPreviewEntryId);
+    }
+  }
+}
+
+function applyAttachmentZoom() {
+  const img = document.querySelector('#attPreviewStage img');
+  const lbl = document.getElementById('attZoomLabel');
+  if (img) {
+    img.style.transform = `scale(${attZoomScale})`;
+    img.style.transformOrigin = 'center center';
+    img.style.transition = 'transform 0.15s ease';
+  }
+  if (lbl) lbl.textContent = `${Math.round(attZoomScale * 100)}%`;
+}
+
+function zoomAttachmentPreview(delta) {
+  attZoomScale = Math.min(4, Math.max(0.5, Number((attZoomScale + delta).toFixed(2))));
+  applyAttachmentZoom();
+}
+
+function resetAttachmentZoom() {
+  attZoomScale = 1;
+  applyAttachmentZoom();
+}
+
+function openAttachmentPreviewModal(name, dataUrl, mimeType, entryId = null) {
+  currentPreviewName = name || 'attachment';
+  currentPreviewSrc = dataUrl || '';
+  currentPreviewMime = mimeType || '';
+  currentPreviewEntryId = entryId;
+  attZoomScale = 1;
+
+  document.getElementById('attPreviewTitle').textContent = currentPreviewName;
+  const stage = document.getElementById('attPreviewStage');
+  const zoomGroup = document.getElementById('attZoomGroup');
+  const saveBtn = document.getElementById('attSaveGalleryIconBtn');
+  const shareBtn = document.getElementById('attShareIconBtn');
+  const delBtn = document.getElementById('attDeletePhotoIconBtn');
+
+  if (delBtn) {
+    delBtn.style.display = currentPreviewEntryId ? 'inline-flex' : 'none';
+  }
+
+  if (!currentPreviewSrc) {
+    if (zoomGroup) zoomGroup.style.display = 'none';
+    if (saveBtn) saveBtn.style.display = 'none';
+    if (shareBtn) shareBtn.style.display = 'none';
+    stage.innerHTML = `
+      <div style="color:var(--muted); font-size:13px; text-align:center; padding:18px;">
+        Preview not available for this older entry.<br/>
+        Attach again to enable full preview or tap 🗑️ to remove.
+      </div>`;
+  } else {
+    if (saveBtn) saveBtn.style.display = 'inline-flex';
+    if (shareBtn) shareBtn.style.display = 'inline-flex';
+
+    const isPdf = (currentPreviewMime && currentPreviewMime.includes('pdf')) ||
+      currentPreviewName.toLowerCase().endsWith('.pdf') ||
+      currentPreviewSrc.startsWith('data:application/pdf');
+
+    if (isPdf) {
+      if (zoomGroup) zoomGroup.style.display = 'none';
+      stage.innerHTML = `<iframe src="${currentPreviewSrc}" title="PDF Preview" style="width:100%; height:60vh; border:none; border-radius:8px; background:#fff;"></iframe>`;
+    } else {
+      if (zoomGroup) zoomGroup.style.display = 'flex';
+      stage.innerHTML = `<img src="${currentPreviewSrc}" alt="${escapeAttr(currentPreviewName)}" style="max-width:100%; max-height:60vh; object-fit:contain; border-radius:8px; display:block; margin:0 auto;" />`;
+      applyAttachmentZoom();
+    }
+  }
+
+  document.getElementById('attachmentPreviewModal').classList.add('open');
+}
+
+async function buildAttachmentFileFromSrc() {
+  const res = await fetch(currentPreviewSrc);
+  const blob = await res.blob();
+  const mime = blob.type || currentPreviewMime || 'image/jpeg';
+  const fileName = currentPreviewName || 'attachment.jpg';
+  return { blob, file: new File([blob], fileName, { type: mime }) };
+}
+
+async function saveAttachmentToGallery() {
+  if (!currentPreviewSrc) return;
+  try {
+    const { blob, file } = await buildAttachmentFileFromSrc();
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: currentPreviewName
+      });
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentPreviewName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (typeof showToast === 'function') showToast('Saved to device');
+  } catch (err) {
+    const a = document.createElement('a');
+    a.href = currentPreviewSrc;
+    a.download = currentPreviewName;
+    a.click();
+  }
+}
+
+async function shareAttachmentFile() {
+  if (!currentPreviewSrc) return;
+  try {
+    const { file } = await buildAttachmentFileFromSrc();
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({
+        title: currentPreviewName,
+        text: currentPreviewName,
+        files: [file]
+      });
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({
+        title: currentPreviewName,
+        text: currentPreviewName
+      });
+      return;
+    }
+    await saveAttachmentToGallery();
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('Share cancelled or unavailable');
+  }
+}
+
+function deletePreviewAttachment() {
+  if (!currentPreviewEntryId) return;
+  const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+  if (!book || !Array.isArray(book.entries)) return;
+
+  const entry = book.entries.find(e => String(e.id) === String(currentPreviewEntryId));
+  if (!entry) return;
+
+  entry.attachmentName = '';
+  entry.attachmentData = '';
+  entry.attachmentType = '';
+  entry.attachment = '';
+  entry.photo = '';
+
+  if (typeof pendingAttachment !== 'undefined') pendingAttachment = '';
+  if (typeof pendingAttachmentData !== 'undefined') pendingAttachmentData = '';
+  if (typeof pendingAttachmentType !== 'undefined') pendingAttachmentType = '';
+
+  persistCashbookState();
+  if (typeof closeModal === 'function') closeModal('attachmentPreviewModal');
+  refreshCashbookViewsAfterAttachChange();
+  if (typeof showToast === 'function') showToast('Photo deleted');
+}
+
+function previewEntryAttachment(entryId) {
+  const entry = typeof getEntryById === 'function' ? getEntryById(entryId) : null;
+  if (!entry) return;
+  const src = entry.attachmentData || entry.attachment || entry.photo || '';
+  const name = entry.attachmentName || entry.attachment || 'Attached Photo';
+  openAttachmentPreviewModal(name, src, entry.attachmentType || '', entryId);
+}
     /* ---------- BULK ENTRY: EXCEL PASTE FORM UNDER BOOK TRIPLE DOT (⋮) ---------- */
 (function initCleanExcelPasteBulkEntry() {
   function ensurePasteStyles() {
