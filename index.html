@@ -7150,6 +7150,116 @@ function previewEntryAttachment(entryId) {
     decorateEntryRowsWithCheckboxes();
   }, 900);
 })();
+    /* ---------- FIX: UPDATE & SYNC INSTANT SAVE + AUTO BACK + PHOTO PERSIST ---------- */
+(function () {
+  function getTargetEntryIdForEdit() {
+    if (typeof state !== 'undefined' && state && state.editingEntryId) return state.editingEntryId;
+    if (typeof editingEntryId !== 'undefined' && editingEntryId) return editingEntryId;
+    if (typeof viewingEntryId !== 'undefined' && viewingEntryId) return viewingEntryId;
+    return null;
+  }
+
+  function goBackAfterEditSave(entryId) {
+    // 1. Entry Details View இருந்தால் அங்கே செல்லும்; இல்லையென்றால் Book Detail View-க்கு பேக் ஆகும்
+    if (entryId && typeof openEntryDetailView === 'function') {
+      try {
+        openEntryDetailView(entryId);
+        return;
+      } catch (e) {}
+    }
+    if (typeof closeEditEntryView === 'function') {
+      try {
+        closeEditEntryView();
+        return;
+      } catch (e) {}
+    }
+    if (typeof state !== 'undefined' && state && state.activeBookId && typeof openBookDetail === 'function') {
+      openBookDetail(state.activeBookId);
+    }
+  }
+
+  function triggerNonBlockingSync() {
+    setTimeout(() => {
+      try {
+        if (typeof syncNowToFirebase === 'function') {
+          syncNowToFirebase(true);
+        } else if (typeof pushToFirebaseNow === 'function') {
+          pushToFirebaseNow(true);
+        }
+      } catch (e) {}
+    }, 150);
+  }
+
+  if (typeof window.saveEditedEntry === 'function' && !window.saveEditedEntry._rkBackFix) {
+    const _origSaveEdited = window.saveEditedEntry;
+    window.saveEditedEntry = function () {
+      const targetId = getTargetEntryIdForEdit();
+
+      // தற்காலிக போட்டோ தரவைப் பாதுகாப்பாக எடுத்துக் கொள்கிறோம்
+      const hasNewPhoto =
+        (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
+        (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
+        (typeof state !== 'undefined' && state && state.editAttachment);
+
+      try {
+        _origSaveEdited.apply(this, arguments);
+      } catch (err) {
+        console.error('saveEditedEntry error:', err);
+      }
+
+      try {
+        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+        if (book && Array.isArray(book.entries) && targetId) {
+          const entry = book.entries.find(e => String(e.id) === String(targetId));
+          if (entry && hasNewPhoto) {
+            const name =
+              (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
+              (state && state.editAttachment && state.editAttachment.name) ||
+              entry.attachmentName ||
+              'photo.jpg';
+            const dataUrl =
+              (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
+              (state && state.editAttachment && (state.editAttachment.dataUrl || state.editAttachment.attachmentData)) ||
+              entry.attachmentData ||
+              '';
+            const mime =
+              (typeof _rkPendingPhotoType !== 'undefined' && _rkPendingPhotoType) ||
+              (state && state.editAttachment && (state.editAttachment.mime || state.editAttachment.type)) ||
+              entry.attachmentType ||
+              'image/jpeg';
+
+            entry.attachmentName = name;
+            entry.attachmentType = mime;
+            if (dataUrl) {
+              entry.attachmentData = dataUrl;
+              if (typeof entry.attachment === 'object' && entry.attachment !== null) {
+                entry.attachment.name = name;
+                entry.attachment.mime = mime;
+                entry.attachment.dataUrl = dataUrl;
+              }
+            }
+          }
+        }
+
+        if (typeof saveData === 'function') saveData(true);
+        else if (typeof saveDB === 'function') saveDB();
+
+        if (typeof _rkPendingPhotoData !== 'undefined') _rkPendingPhotoData = '';
+        if (typeof _rkPendingPhotoName !== 'undefined') _rkPendingPhotoName = '';
+        if (typeof _rkPendingPhotoType !== 'undefined') _rkPendingPhotoType = '';
+      } catch (e) {}
+
+      if (typeof showToast === 'function') showToast('Updated');
+
+      // உடனே பேக் ஆகி திரை மாறுகிறது
+      goBackAfterEditSave(targetId);
+
+      // Sync பின்னணியில் மட்டும் மெதுவாக ஓடும்
+      triggerNonBlockingSync();
+    };
+    window.saveEditedEntry._rkBackFix = true;
+  }
+})();
   </script>
 </body>
 </html>
