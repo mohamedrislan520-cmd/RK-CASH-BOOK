@@ -7196,500 +7196,70 @@ function previewEntryAttachment(entryId) {
       const targetId = getTargetEntryIdForEdit();
 
       // தற்காலிக போட்டோ தரவைப் பாதுகாப்பாக எடுத்துக் கொள்கிறோம்
-<script>
-(function () {
-  /* =========================================================================
-     1. SAFE SAVE & FIREBASE CLOUD SYNC (Never crashes on full localStorage)
-     ========================================================================= */
-  window.saveDB = function () {
-    try {
-      if (typeof STORAGE_KEY !== 'undefined' && typeof db !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      }
-    } catch (storageErr) {
-      console.warn('localStorage full — continuing with Firebase Cloud Sync:', storageErr);
-    }
+      const hasNewPhoto =
+        (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
+        (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
+        (typeof state !== 'undefined' && state && state.editAttachment);
 
-    if (typeof scheduleAutoCloudPush === 'function') {
-      scheduleAutoCloudPush();
-    } else if (typeof pushToFirebaseNow === 'function') {
-      pushToFirebaseNow(false);
-    }
-  };
-
-  /* =========================================================================
-     2. PHOTO AUTO-COMPRESSION (Small KB/MB) & LAZY LOADING
-     ========================================================================= */
-  window.compressImageFileToDataURL = function (file, maxWidth = 800, quality = 0.65) {
-    return new Promise((resolve) => {
-      if (!file) return resolve('');
-      if (!String(file.type || '').startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(file);
-        return;
+      try {
+        _origSaveEdited.apply(this, arguments);
+      } catch (err) {
+        console.error('saveEditedEntry error:', err);
       }
 
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width;
-          let h = img.height;
-          if (w > maxWidth) {
-            h = Math.round((h * maxWidth) / w);
-            w = maxWidth;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = () => resolve(String(ev.target.result || ''));
-        img.src = ev.target.result;
-      };
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(file);
-    });
-  };
+      try {
+        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
+        if (book && Array.isArray(book.entries) && targetId) {
+          const entry = book.entries.find(e => String(e.id) === String(targetId));
+          if (entry && hasNewPhoto) {
+            const name =
+              (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
+              (state && state.editAttachment && state.editAttachment.name) ||
+              entry.attachmentName ||
+              'photo.jpg';
+            const dataUrl =
+              (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
+              (state && state.editAttachment && (state.editAttachment.dataUrl || state.editAttachment.attachmentData)) ||
+              entry.attachmentData ||
+              '';
+            const mime =
+              (typeof _rkPendingPhotoType !== 'undefined' && _rkPendingPhotoType) ||
+              (state && state.editAttachment && (state.editAttachment.mime || state.editAttachment.type)) ||
+              entry.attachmentType ||
+              'image/jpeg';
 
-  // Global pending photo state
-  window._rkPendingPhoto = null; // { name, dataUrl, type }
-
-  window.handleAttachmentSelected = async function (e) {
-    const file = e && e.target && e.target.files && e.target.files[0];
-    if (!file) return;
-
-    if (typeof showToast === 'function') showToast('Compressing photo...');
-    const dataUrl = await window.compressImageFileToDataURL(file, 800, 0.65);
-    const mime = file.type || (dataUrl.startsWith('data:application/pdf') ? 'application/pdf' : 'image/jpeg');
-
-    window._rkPendingPhoto = {
-      name: file.name || 'photo.jpg',
-      dataUrl,
-      type: mime
-    };
-
-    // Keep legacy variables synced if present
-    if (typeof pendingAttachment !== 'undefined') pendingAttachment = window._rkPendingPhoto.name;
-    if (typeof pendingAttachmentData !== 'undefined') pendingAttachmentData = dataUrl;
-    if (typeof pendingAttachmentType !== 'undefined') pendingAttachmentType = mime;
-
-    const isEdit = (typeof currentSubView !== 'undefined' && currentSubView === 'EDIT_ENTRY');
-    const targetBox = document.getElementById(isEdit ? 'editAttachedPreviewBox' : 'attachedPreviewBox');
-    if (targetBox) {
-      targetBox.textContent = `📎 ${window._rkPendingPhoto.name} (Tap to preview)`;
-      targetBox.className = 'attach-chip clickable';
-      targetBox.style.display = 'inline-block';
-      targetBox.onclick = () => window.openAttachmentPreviewModal(
-        window._rkPendingPhoto.name,
-        window._rkPendingPhoto.dataUrl,
-        window._rkPendingPhoto.type,
-        null
-      );
-    }
-    if (typeof showToast === 'function') showToast('Photo compressed & ready');
-  };
-
-  /* =========================================================================
-     3. PHOTO PREVIEW MODAL: ZOOM, SAVE, SHARE, DELETE & LAZY LOAD
-     ========================================================================= */
-  let _attZoom = 1;
-  let _attSrc = '';
-  let _attName = 'attachment.jpg';
-  let _attMime = 'image/jpeg';
-  let _attEntryId = null;
-
-  function applyZoom() {
-    const img = document.querySelector('#attPreviewStage img');
-    const lbl = document.getElementById('attZoomLabel');
-    if (img) {
-      img.style.transform = `scale(${_attZoom})`;
-      img.style.transformOrigin = 'center center';
-      img.style.transition = 'transform 0.15s ease';
-    }
-    if (lbl) lbl.textContent = `${Math.round(_attZoom * 100)}%`;
-  }
-
-  window.zoomAttachmentPreview = function (delta) {
-    _attZoom = Math.min(4, Math.max(0.5, Number((_attZoom + delta).toFixed(2))));
-    applyZoom();
-  };
-
-  window.resetAttachmentZoom = function () {
-    _attZoom = 1;
-    applyZoom();
-  };
-
-  window.openAttachmentPreviewModal = function (name, dataUrl, mimeType, entryId = null) {
-    _attName = String(name || 'attachment.jpg');
-    _attSrc = String(dataUrl || '');
-    _attMime = String(mimeType || 'image/jpeg');
-    _attEntryId = entryId || null;
-    _attZoom = 1;
-
-    const titleEl = document.getElementById('attPreviewTitle');
-    const stageEl = document.getElementById('attPreviewStage');
-    const zoomGroup = document.getElementById('attZoomGroup');
-    const saveBtn = document.getElementById('attSaveGalleryIconBtn');
-    const shareBtn = document.getElementById('attShareIconBtn');
-    const delBtn = document.getElementById('attDeletePhotoIconBtn');
-    const modal = document.getElementById('attachmentPreviewModal');
-
-    if (titleEl) titleEl.textContent = _attName;
-    if (delBtn) delBtn.style.display = (_attEntryId || window._rkPendingPhoto) ? 'inline-flex' : 'none';
-
-    if (!stageEl) return;
-
-    if (!_attSrc) {
-      if (zoomGroup) zoomGroup.style.display = 'none';
-      if (saveBtn) saveBtn.style.display = 'none';
-      if (shareBtn) shareBtn.style.display = 'none';
-      stageEl.innerHTML = `
-        <div style="color:var(--muted); font-size:13px; text-align:center; padding:22px;">
-          Preview not available for this entry.<br/>Attach again to enable preview or tap 🗑️ to remove.
-        </div>`;
-    } else {
-      if (saveBtn) saveBtn.style.display = 'inline-flex';
-      if (shareBtn) shareBtn.style.display = 'inline-flex';
-
-      const isPdf = _attMime.includes('pdf') || _attName.toLowerCase().endsWith('.pdf') || _attSrc.startsWith('data:application/pdf');
-      if (isPdf) {
-        if (zoomGroup) zoomGroup.style.display = 'none';
-        stageEl.innerHTML = `<iframe src="${_attSrc}" title="PDF Preview" style="width:100%; height:60vh; border:none; border-radius:10px; background:#fff;"></iframe>`;
-      } else {
-        if (zoomGroup) zoomGroup.style.display = 'flex';
-        stageEl.innerHTML = `<img src="${_attSrc}" loading="lazy" alt="${_attName.replace(/"/g, '"')}" style="max-width:100%; max-height:60vh; object-fit:contain; border-radius:10px; display:block; margin:0 auto;" />`;
-        applyZoom();
-      }
-    }
-
-    if (modal) {
-      modal.classList.add('open');
-      modal.style.display = 'flex';
-    }
-  };
-
-  window.previewEntryAttachment = function (entryId) {
-    const entry = (typeof getEntryById === 'function') ? getEntryById(entryId) : null;
-    if (!entry) return;
-    window.openAttachmentPreviewModal(
-      entry.attachmentName || 'Attachment',
-      entry.attachmentData || '',
-      entry.attachmentType || '',
-      entryId
-    );
-  };
-
-  window.saveAttachmentToGallery = async function () {
-    if (!_attSrc) return;
-    try {
-      const a = document.createElement('a');
-      a.href = _attSrc;
-      a.download = _attName || 'attachment.jpg';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      if (typeof showToast === 'function') showToast('Saved to device');
-    } catch (_) {
-      if (typeof showToast === 'function') showToast('Could not save file');
-    }
-  };
-
-  window.shareAttachmentFile = async function () {
-    if (!_attSrc) return;
-    try {
-      const res = await fetch(_attSrc);
-      const blob = await res.blob();
-      const file = new File([blob], _attName || 'attachment.jpg', { type: blob.type || _attMime || 'image/jpeg' });
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        await navigator.share({ title: _attName, files: [file] });
-        return;
-      }
-      await window.saveAttachmentToGallery();
-    } catch (_) {
-      if (typeof showToast === 'function') showToast('Share cancelled or unavailable');
-    }
-  };
-
-  window.deletePreviewAttachment = function () {
-    if (_attEntryId && typeof getActiveBook === 'function') {
-      const book = getActiveBook();
-      if (book && Array.isArray(book.entries)) {
-        const entry = book.entries.find(e => String(e.id) === String(_attEntryId));
-        if (entry) {
-          entry.attachmentName = '';
-          entry.attachmentData = '';
-          entry.attachmentType = '';
-          book.updatedAt = new Date().toISOString().slice(0, 10);
-          window.saveDB();
-          if (typeof renderEntries === 'function') renderEntries();
-          if (typeof currentSubView !== 'undefined' && currentSubView === 'ENTRY_DETAILS' && typeof openEntryDetailsView === 'function') {
-            openEntryDetailsView(entry.id);
+            entry.attachmentName = name;
+            entry.attachmentType = mime;
+            if (dataUrl) {
+              entry.attachmentData = dataUrl;
+              if (typeof entry.attachment === 'object' && entry.attachment !== null) {
+                entry.attachment.name = name;
+                entry.attachment.mime = mime;
+                entry.attachment.dataUrl = dataUrl;
+              }
+            }
           }
         }
-      }
-    } else {
-      window._rkPendingPhoto = null;
-      if (typeof pendingAttachment !== 'undefined') pendingAttachment = null;
-      const box = document.getElementById(
-        (typeof currentSubView !== 'undefined' && currentSubView === 'EDIT_ENTRY')
-          ? 'editAttachedPreviewBox'
-          : 'attachedPreviewBox'
-      );
-      if (box) { box.style.display = 'none'; box.textContent = ''; }
-    }
 
-    if (typeof closeModal === 'function') closeModal('attachmentPreviewModal');
-    if (typeof showToast === 'function') showToast('Photo deleted');
-  };
+        if (typeof saveData === 'function') saveData(true);
+        else if (typeof saveDB === 'function') saveDB();
 
-  /* =========================================================================
-     4. SAVE / EDIT ENTRY -> SAVE PHOTO + INSTANT CLOUD SYNC + AUTO BACK
-     ========================================================================= */
-  function attachPhotoAndGoBack(entry, isEditMode) {
-    if (entry && window._rkPendingPhoto) {
-      entry.attachmentName = window._rkPendingPhoto.name || '';
-      entry.attachmentData = window._rkPendingPhoto.dataUrl || '';
-      entry.attachmentType = window._rkPendingPhoto.type || 'image/jpeg';
-      window._rkPendingPhoto = null;
-    }
-    window.saveDB();
+        if (typeof _rkPendingPhotoData !== 'undefined') _rkPendingPhotoData = '';
+        if (typeof _rkPendingPhotoName !== 'undefined') _rkPendingPhotoName = '';
+        if (typeof _rkPendingPhotoType !== 'undefined') _rkPendingPhotoType = '';
+      } catch (e) {}
 
-    if (isEditMode && entry && entry.id && typeof openEntryDetailsView === 'function') {
-      openEntryDetailsView(entry.id);
-    } else if (typeof activeBookId !== 'undefined' && activeBookId && typeof openBook === 'function') {
-      openBook(activeBookId);
-    }
-  }
+      if (typeof showToast === 'function') showToast('Updated');
 
-  if (typeof window.saveEntryFromScreen === 'function' && !window.saveEntryFromScreen._rkClean) {
-    const _origSave = window.saveEntryFromScreen;
-    window.saveEntryFromScreen = function (andAddNew) {
-      const book = (typeof getActiveBook === 'function') ? getActiveBook() : null;
-      const beforeLen = (book && Array.isArray(book.entries)) ? book.entries.length : 0;
-      _origSave.apply(this, arguments);
+      // உடனே பேக் ஆகி திரை மாறுகிறது
+      goBackAfterEditSave(targetId);
 
-      if (book && Array.isArray(book.entries) && book.entries.length > beforeLen) {
-        const lastEntry = book.entries[book.entries.length - 1];
-        if (!andAddNew) {
-          attachPhotoAndGoBack(lastEntry, false);
-        } else if (window._rkPendingPhoto) {
-          lastEntry.attachmentName = window._rkPendingPhoto.name || '';
-          lastEntry.attachmentData = window._rkPendingPhoto.dataUrl || '';
-          lastEntry.attachmentType = window._rkPendingPhoto.type || 'image/jpeg';
-          window._rkPendingPhoto = null;
-          window.saveDB();
-        }
-      }
+      // Sync பின்னணியில் மட்டும் மெதுவாக ஓடும்
+      triggerNonBlockingSync();
     };
-    window.saveEntryFromScreen._rkClean = true;
-  }
-
-  if (typeof window.updateViewingEntry === 'function' && !window.updateViewingEntry._rkClean) {
-    const _origUpdate = window.updateViewingEntry;
-    window.updateViewingEntry = function () {
-      const targetId = (typeof viewingEntryId !== 'undefined') ? viewingEntryId : null;
-      _origUpdate.apply(this, arguments);
-      const entry = (targetId && typeof getEntryById === 'function') ? getEntryById(targetId) : null;
-      attachPhotoAndGoBack(entry, false); // Auto-back to Book Detail View
-    };
-    window.updateViewingEntry._rkClean = true;
-  }
-
-  /* =========================================================================
-     5. SAFE BOOTSTRAP (PIN Lock + Firebase Pull)
-     ========================================================================= */
-  function safeBoot() {
-    if (typeof initPinScreen === 'function') {
-      initPinScreen();
-    }
-    if (typeof getFirebaseConfig === 'function' && typeof hasFirebaseConfig === 'function' && typeof pullFromFirebaseByInputs === 'function') {
-      const cfg = getFirebaseConfig();
-      if (hasFirebaseConfig(cfg) && navigator.onLine) {
-        pullFromFirebaseByInputs(cfg.databaseUrl, cfg.syncId, cfg.secretKey);
-      }
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', safeBoot);
-  } else {
-    safeBoot();
+    window.saveEditedEntry._rkBackFix = true;
   }
 })();
-</script>
-  <script>
-(function () {
-  const RK_PIN_STORAGE_KEY = 'rk_cashbook_pin_v1';
-  let rkPinCurrent = '';
-  let rkPinStep = 1;
-  let rkPinFirst = '';
-
-  function rkGetSavedPin() {
-    return (localStorage.getItem(RK_PIN_STORAGE_KEY) || '').trim();
-  }
-
-  function rkRenderDots() {
-    const dots = document.querySelectorAll('#pinDots .pin-dot');
-    dots.forEach((dot, i) => {
-      if (i < rkPinCurrent.length) {
-        dot.classList.add('filled');
-        dot.classList.add('active');
-      } else {
-        dot.classList.remove('filled');
-        dot.classList.remove('active');
-      }
-    });
-  }
-
-  function rkSetPinMessage(title, subtitle, errorText) {
-    const tEl = document.getElementById('pinTitle');
-    const sEl = document.getElementById('pinSubtitle');
-    const eEl = document.getElementById('pinError');
-    if (tEl && title) tEl.textContent = title;
-    if (sEl && subtitle) sEl.textContent = subtitle;
-    if (eEl) eEl.textContent = errorText || '';
-  }
-
-  function rkUnlockNow() {
-    rkPinCurrent = '';
-    rkPinStep = 1;
-    rkPinFirst = '';
-    rkRenderDots();
-    rkSetPinMessage('', '', '');
-
-    if (typeof isUnlocked !== 'undefined') {
-      try { isUnlocked = true; } catch (_) {}
-    }
-
-    const lockEl = document.getElementById('pinLockScreen');
-    const appEl = document.getElementById('mainAppWrap');
-    if (lockEl) lockEl.style.display = 'none';
-    if (appEl) appEl.style.display = 'block';
-
-    if (typeof refreshBarsVisibility === 'function') {
-      try { refreshBarsVisibility(); } catch (_) {}
-    }
-    if (typeof renderBooks === 'function') {
-      try { renderBooks(); } catch (_) {}
-    }
-  }
-
-  function rkCheckPinComplete() {
-    const saved = rkGetSavedPin();
-
-    if (!saved) {
-      if (rkPinStep === 1) {
-        rkPinFirst = rkPinCurrent;
-        rkPinCurrent = '';
-        rkPinStep = 2;
-        rkRenderDots();
-        rkSetPinMessage('Confirm 4-Digit PIN', 'Re-enter the same 4 digits to confirm', '');
-        return;
-      }
-
-      if (rkPinCurrent === rkPinFirst) {
-        localStorage.setItem(RK_PIN_STORAGE_KEY, rkPinCurrent);
-        rkUnlockNow();
-      } else {
-        rkPinCurrent = '';
-        rkPinStep = 1;
-        rkPinFirst = '';
-        rkRenderDots();
-        rkSetPinMessage('Create 4-Digit PIN', 'Set a private 4-digit passcode', 'PINs did not match. Try again.');
-      }
-      return;
-    }
-
-    if (rkPinCurrent === saved) {
-      rkUnlockNow();
-    } else {
-      rkPinCurrent = '';
-      rkRenderDots();
-      rkSetPinMessage('Enter 4-Digit PIN', 'Only you can unlock this CashBook', 'Incorrect PIN. Try again.');
-    }
-  }
-
-  window.initPinScreen = function () {
-    rkPinCurrent = '';
-    rkPinStep = 1;
-    rkPinFirst = '';
-    rkRenderDots();
-
-    const saved = rkGetSavedPin();
-    if (!saved) {
-      rkSetPinMessage('Create 4-Digit PIN', 'Set a private 4-digit passcode for your CashBook', '');
-    } else {
-      rkSetPinMessage('Enter 4-Digit PIN', 'Only you can unlock this CashBook', '');
-    }
-
-    const lockEl = document.getElementById('pinLockScreen');
-    const appEl = document.getElementById('mainAppWrap');
-    if (lockEl) lockEl.style.display = 'flex';
-    if (appEl) appEl.style.display = 'none';
-
-    if (typeof refreshBarsVisibility === 'function') {
-      try { refreshBarsVisibility(); } catch (_) {}
-    }
-  };
-
-  window.pressDigit = function (digit) {
-    if (rkPinCurrent.length >= 4) return;
-    rkPinCurrent += String(digit).trim();
-    rkRenderDots();
-    rkSetPinMessage('', '', '');
-    if (rkPinCurrent.length === 4) {
-      setTimeout(rkCheckPinComplete, 100);
-    }
-  };
-
-  window.backspacePin = function () {
-    if (!rkPinCurrent.length) return;
-    rkPinCurrent = rkPinCurrent.slice(0, -1);
-    rkRenderDots();
-    rkSetPinMessage('', '', '');
-  };
-
-  window.clearPinInput = function () {
-    rkPinCurrent = '';
-    rkRenderDots();
-    rkSetPinMessage('', '', '');
-  };
-
-  // Keypad பட்டன்களில் onclick இல்லாவிட்டாலும் தானாக இணைக்க fallback
-  function rkBindKeypadFallback() {
-    const pad = document.getElementById('pinKeypad') || document.getElementById('pinLockScreen');
-    if (!pad || pad.dataset.rkBound === '1') return;
-    pad.dataset.rkBound = '1';
-    pad.addEventListener('click', function (e) {
-      const btn = e.target.closest('button');
-      if (!btn || btn.hasAttribute('onclick')) return;
-      const txt = (btn.textContent || '').trim();
-      if (/^[0-9]$/.test(txt)) {
-        window.pressDigit(txt);
-      } else if (/⌫|back/i.test(txt)) {
-        window.backspacePin();
-      } else if (/clear|c$/i.test(txt)) {
-        window.clearPinInput();
-      }
-    });
-  }
-
-  function rkStartPin() {
-    rkBindKeypadFallback();
-    window.initPinScreen();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', rkStartPin);
-  } else {
-    rkStartPin();
-  }
-})();
-</script>
+  </script>
 </body>
 </html>
