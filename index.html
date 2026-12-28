@@ -1362,7 +1362,7 @@
       display: grid;
       gap: 10px;
     }
-        /* ATTACHMENT & PDF PREVIEW MODALS */
+    /* ATTACHMENT & PDF PREVIEW MODALS */
     .preview-modal-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -2618,36 +2618,36 @@
       </div>
     </div>
   </div>
+
   <div class="overlay" id="attachmentPreviewModal" onclick="if(event.target===this) closeModal('attachmentPreviewModal')">
-  <div class="preview-modal-card">
-    <div class="modal-head">
-      <h3 id="attPreviewTitle" style="word-break:break-all;">Attachment Preview</h3>
-      <button type="button" class="icon-btn" onclick="closeModal('attachmentPreviewModal')" title="Close">✕</button>
-    </div>
-
-    <!-- Zoom, Save to Gallery, Share & Delete Icons -->
-    <div id="attActionToolbar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-      <div id="attZoomGroup" style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(-0.25)" title="Zoom Out">🔍-</button>
-        <span id="attZoomLabel" style="font-size:12.5px; font-weight:700; min-width:46px; text-align:center;">100%</span>
-        <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(0.25)" title="Zoom In">🔍+</button>
-        <button type="button" class="icon-btn" onclick="resetAttachmentZoom()" title="Reset Zoom">↺</button>
+    <div class="preview-modal-card">
+      <div class="modal-head">
+        <h3 id="attPreviewTitle" style="word-break:break-all;">Attachment Preview</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('attachmentPreviewModal')" title="Close">✕</button>
       </div>
 
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" id="attSaveGalleryIconBtn" class="icon-btn" onclick="saveAttachmentToGallery()" title="Save to Gallery">📥</button>
-        <button type="button" id="attShareIconBtn" class="icon-btn" onclick="shareAttachmentFile()" title="Share Photo">📤</button>
-        <button type="button" id="attDeletePhotoIconBtn" class="icon-btn" style="color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="deletePreviewAttachment()" title="Delete Photo">🗑️</button>
+      <div id="attActionToolbar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <div id="attZoomGroup" style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(-0.25)" title="Zoom Out">🔍-</button>
+          <span id="attZoomLabel" style="font-size:12.5px; font-weight:700; min-width:46px; text-align:center;">100%</span>
+          <button type="button" class="icon-btn" onclick="zoomAttachmentPreview(0.25)" title="Zoom In">🔍+</button>
+          <button type="button" class="icon-btn" onclick="resetAttachmentZoom()" title="Reset Zoom">↺</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" id="attSaveGalleryIconBtn" class="icon-btn" onclick="saveAttachmentToGallery()" title="Save to Gallery">📥</button>
+          <button type="button" id="attShareIconBtn" class="icon-btn" onclick="shareAttachmentFile()" title="Share Photo">📤</button>
+          <button type="button" id="attDeletePhotoIconBtn" class="icon-btn" style="color:#f87171; border-color:rgba(248,113,113,0.4);" onclick="deletePreviewAttachment()" title="Delete Photo">🗑️</button>
+        </div>
       </div>
-    </div>
 
-    <div class="att-preview-stage" id="attPreviewStage" style="overflow:auto;"></div>
+      <div class="att-preview-stage" id="attPreviewStage" style="overflow:auto;"></div>
 
-    <div style="margin-top:12px;">
-      <button type="button" class="btn-primary" style="width:100%;" onclick="closeModal('attachmentPreviewModal')">Close</button>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn-primary" style="width:100%;" onclick="closeModal('attachmentPreviewModal')">Close</button>
+      </div>
     </div>
   </div>
-</div>
 
   <!-- ROUNDED-BORDER PDF REPORT PREVIEW MODAL -->
   <div class="overlay" id="pdfPreviewModal" onclick="if(event.target===this) closeModal('pdfPreviewModal')">
@@ -2663,6 +2663,7 @@
       </div>
     </div>
   </div>
+
   <script>
     /* =========================================================================
        PWA DYNAMIC MANIFEST & SERVICE WORKER (HOME SCREEN APP SUPPORT)
@@ -2765,6 +2766,7 @@
       if (subEl) subEl.textContent = `Last sync: ${lastCloudSyncAt}`;
     }
 
+    /* FAST AUTO CLOUD SAVE (120ms debounce for instant feel) */
     function scheduleAutoCloudPush() {
       const cfg = getFirebaseConfig();
       if (!hasFirebaseConfig(cfg)) {
@@ -2773,7 +2775,7 @@
       }
       updateCloudBadgeUI('🔄 Saving...', 'syncing');
       clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => { pushToFirebaseNow(false); }, 450);
+      cloudSyncTimer = setTimeout(() => { pushToFirebaseNow(false); }, 120);
     }
 
     async function pushToFirebaseNow(showFeedback = false) {
@@ -3161,6 +3163,8 @@
     let selectedPaymentMode = 'Cash';
     let editPaymentMode = 'Cash';
     let pendingAttachment = null;
+    let pendingAttachmentData = '';
+    let pendingAttachmentType = '';
 
     let optionModalMode = 'ADD_CATEGORY';
     let optionEditIndex = -1;
@@ -3217,7 +3221,7 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1800);
     }
 
     const ALL_VIEW_IDS = [
@@ -3681,11 +3685,11 @@
           if (book.fieldConfig.contact.show && e.contact) tags.push(e.contact);
 
           return `
-            <div class="entry-card" onclick="openEntryDetailsView('${e.id}')">
+            <div class="entry-card" data-entry-id="${escapeAttr(e.id)}" onclick="openEntryDetailsView('${e.id}')">
               <div>
                 ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('')}</div>` : ''}
                 <div class="remark">${escapeHTML(e.remark || (isIn ? 'Cash In' : 'Cash Out'))}</div>
-                ${e.attachmentName ? `<div class="attach-chip">📎 ${escapeHTML(e.attachmentName)}</div>` : ''}
+                ${e.attachmentName ? `<div class="attach-chip clickable" title="Tap to preview attachment" onclick="event.stopPropagation(); previewEntryAttachment('${e.id}')">📎 ${escapeHTML(e.attachmentName)}</div>` : ''}
                 <div class="entry-time">Entry by ${escapeHTML(e.member || 'You')} at ${escapeHTML(e.timeLabel || '')}</div>
               </div>
               <div class="entry-right">
@@ -3936,7 +3940,9 @@
       const attBox = document.getElementById('edAttachBox');
       if (entry.attachmentName) {
         attBox.style.display = 'inline-block';
-        attBox.textContent = `📎 ${entry.attachmentName}`;
+        attBox.className = 'attach-chip clickable';
+        attBox.textContent = `📎 ${entry.attachmentName} (Tap to preview)`;
+        attBox.onclick = () => previewEntryAttachment(entry.id);
       } else {
         attBox.style.display = 'none';
       }
@@ -4034,6 +4040,8 @@
       editEntryType = entry.type || 'OUT';
       editPaymentMode = entry.paymentMode || (book.paymentModes && book.paymentModes[0]) || 'Cash';
       pendingAttachment = entry.attachmentName || null;
+      pendingAttachmentData = entry.attachmentData || '';
+      pendingAttachmentType = entry.attachmentType || '';
 
       syncEditTypeButtons();
       document.getElementById('editDateInput').value = entry.date || todayISO();
@@ -4042,8 +4050,14 @@
       document.getElementById('editRemarkInput').value = entry.remark || '';
 
       const attBox = document.getElementById('editAttachedPreviewBox');
-      if (pendingAttachment) { attBox.style.display = 'inline-block'; attBox.textContent = `📎 Attached: ${pendingAttachment}`; }
-      else attBox.style.display = 'none';
+      if (pendingAttachment) {
+        attBox.style.display = 'inline-block';
+        attBox.className = 'attach-chip clickable';
+        attBox.textContent = `📎 Attached: ${pendingAttachment} (Tap to preview)`;
+        attBox.onclick = () => openAttachmentPreviewModal(pendingAttachment, pendingAttachmentData, pendingAttachmentType, entry.id);
+      } else {
+        attBox.style.display = 'none';
+      }
 
       const conSel = document.getElementById('editContactSelect');
       const contacts = (book.contacts || []).map(c => typeof c === 'string' ? c : c.name);
@@ -4101,6 +4115,7 @@
       rec.start();
     }
 
+    /* INSTANT UPDATE + AUTO BACK TO ENTRY DETAILS */
     function updateViewingEntry() {
       const book = getActiveBook();
       const entry = getEntryById(viewingEntryId);
@@ -4120,12 +4135,14 @@
       entry.category = document.getElementById('editCatSelect').value;
       entry.paymentMode = editPaymentMode;
       entry.attachmentName = pendingAttachment || '';
+      entry.attachmentData = pendingAttachmentData || entry.attachmentData || '';
+      entry.attachmentType = pendingAttachmentType || entry.attachmentType || '';
       entry.customValues = customValues;
 
       book.updatedAt = todayISO();
       logBookActivity(book, `Updated entry (${formatNum(amount)})`);
       saveDB();
-      showToast('Entry updated & synced');
+      showToast('Updated & synced');
       openEntryDetailsView(entry.id);
     }
 
@@ -4153,6 +4170,8 @@
       if (!book) return;
       activeEntryType = type;
       pendingAttachment = null;
+      pendingAttachmentData = '';
+      pendingAttachmentType = '';
 
       hideAllViews();
       currentSubView = 'ADD_ENTRY';
@@ -4233,16 +4252,64 @@
       inp.click();
     }
 
-    function handleAttachmentSelected(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      pendingAttachment = file.name;
-      const targetBox = currentSubView === 'EDIT_ENTRY' ? document.getElementById('editAttachedPreviewBox') : document.getElementById('attachedPreviewBox');
-      targetBox.textContent = `📎 Attached: ${file.name}`;
-      targetBox.style.display = 'inline-block';
-      showToast('File attached');
+    /* FAST PHOTO COMPRESSION (ANY QUALITY -> SMALLER COMPRESSED SIZE + INSTANT PREVIEW) */
+    function compressImageFileToDataURL(file, maxWidth = 720, quality = 0.62) {
+      return new Promise((resolve) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ''));
+          r.onerror = () => resolve('');
+          r.readAsDataURL(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width || maxWidth;
+            let h = img.height || maxWidth;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(String(ev.target.result || ''));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
     }
 
+    async function handleAttachmentSelected(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      pendingAttachment = file.name || 'photo.jpg';
+      pendingAttachmentType = file.type && file.type.startsWith('image/') ? 'image/jpeg' : (file.type || '');
+
+      const compressedData = await compressImageFileToDataURL(file, 720, 0.62);
+      pendingAttachmentData = compressedData;
+
+      const targetBox = currentSubView === 'EDIT_ENTRY'
+        ? document.getElementById('editAttachedPreviewBox')
+        : document.getElementById('attachedPreviewBox');
+
+      if (targetBox) {
+        targetBox.textContent = `📎 Attached: ${pendingAttachment} (Tap to preview)`;
+        targetBox.className = 'attach-chip clickable';
+        targetBox.style.display = 'inline-block';
+        targetBox.onclick = () => openAttachmentPreviewModal(pendingAttachment, pendingAttachmentData, pendingAttachmentType);
+      }
+      showToast('Photo compressed & ready');
+    }
+
+    /* SAVE ENTRY & AUTO BACK TO BOOK DETAIL */
     function saveEntryFromScreen(andAddNew) {
       const book = getActiveBook();
       if (!book) return;
@@ -4284,6 +4351,8 @@
         contact,
         customValues,
         attachmentName: pendingAttachment || '',
+        attachmentData: pendingAttachmentData || '',
+        attachmentType: pendingAttachmentType || '',
         member: db.profile.name || 'You',
         remark
       });
@@ -4292,8 +4361,11 @@
       saveDB();
       showToast(activeEntryType === 'IN' ? 'Cash In saved & synced' : 'Cash Out saved & synced');
 
+      pendingAttachment = null;
+      pendingAttachmentData = '';
+      pendingAttachmentType = '';
+
       if (andAddNew) {
-        pendingAttachment = null;
         document.getElementById('entryAmountInput').value = '';
         document.getElementById('entryRemarkInput').value = '';
         document.getElementById('attachedPreviewBox').style.display = 'none';
@@ -4971,7 +5043,7 @@
       db.businesses = db.businesses.filter(b => b.id !== biz.id);
       db.activeBusinessId = db.businesses[0].id;
       saveDB();
-      showToast(`Deleted ${biz.name}`);
+      showToast('Business deleted');
       switchMainNav('CASHBOOKS');
     }
 
@@ -4980,18 +5052,18 @@
       currentSubView = 'APP_SETTINGS_DETAIL';
       document.getElementById('appSettingsView').style.display = 'block';
       refreshBarsVisibility();
-      syncAppSettingsUI();
+      renderAppSettingsDetailUI();
     }
 
-    function syncAppSettingsUI() {
-      const s = db.appSettings || DEFAULT_DB.appSettings;
-      document.getElementById('appLockSwitch').classList.toggle('on', !!s.appLock);
-      document.getElementById('groupNotifSwitch').classList.toggle('on', !!s.groupBookNotifications);
-      document.getElementById('dailyReminderSwitch').classList.toggle('on', s.dailyEntryReminder !== false);
-      document.getElementById('appNotifSwitch').classList.toggle('on', s.appNotifications !== false);
-      document.getElementById('appLangLabel').textContent = s.language || 'English';
-      document.getElementById('darkThemeSwitch').classList.toggle('on', s.darkTheme !== false);
+    function renderAppSettingsDetailUI() {
+      const a = db.appSettings || DEFAULT_DB.appSettings;
       document.getElementById('appSetBackupSub').textContent = `Last sync: ${lastCloudSyncAt}`;
+      document.getElementById('appLockSwitch').classList.toggle('on', !!a.appLock);
+      document.getElementById('groupNotifSwitch').classList.toggle('on', !!a.groupBookNotifications);
+      document.getElementById('dailyReminderSwitch').classList.toggle('on', !!a.dailyEntryReminder);
+      document.getElementById('appNotifSwitch').classList.toggle('on', !!a.appNotifications);
+      document.getElementById('darkThemeSwitch').classList.toggle('on', a.darkTheme !== false);
+      document.getElementById('appLangLabel').textContent = a.language || 'English';
     }
 
     function applyThemeFromSettings() {
@@ -5000,114 +5072,111 @@
     }
 
     function toggleAppSetting(key) {
-      db.appSettings[key] = !db.appSettings[key];
-      if (key === 'darkTheme') applyThemeFromSettings();
+      db.appSettings = db.appSettings || { ...DEFAULT_DB.appSettings };
+      if (key === 'darkTheme') db.appSettings.darkTheme = !(db.appSettings.darkTheme !== false);
+      else db.appSettings[key] = !db.appSettings[key];
+      applyThemeFromSettings();
       saveDB();
-      syncAppSettingsUI();
+      renderAppSettingsDetailUI();
+      showToast('Setting updated');
     }
 
     function cycleAppLanguage() {
-      const langs = ['English', 'தமிழ்'];
-      const cur = db.appSettings.language || 'English';
-      db.appSettings.language = langs[(langs.indexOf(cur) + 1) % langs.length];
+      const langs = ['English', 'தமிழ்', 'සිංහල'];
+      const cur = (db.appSettings && db.appSettings.language) || 'English';
+      const next = langs[(langs.indexOf(cur) + 1) % langs.length];
+      db.appSettings.language = next;
       saveDB();
-      syncAppSettingsUI();
-      showToast(`Language: ${db.appSettings.language}`);
+      renderAppSettingsDetailUI();
+      showToast(`Language: ${next}`);
     }
 
     function openDataBackupView() {
-      const cfg = getFirebaseConfig();
       hideAllViews();
       currentSubView = 'DATA_BACKUP';
       document.getElementById('dataBackupView').style.display = 'block';
       refreshBarsVisibility();
+      const cfg = getFirebaseConfig();
       document.getElementById('fbDatabaseUrl').value = cfg.databaseUrl || DEFAULT_FIREBASE_URL;
-      document.getElementById('cloudSyncId').value = cfg.syncId || db.profile.email || '';
+      document.getElementById('cloudSyncId').value = cfg.syncId || db.profile.email || 'mohamedrislan520@gmail.com';
       document.getElementById('cloudSecretKey').value = cfg.secretKey || getSavedPin() || '';
       document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
-    function readFirebaseFormInputs() {
-      return {
-        databaseUrl: cleanFirebaseUrl(document.getElementById('fbDatabaseUrl').value || DEFAULT_FIREBASE_URL),
-        syncId: (document.getElementById('cloudSyncId').value || '').trim(),
-        secretKey: (document.getElementById('cloudSecretKey').value || '').trim()
-      };
-    }
-
     async function manualSyncNow() {
-      const form = readFirebaseFormInputs();
-      saveFirebaseConfigObj(form);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      const urlVal = cleanFirebaseUrl(document.getElementById('fbDatabaseUrl').value || DEFAULT_FIREBASE_URL);
+      const idVal = (document.getElementById('cloudSyncId').value || '').trim();
+      const keyVal = (document.getElementById('cloudSecretKey').value || '').trim();
+      saveFirebaseConfigObj({ databaseUrl: urlVal, syncId: idVal, secretKey: keyVal });
       await pushToFirebaseNow(true);
-      document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
     async function saveCloudFromView() {
-      const form = readFirebaseFormInputs();
-      if (!form.databaseUrl || !form.syncId) {
-        return showToast('Enter Firebase Database URL & Sync ID');
-      }
-      saveFirebaseConfigObj(form);
+      const urlVal = cleanFirebaseUrl(document.getElementById('fbDatabaseUrl').value || DEFAULT_FIREBASE_URL);
+      const idVal = (document.getElementById('cloudSyncId').value || '').trim();
+      const keyVal = (document.getElementById('cloudSecretKey').value || '').trim();
+      if (!idVal) return showToast('Enter Sync ID / Email');
+      saveFirebaseConfigObj({ databaseUrl: urlVal, syncId: idVal, secretKey: keyVal });
+      saveDB();
       await pushToFirebaseNow(true);
-      document.getElementById('lastSyncTimeDisplay').textContent = lastCloudSyncAt;
     }
 
     async function pullFromCloudFromView() {
-      const form = readFirebaseFormInputs();
-      await pullFromFirebaseByInputs(form.databaseUrl, form.syncId, form.secretKey);
+      const urlVal = cleanFirebaseUrl(document.getElementById('fbDatabaseUrl').value || DEFAULT_FIREBASE_URL);
+      const idVal = (document.getElementById('cloudSyncId').value || '').trim();
+      const keyVal = (document.getElementById('cloudSecretKey').value || '').trim();
+      await pullFromFirebaseByInputs(urlVal, idVal, keyVal);
     }
 
     function openDailyReminderView() {
-      const rem = (db.appSettings && db.appSettings.reminder) || { time: '8:00 PM', repeat: 'Everyday' };
-      reminderDraftTime = rem.time || '8:00 PM';
-      reminderDraftRepeat = rem.repeat || 'Everyday';
       hideAllViews();
       currentSubView = 'DAILY_REMINDER';
       document.getElementById('dailyReminderView').style.display = 'block';
       refreshBarsVisibility();
-      syncReminderUI();
+      const rem = (db.appSettings && db.appSettings.reminder) || { time: '8:00 PM', repeat: 'Everyday' };
+      reminderDraftTime = rem.time || '8:00 PM';
+      reminderDraftRepeat = rem.repeat || 'Everyday';
+      syncReminderDraftUI();
     }
 
     function pickReminderTime(t) {
       reminderDraftTime = t;
-      document.getElementById('customReminderTimeWrap').style.display = t === 'Custom' ? 'block' : 'none';
-      syncReminderUI();
+      document.getElementById('customReminderTimeWrap').style.display = (t === 'Custom') ? 'block' : 'none';
+      syncReminderDraftUI();
     }
 
-    function pickReminderRepeat(r) { reminderDraftRepeat = r; syncReminderUI(); }
+    function pickReminderRepeat(r) { reminderDraftRepeat = r; syncReminderDraftUI(); }
 
-    function syncReminderUI() {
-      const presets = ['6:00 PM', '7:00 PM', '8:00 PM', '9:00 PM'];
-      document.querySelectorAll('#dailyReminderView .time-pill').forEach(btn => {
-        const dt = btn.getAttribute('data-time');
-        const active = presets.includes(reminderDraftTime) ? dt === reminderDraftTime : dt === 'Custom';
-        btn.classList.toggle('active', active);
-      });
+    function syncReminderDraftUI() {
+      document.querySelectorAll('#dailyReminderView .time-pill').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-time') === reminderDraftTime));
       document.getElementById('remRepeatEveryday').classList.toggle('selected', reminderDraftRepeat === 'Everyday');
       document.getElementById('remRepeatCustom').classList.toggle('selected', reminderDraftRepeat === 'Custom');
-      document.getElementById('remPreviewTitle').textContent = `${reminderDraftRepeat} at ${reminderDraftTime}`;
+      let tLabel = reminderDraftTime;
+      if (reminderDraftTime === 'Custom') {
+        const raw = document.getElementById('customReminderTimeInput').value || '20:00';
+        tLabel = formatTime12(raw).toUpperCase();
+      }
+      document.getElementById('remPreviewTitle').textContent = `${reminderDraftRepeat} at ${tLabel}`;
     }
 
     function saveDailyReminder() {
-      let finalTime = reminderDraftTime;
+      let tLabel = reminderDraftTime;
       if (reminderDraftTime === 'Custom') {
         const raw = document.getElementById('customReminderTimeInput').value || '20:00';
-        finalTime = formatTime12(raw).toUpperCase();
+        tLabel = formatTime12(raw).toUpperCase();
       }
+      db.appSettings.reminder = { time: tLabel, repeat: reminderDraftRepeat };
       db.appSettings.dailyEntryReminder = true;
-      db.appSettings.reminder = { time: finalTime, repeat: reminderDraftRepeat };
       saveDB();
-      showToast(`Reminder saved: ${reminderDraftRepeat} at ${finalTime}`);
+      showToast(`Reminder saved: ${reminderDraftRepeat} at ${tLabel}`);
       openAppSettingsView();
     }
 
     function resetAllAppData() {
       localStorage.removeItem(STORAGE_KEY);
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
-      saveDB();
-      showToast('Data reset to default');
-      switchMainNav('CASHBOOKS');
+      activeBookId = null; viewingEntryId = null;
+      saveDB(); showToast('Local data reset to defaults'); switchMainNav('CASHBOOKS');
     }
 
     /* ---------- REPORTS & PDF SETTINGS ---------- */
@@ -5115,91 +5184,82 @@
       const book = getActiveBook();
       if (!book) return;
       hideAllViews(); currentSubView = 'REPORT'; document.getElementById('reportView').style.display = 'block';
-      document.getElementById('reportBookSubtitle').textContent = `${book.name} · ${getActiveBusiness().name}`;
-      document.getElementById('repCategory').innerHTML = ['ALL', ...(book.categories || [])].map(c => `<option value="${escapeAttr(c)}">${c === 'ALL' ? 'All' : escapeHTML(c)}</option>`).join('');
-      document.getElementById('repMode').innerHTML = ['ALL', ...(book.paymentModes || [])].map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All' : escapeHTML(m)}</option>`).join('');
+      document.getElementById('reportBookSubtitle').textContent = book.name;
       refreshBarsVisibility();
+      document.getElementById('repCategory').innerHTML = `<option value="ALL">All Categories</option>` + (book.categories || []).map(c => `<option value="${escapeAttr(c)}">${escapeHTML(c)}</option>`).join('');
+      document.getElementById('repMode').innerHTML = `<option value="ALL">All Payment Modes</option>` + (book.paymentModes || []).map(m => `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`).join('');
       renderReportPreview();
     }
 
     function selectReportType(rtype) {
       selectedReportType = rtype;
-      document.querySelectorAll('#reportTypeList .radio-card').forEach(card => card.classList.toggle('selected', card.getAttribute('data-rtype') === rtype));
+      document.querySelectorAll('#reportTypeList .radio-card').forEach(el => el.classList.toggle('selected', el.getAttribute('data-rtype') === rtype));
       renderReportPreview();
     }
 
-    function getFilteredReportRows() {
-      const book = getActiveBook();
-      if (!book) return [];
+    function getFilteredReportEntries(book) {
       const dur = document.getElementById('repDuration').value;
-      const rType = document.getElementById('repType').value;
+      const type = document.getElementById('repType').value;
       const cat = document.getElementById('repCategory').value;
       const mode = document.getElementById('repMode').value;
-      const ym = new Date().toISOString().slice(0, 7);
-      const td = todayISO();
-
+      const nowISO = todayISO();
+      const thisMonthPrefix = nowISO.slice(0, 7);
       return getChronologicalEntriesWithBalance(book).filter(e => {
-        if (dur === 'TODAY' && e.date !== td) return false;
-        if (dur === 'MONTH' && !String(e.date || '').startsWith(ym)) return false;
-        if (rType !== 'ALL' && e.type !== rType) return false;
+        if (type !== 'ALL' && e.type !== type) return false;
         if (cat !== 'ALL' && e.category !== cat) return false;
         if (mode !== 'ALL' && e.paymentMode !== mode) return false;
+        if (dur === 'TODAY' && e.date !== nowISO) return false;
+        if (dur === 'MONTH' && !String(e.date || '').startsWith(thisMonthPrefix)) return false;
         return true;
       });
     }
 
-    function renderReportPreview() {
-      const rows = getFilteredReportRows();
-      const box = document.getElementById('reportPreviewBox');
+    function buildReportRowsAndHeaders(book) {
+      const rows = getFilteredReportEntries(book);
       if (selectedReportType === 'ALL_ENTRIES') {
-        if (!rows.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No matching entries for selected filters.</div>`; return; }
-        box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview: All Entries Report (${rows.length})</div><table class="rep-table"><thead><tr><th>Date</th><th>Remark</th><th>Category</th><th>Mode</th><th>In</th><th>Out</th><th>Balance</th></tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.remark || '-')}</td><td>${escapeHTML(r.category || '-')}</td><td>${escapeHTML(r.paymentMode || '-')}</td><td class="pos">${r.type === 'IN' ? formatNum(r.amount) : '-'}</td><td class="neg">${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td><td>${formatNum(r.runningBalance)}</td></tr>`).join('')}</tbody></table>`;
-        return;
+        return {
+          headers: ['Date', 'Time', 'Type', 'Amount', 'Balance', 'Category', 'Mode', 'Contact', 'Remark'],
+          dataRows: rows.map(r => [r.date, r.timeLabel || '', r.type === 'IN' ? 'Cash In' : 'Cash Out', r.amount, r.runningBalance, r.category || '', r.paymentMode || '', r.contact || '', r.remark || ''])
+        };
       }
-
-      const map = new Map();
+      const grpMap = new Map();
       rows.forEach(r => {
         let key = r.date;
         if (selectedReportType === 'CONTACT_WISE') key = r.contact || 'No Contact';
-        if (selectedReportType === 'CATEGORY_WISE') key = r.category || 'Uncategorized';
-        if (selectedReportType === 'PAYMENT_WISE') key = r.paymentMode || 'Cash';
-        if (!map.has(key)) map.set(key, { key, cashIn: 0, cashOut: 0 });
-        const cur = map.get(key);
-        if (r.type === 'IN') cur.cashIn += Number(r.amount) || 0;
-        else cur.cashOut += Number(r.amount) || 0;
+        else if (selectedReportType === 'CATEGORY_WISE') key = r.category || 'Uncategorized';
+        else if (selectedReportType === 'PAYMENT_WISE') key = r.paymentMode || 'Cash';
+        if (!grpMap.has(key)) grpMap.set(key, { key, cashIn: 0, cashOut: 0 });
+        const item = grpMap.get(key);
+        if (r.type === 'IN') item.cashIn += Number(r.amount) || 0;
+        else item.cashOut += Number(r.amount) || 0;
       });
-      const grouped = Array.from(map.values());
-      if (!grouped.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No summary data for selected filters.</div>`; return; }
+      const labelTitle = { DAY_WISE: 'Date', CONTACT_WISE: 'Contact', CATEGORY_WISE: 'Category', PAYMENT_WISE: 'Payment Mode' }[selectedReportType] || 'Group';
+      return {
+        headers: [labelTitle, 'Total In (+)', 'Total Out (-)', 'Net Balance'],
+        dataRows: Array.from(grpMap.values()).map(g => [g.key, g.cashIn, g.cashOut, g.cashIn - g.cashOut])
+      };
+    }
 
-      box.innerHTML = `<div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Preview: Summary (${grouped.length})</div><table class="rep-table"><thead><tr><th>Group</th><th>Total In</th><th>Total Out</th><th>Net</th></tr></thead><tbody>${grouped.map(g => `<tr><td>${escapeHTML(g.key)}</td><td class="pos">${formatNum(g.cashIn)}</td><td class="neg">${formatNum(g.cashOut)}</td><td>${formatNum(g.cashIn - g.cashOut)}</td></tr>`).join('')}</tbody></table>`;
+    function renderReportPreview() {
+      const book = getActiveBook();
+      if (!book) return;
+      const { headers, dataRows } = buildReportRowsAndHeaders(book);
+      const box = document.getElementById('reportPreviewBox');
+      if (!dataRows.length) { box.innerHTML = `<div style="color:var(--muted); font-size:13px;">No entries match the selected report filters.</div>`; return; }
+      box.innerHTML = `<table class="rep-table"><thead><tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${dataRows.map(dr => `<tr>${dr.map(cell => `<td>${escapeHTML(String(cell))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     }
 
     function exportExcelReport() {
       const book = getActiveBook();
-      const rows = getFilteredReportRows();
-      if (!book || !rows.length) return showToast('No entries to export');
-      const header = ['Date', 'Time', 'Type', 'Remark', 'Category', 'Payment Mode', 'Contact', 'Amount', 'Balance'];
-      const csv = [header.join(','), ...rows.map(r => [r.date, r.timeLabel || '', r.type, r.remark || '', r.category || '', r.paymentMode || '', r.contact || '', r.amount, r.runningBalance].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${book.name.replace(/\s+/g, '_')}_report.csv`;
-      a.click();
-      showToast('CSV / Excel report downloaded');
-    }
-
-    function generatePdfReport() {
-      const book = getActiveBook();
-      const biz = getActiveBusiness();
-      const rows = getFilteredReportRows();
       if (!book) return;
-      let totalIn = 0, totalOut = 0;
-      rows.forEach(r => { if (r.type === 'IN') totalIn += Number(r.amount) || 0; else totalOut += Number(r.amount) || 0; });
-
-      const win = window.open('', '_blank');
-      if (!win) return showToast('Allow popups to print/save PDF');
-      win.document.write(`<!DOCTYPE html><html><head><title>${escapeHTML(book.name)} Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:7px;font-size:12px;text-align:left}th{background:#f3f4f6}</style></head><body><h2>${escapeHTML(biz.name)} — ${escapeHTML(book.name)}</h2><p><strong>Net Balance:</strong> ${formatNum(totalIn - totalOut)} | <strong>Total In:</strong> ${formatNum(totalIn)} | <strong>Total Out:</strong> ${formatNum(totalOut)}</p><table><thead><tr><th>Date</th><th>Type</th><th>Remark</th><th>Category</th><th>Mode</th><th>Amount</th><th>Balance</th></tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHTML(r.date)}</td><td>${r.type}</td><td>${escapeHTML(r.remark || '-')}</td><td>${escapeHTML(r.category || '-')}</td><td>${escapeHTML(r.paymentMode || '-')}</td><td>${formatNum(r.amount)}</td><td>${formatNum(r.runningBalance)}</td></tr>`).join('')}</tbody></table><script>window.print();<\/script></body></html>`);
-      win.document.close();
+      const { headers, dataRows } = buildReportRowsAndHeaders(book);
+      const csvLines = [headers, ...dataRows].map(row => row.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${book.name.replace(/\s+/g, '_')}_${selectedReportType}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('Excel (CSV) downloaded');
     }
 
     function openPdfSettingsView() {
@@ -5208,2058 +5268,257 @@
       document.getElementById('pdfBizNameLabel').textContent = biz.name;
       syncBizLogoBox('pdfBizIconBox', biz);
       refreshBarsVisibility();
-      renderPdfSettingsUI();
-    }
 
-    function renderPdfSettingsUI() {
       const cols = db.pdfSettings.columns;
-      const defs = [
-        ['balance', 'Balance', false], ['remark', 'Remark', false], ['contactName', 'Contact Name', false],
-        ['member', 'Member', false], ['category', 'Category', false], ['paymentMode', 'Payment Mode', false],
-        ['time', 'Time', false], ['date', 'Date', true], ['cashIn', 'Cash In', true], ['cashOut', 'Cash Out', true]
+      const colDefs = [
+        { key: 'balance', label: 'Balance', locked: false },
+        { key: 'remark', label: 'Remark', locked: false },
+        { key: 'contactName', label: 'Contact Name', locked: false },
+        { key: 'member', label: 'Member', locked: false },
+        { key: 'category', label: 'Category', locked: false },
+        { key: 'paymentMode', label: 'Payment mode', locked: false },
+        { key: 'time', label: 'Time', locked: false },
+        { key: 'date', label: 'Date', locked: true },
+        { key: 'cashIn', label: 'Cash In', locked: true },
+        { key: 'cashOut', label: 'Cash Out', locked: true }
       ];
-      document.getElementById('pdfColumnsContainer').innerHTML = defs.map(([k, lbl, locked]) => {
-        const checked = locked ? true : !!cols[k];
-        return `<div class="check-row ${locked ? 'disabled' : ''}" onclick="${locked ? '' : `togglePdfCol('${k}')`}"><span style="font-size:13.5px; font-weight:600;">${lbl}</span><span class="check-box ${checked ? '' : 'unchecked'}">${checked ? '✓' : ''}</span></div>`;
+
+      document.getElementById('pdfColumnsContainer').innerHTML = colDefs.map(c => {
+        const checked = c.locked ? true : !!cols[c.key];
+        return `<div class="check-row ${c.locked ? 'disabled' : ''}" onclick="${c.locked ? '' : `togglePdfCol('${c.key}')`}"><span style="font-size:14px;">${c.label}</span><span class="check-box ${checked ? '' : 'unchecked'}">✓</span></div>`;
       }).join('');
 
       const other = db.pdfSettings.other;
-      document.getElementById('pdfOtherOptionsContainer').innerHTML = [
-        ['nameAndMobile', 'Name and Mobile Number'],
-        ['appliedFilters', 'Applied Filters']
-      ].map(([k, lbl]) => {
-        const checked = !!other[k];
-        return `<div class="check-row" onclick="togglePdfOther('${k}')"><span style="font-size:13.5px; font-weight:600;">${lbl}</span><span class="check-box ${checked ? '' : 'unchecked'}">${checked ? '✓' : ''}</span></div>`;
-      }).join('');
+      document.getElementById('pdfOtherOptionsContainer').innerHTML = `
+        <div class="check-row" onclick="togglePdfOther('nameAndMobile')"><span style="font-size:14px;">Name &amp; Mobile Number</span><span class="check-box ${other.nameAndMobile ? '' : 'unchecked'}">✓</span></div>
+        <div class="check-row" onclick="togglePdfOther('appliedFilters')"><span style="font-size:14px;">Applied filters</span><span class="check-box ${other.appliedFilters ? '' : 'unchecked'}">✓</span></div>
+      `;
     }
 
-    function togglePdfCol(k) { db.pdfSettings.columns[k] = !db.pdfSettings.columns[k]; renderPdfSettingsUI(); }
-    function togglePdfOther(k) { db.pdfSettings.other[k] = !db.pdfSettings.other[k]; renderPdfSettingsUI(); }
-    function savePdfSettings() { saveDB(); showToast('PDF report settings saved'); openReportView(); }
+    function togglePdfCol(k) { db.pdfSettings.columns[k] = !db.pdfSettings.columns[k]; openPdfSettingsView(); }
+    function togglePdfOther(k) { db.pdfSettings.other[k] = !db.pdfSettings.other[k]; openPdfSettingsView(); }
+    function savePdfSettings() { saveDB(); showToast('PDF settings saved'); openReportView(); }
 
-    /* ---------- MODALS & ESCAPE ---------- */
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function escapeHTML(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function escapeAttr(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    /* =========================================================================
+       ATTACHMENT PREVIEW MODAL (IMAGE ZOOM + DOWNLOAD & PRINTABLE PDF PREVIEW)
+       ========================================================================= */
+    let attZoomScale = 1;
+    let previewAttMeta = { name: '', dataUrl: '', mimeType: '', entryId: '' };
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.querySelectorAll('.overlay.open').forEach(m => m.classList.remove('open'));
-        closeFilterModal();
-      }
-    });
-
-    /* ---------- BOOTSTRAP ---------- */
-    (function boot() {
-      const cfg = getFirebaseConfig();
-      if (!localStorage.getItem(FIREBASE_CFG_KEY)) {
-        saveFirebaseConfigObj(cfg);
-      }
-      initPinScreen();
-
-      if (hasFirebaseConfig(cfg) && navigator.onLine) {
-        pullFromFirebaseByInputs(cfg.databaseUrl, cfg.syncId, cfg.secretKey);
-      }
-    })();
-        /* ---------- ATTACHMENT PREVIEW & DATA STORAGE ---------- */
-    let pendingAttachmentData = '';
-    let pendingAttachmentType = '';
-
-    function handleAttachmentSelected(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      pendingAttachment = file.name;
-      pendingAttachmentType = file.type || '';
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        pendingAttachmentData = String(reader.result || '');
-        const targetBox = currentSubView === 'EDIT_ENTRY'
-          ? document.getElementById('editAttachedPreviewBox')
-          : document.getElementById('attachedPreviewBox');
-        targetBox.textContent = `📎 Attached: ${file.name} (Tap to preview)`;
-        targetBox.className = 'attach-chip clickable';
-        targetBox.style.display = 'inline-block';
-        targetBox.onclick = () => openAttachmentPreviewModal(pendingAttachment, pendingAttachmentData, pendingAttachmentType);
-        showToast('File attached');
+    function openAttachmentPreviewModal(name, dataUrl, mimeType = '', entryId = '') {
+      previewAttMeta = {
+        name: name || 'attachment',
+        dataUrl: dataUrl || '',
+        mimeType: mimeType || '',
+        entryId: entryId || ''
       };
-      reader.readAsDataURL(file);
+      attZoomScale = 1;
+
+      const titleEl = document.getElementById('attPreviewTitle');
+      const stageEl = document.getElementById('attPreviewStage');
+      const zoomGroup = document.getElementById('attZoomGroup');
+      const saveGalleryBtn = document.getElementById('attSaveGalleryIconBtn');
+      const shareBtn = document.getElementById('attShareIconBtn');
+      const delPhotoBtn = document.getElementById('attDeletePhotoIconBtn');
+
+      if (titleEl) titleEl.textContent = previewAttMeta.name;
+      if (document.getElementById('attZoomLabel')) {
+        document.getElementById('attZoomLabel').textContent = '100%';
+      }
+
+      const lowerName = (previewAttMeta.name || '').toLowerCase();
+      const isPdf = (previewAttMeta.mimeType || '').includes('pdf') || lowerName.endsWith('.pdf');
+      const isImage = (previewAttMeta.mimeType || '').startsWith('image/') ||
+        /\.(png|jpg|jpeg|webp|gif)$/i.test(lowerName) ||
+        String(previewAttMeta.dataUrl || '').startsWith('data:image/');
+
+      if (saveGalleryBtn) saveGalleryBtn.style.display = previewAttMeta.dataUrl ? 'inline-flex' : 'none';
+      if (shareBtn) shareBtn.style.display = previewAttMeta.dataUrl ? 'inline-flex' : 'none';
+      if (delPhotoBtn) delPhotoBtn.style.display = 'inline-flex';
+
+      if (previewAttMeta.dataUrl && isImage) {
+        if (zoomGroup) zoomGroup.style.display = 'flex';
+        stageEl.innerHTML = `<img id="attZoomImg" src="${previewAttMeta.dataUrl}" alt="${escapeAttr(previewAttMeta.name)}" style="transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;" />`;
+      } else if (previewAttMeta.dataUrl && isPdf) {
+        if (zoomGroup) zoomGroup.style.display = 'none';
+        stageEl.innerHTML = `<iframe src="${previewAttMeta.dataUrl}" title="${escapeAttr(previewAttMeta.name)}"></iframe>`;
+      } else {
+        if (zoomGroup) zoomGroup.style.display = 'none';
+        stageEl.innerHTML = `
+          <div style="text-align:center; padding:18px; color:var(--muted);">
+            <div style="font-size:32px; margin-bottom:8px;">📎</div>
+            <strong style="color:var(--text); display:block; margin-bottom:4px;">${escapeHTML(previewAttMeta.name)}</strong>
+            <div style="font-size:12px;">File attached to this entry.</div>
+          </div>`;
+      }
+
+      document.getElementById('attachmentPreviewModal').classList.add('open');
     }
 
-    function openAttachmentPreviewModal(name, dataUrl, mimeType) {
-      document.getElementById('attPreviewTitle').textContent = name || 'Attachment Preview';
-      const stage = document.getElementById('attPreviewStage');
-      const dl = document.getElementById('attDownloadLink');
+    function zoomAttachmentPreview(delta) {
+      attZoomScale = Math.min(3, Math.max(0.5, Number((attZoomScale + delta).toFixed(2))));
+      const img = document.getElementById('attZoomImg');
+      const lbl = document.getElementById('attZoomLabel');
+      if (img) img.style.transform = `scale(${attZoomScale})`;
+      if (lbl) lbl.textContent = `${Math.round(attZoomScale * 100)}%`;
+    }
 
-      if (!dataUrl) {
-        stage.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:18px;">Preview not available for this older entry.<br/>Attach again to enable full preview.</div>`;
-        dl.style.display = 'none';
-      } else {
-        dl.style.display = 'inline-block';
-        dl.href = dataUrl;
-        dl.download = name || 'attachment';
-        const isPdf = (mimeType && mimeType.includes('pdf')) || String(name || '').toLowerCase().endsWith('.pdf') || dataUrl.startsWith('data:application/pdf');
-        if (isPdf) {
-          stage.innerHTML = `<iframe src="${dataUrl}" title="PDF Preview"></iframe>`;
-        } else {
-          stage.innerHTML = `<img src="${dataUrl}" alt="${escapeAttr(name || 'Attachment')}" />`;
+    function resetAttachmentZoom() {
+      attZoomScale = 1;
+      const img = document.getElementById('attZoomImg');
+      const lbl = document.getElementById('attZoomLabel');
+      if (img) img.style.transform = 'scale(1)';
+      if (lbl) lbl.textContent = '100%';
+    }
+
+    function saveAttachmentToGallery() {
+      if (!previewAttMeta.dataUrl) {
+        return showToast('No file data available to save');
+      }
+      const a = document.createElement('a');
+      a.href = previewAttMeta.dataUrl;
+      a.download = previewAttMeta.name || 'rk-cashbook-photo.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Saved to device / gallery');
+    }
+
+    async function shareAttachmentFile() {
+      if (!previewAttMeta.dataUrl) {
+        return showToast('No file available to share');
+      }
+      try {
+        if (navigator.share && navigator.canShare) {
+          const res = await fetch(previewAttMeta.dataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], previewAttMeta.name || 'photo.jpg', { type: blob.type || 'image/jpeg' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: previewAttMeta.name, files: [file] });
+            return;
+          }
+        }
+        if (navigator.share) {
+          await navigator.share({ title: previewAttMeta.name, text: `Attachment: ${previewAttMeta.name}` });
+          return;
+        }
+        saveAttachmentToGallery();
+      } catch (e) {
+        showToast('Share cancelled');
+      }
+    }
+
+    function deletePreviewAttachment() {
+      const book = getActiveBook();
+      if (previewAttMeta.entryId && book) {
+        const entry = (book.entries || []).find(e => e.id === previewAttMeta.entryId);
+        if (entry) {
+          entry.attachmentName = '';
+          entry.attachmentData = '';
+          entry.attachmentType = '';
+          book.updatedAt = todayISO();
+          saveDB();
+          if (currentSubView === 'ENTRY_DETAILS' && viewingEntryId === entry.id) {
+            openEntryDetailsView(entry.id);
+          } else if (currentSubView === 'DETAIL') {
+            renderEntries();
+          }
         }
       }
-      document.getElementById('attachmentPreviewModal').classList.add('open');
+
+      if (currentSubView === 'ADD_ENTRY' || currentSubView === 'EDIT_ENTRY') {
+        pendingAttachment = null;
+        pendingAttachmentData = '';
+        pendingAttachmentType = '';
+        const addBox = document.getElementById('attachedPreviewBox');
+        const editBox = document.getElementById('editAttachedPreviewBox');
+        if (addBox) addBox.style.display = 'none';
+        if (editBox) editBox.style.display = 'none';
+      }
+
+      closeModal('attachmentPreviewModal');
+      showToast('Photo deleted & synced');
     }
 
     function previewEntryAttachment(entryId) {
       const entry = getEntryById(entryId);
-      if (!entry) return;
-      openAttachmentPreviewModal(entry.attachmentName, entry.attachmentData || '', entry.attachmentType || '');
+      if (!entry || !entry.attachmentName) return;
+      openAttachmentPreviewModal(
+        entry.attachmentName,
+        entry.attachmentData || '',
+        entry.attachmentType || '',
+        entry.id
+      );
     }
 
-    /* Override Save / Update so attachmentData & attachmentType are saved */
-    const _origSaveEntry = saveEntryFromScreen;
-    saveEntryFromScreen = function(andAddNew) {
-      const book = getActiveBook();
-      const beforeCount = book ? (book.entries || []).length : 0;
-      _origSaveEntry(andAddNew);
-      if (book && (book.entries || []).length > beforeCount) {
-        const lastEntry = book.entries[book.entries.length - 1];
-        if (pendingAttachment) {
-          lastEntry.attachmentData = pendingAttachmentData || '';
-          lastEntry.attachmentType = pendingAttachmentType || '';
-          saveDB();
-        }
-      }
-      if (andAddNew) { pendingAttachmentData = ''; pendingAttachmentType = ''; }
-    };
-
-    const _origUpdateEntry = updateViewingEntry;
-    updateViewingEntry = function() {
-      _origUpdateEntry();
-      const entry = getEntryById(viewingEntryId);
-      if (entry && pendingAttachment) {
-        entry.attachmentData = pendingAttachmentData || entry.attachmentData || '';
-        entry.attachmentType = pendingAttachmentType || entry.attachmentType || '';
-        saveDB();
-      }
-    };
-
-    /* Make attach-chip clickable in Ledger & Entry Details */
-    const _origRenderEntries = renderEntries;
-    renderEntries = function() {
-      _origRenderEntries();
-      const book = getActiveBook();
-      if (!book) return;
-      document.querySelectorAll('#entriesContainer .entry-card').forEach(card => {
-        const oc = card.getAttribute('onclick') || '';
-        const m = oc.match(/openEntryDetailsView\('([^']+)'\)/);
-        const chip = card.querySelector('.attach-chip');
-        if (m && chip) {
-          chip.classList.add('clickable');
-          chip.title = 'Tap to preview attachment';
-          chip.onclick = (ev) => { ev.stopPropagation(); previewEntryAttachment(m[1]); };
-        }
-      });
-    };
-
-    const _origOpenEntryDetails = openEntryDetailsView;
-    openEntryDetailsView = function(entryId) {
-      _origOpenEntryDetails(entryId);
-      const attBox = document.getElementById('edAttachBox');
-      if (attBox && attBox.style.display !== 'none') {
-        attBox.classList.add('clickable');
-        attBox.textContent = attBox.textContent + ' (Tap to preview)';
-        attBox.onclick = () => previewEntryAttachment(entryId);
-      }
-    };
-
-    /* ---------- ROUNDED-BORDER PDF REPORT PREVIEW MODAL ---------- */
     function generatePdfReport() {
       const book = getActiveBook();
       const biz = getActiveBusiness();
-      const rows = getFilteredReportRows();
       if (!book) return;
+      const filtered = getFilteredReportEntries(book);
+      let tIn = 0, tOut = 0;
+      filtered.forEach(r => { if (r.type === 'IN') tIn += Number(r.amount) || 0; else tOut += Number(r.amount) || 0; });
+      const net = tIn - tOut;
 
-      let totalIn = 0, totalOut = 0, attachCount = 0;
-      rows.forEach(r => {
-        if (r.type === 'IN') totalIn += Number(r.amount) || 0;
-        else totalOut += Number(r.amount) || 0;
-        if (r.attachmentName) attachCount++;
-      });
-
-      const wrap = document.getElementById('pdfPreviewPaperWrap');
-      wrap.innerHTML = `
-        <div class="pdf-paper-preview">
+      const paperHtml = `
+        <div class="pdf-paper-preview" id="printablePdfPaper">
           <h3>${escapeHTML(biz.name)} — ${escapeHTML(book.name)}</h3>
-          <div class="pdf-sub">Generated on ${formatDateShortMonth(todayISO())} · ${rows.length} Entries · ${attachCount} Attachments</div>
+          <div class="pdf-sub">Report: ${escapeHTML(selectedReportType)} · Generated on ${formatDateReadable(todayISO())}</div>
           <div class="pdf-sum-grid">
-            <div class="pdf-sum-box"><small>Total In (+)</small><strong style="color:#16a34a;">${formatNum(totalIn)}</strong></div>
-            <div class="pdf-sum-box"><small>Total Out (-)</small><strong style="color:#ef4444;">${formatNum(totalOut)}</strong></div>
-            <div class="pdf-sum-box"><small>Net Balance</small><strong>${formatNum(totalIn - totalOut)}</strong></div>
+            <div class="pdf-sum-box"><small>Total In (+)</small><strong style="color:#16a34a;">${formatNum(tIn)}</strong></div>
+            <div class="pdf-sum-box"><small>Total Out (-)</small><strong style="color:#dc2626;">${formatNum(tOut)}</strong></div>
+            <div class="pdf-sum-box"><small>Net Balance</small><strong>${formatNum(net)}</strong></div>
           </div>
           <div class="pdf-table-wrap">
             <table class="pdf-table">
-              <thead>
-                <tr><th>Date</th><th>Type</th><th>Remark</th><th>Category</th><th>Mode</th><th>Amount</th><th>Balance</th></tr>
-              </thead>
+              <thead><tr><th>Date</th><th>Remark</th><th>Category</th><th>Mode</th><th>Cash In</th><th>Cash Out</th><th>Balance</th></tr></thead>
               <tbody>
-                ${rows.length ? rows.map(r => `
+                ${filtered.map(r => `
                   <tr>
                     <td>${escapeHTML(r.date)}</td>
-                    <td style="color:${r.type === 'IN' ? '#16a34a' : '#ef4444'}; font-weight:700;">${r.type}</td>
-                    <td>${escapeHTML(r.remark || '-')}${r.attachmentName ? `<br/><span style="font-size:10px;color:#6343e6;">📎 ${escapeHTML(r.attachmentName)}</span>` : ''}</td>
+                    <td>${escapeHTML(r.remark || '-')}</td>
                     <td>${escapeHTML(r.category || '-')}</td>
                     <td>${escapeHTML(r.paymentMode || '-')}</td>
-                    <td style="font-weight:700;">${formatNum(r.amount)}</td>
-                    <td>${formatNum(r.runningBalance)}</td>
+                    <td style="color:#16a34a; font-weight:700;">${r.type === 'IN' ? formatNum(r.amount) : '-'}</td>
+                    <td style="color:#dc2626; font-weight:700;">${r.type === 'OUT' ? formatNum(r.amount) : '-'}</td>
+                    <td><strong>${formatNum(r.runningBalance)}</strong></td>
                   </tr>
-                `).join('') : `<tr><td colspan="7" style="text-align:center;color:#5d5570;padding:16px;">No matching entries</td></tr>`}
+                `).join('')}
               </tbody>
             </table>
           </div>
-        </div>
-      `;
+        </div>`;
+
+      document.getElementById('pdfPreviewPaperWrap').innerHTML = paperHtml;
       document.getElementById('pdfPreviewModal').classList.add('open');
     }
 
     function printPdfFromPreview() {
-      const book = getActiveBook();
-      const content = document.getElementById('pdfPreviewPaperWrap').innerHTML;
+      const paper = document.getElementById('printablePdfPaper');
+      if (!paper) return window.print();
       const win = window.open('', '_blank');
-      if (!win) return showToast('Allow popups to print/save PDF');
-      win.document.write(`<!DOCTYPE html><html><head><title>${escapeHTML(book ? book.name : 'CashBook')} Report</title><style>
-        body{font-family:Arial,sans-serif;padding:16px;color:#181421}
-        .pdf-paper-preview{border:1px solid #d8d1e8;border-radius:16px;padding:18px}
-        .pdf-sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-        .pdf-sum-box{background:#f4f2f8;border:1px solid #e2dcf0;border-radius:10px;padding:8px;text-align:center}
-        .pdf-table-wrap{border:1px solid #e2dcf0;border-radius:10px;overflow:hidden}
-        .pdf-table{width:100%;border-collapse:collapse;font-size:12px}
-        .pdf-table th,.pdf-table td{border-bottom:1px solid #ece8f5;padding:7px;text-align:left}
-        .pdf-table th{background:#f4f2f8}
-      </style></head><body>${content}<script>window.print();<\/script></body></html>`);
+      if (!win) return window.print();
+      win.document.write(`
+        <html><head><title>RK CashBook Report</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 20px; color: #181421; }
+          .pdf-paper-preview { border: 1px solid #d8d1e8; border-radius: 16px; padding: 18px; }
+          .pdf-sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+          .pdf-sum-box { background: #f4f2f8; border: 1px solid #e2dcf0; border-radius: 10px; padding: 8px; text-align: center; }
+          table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          th, td { border: 1px solid #e2dcf0; padding: 6px; text-align: left; }
+          th { background: #f4f2f8; }
+        </style></head><body>${paper.outerHTML}</body></html>`);
       win.document.close();
-    }
-    /* ---------- FIX: COMPRESS & SAVE PHOTO TO ENTRY ---------- */
-let _rkPendingPhotoData = '';
-let _rkPendingPhotoName = '';
-let _rkPendingPhotoType = '';
-
-function compressImageFileToDataURL(file, maxWidth = 800, quality = 0.7) {
-  return new Promise((resolve) => {
-    if (!file || !file.type.startsWith('image/')) {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result || ''));
-      r.onerror = () => resolve('');
-      r.readAsDataURL(file);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width;
-        let h = img.height;
-        if (w > maxWidth) {
-          h = Math.round((h * maxWidth) / w);
-          w = maxWidth;
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = () => resolve(String(ev.target.result || ''));
-      img.src = ev.target.result;
-    };
-    reader.onerror = () => resolve('');
-    reader.readAsDataURL(file);
-  });
-}
-
-// போட்டோ தேர்ந்தெடுத்தவுடன் உடனே compress செய்து சேமிக்கத் தயாராக்கும்
-async function handleAttachmentSelected(e) {
-  const file = e.target && e.target.files && e.target.files[0];
-  if (!file) return;
-
-  _rkPendingPhotoName = file.name || 'photo.jpg';
-  _rkPendingPhotoType = file.type || 'image/jpeg';
-
-  // பழைய variables-உம் update செய்கிறோம்
-  if (typeof pendingAttachment !== 'undefined') pendingAttachment = _rkPendingPhotoName;
-  if (typeof pendingAttachmentType !== 'undefined') pendingAttachmentType = _rkPendingPhotoType;
-
-  _rkPendingPhotoData = await compressImageFileToDataURL(file, 800, 0.7);
-  if (typeof pendingAttachmentData !== 'undefined') pendingAttachmentData = _rkPendingPhotoData;
-
-  const isEdit = (typeof currentSubView !== 'undefined' && currentSubView === 'EDIT_ENTRY');
-  const box = document.getElementById(isEdit ? 'editAttachedPreviewBox' : 'attachedPreviewBox');
-  const nameEl = document.getElementById(isEdit ? 'editAttachPreviewName' : 'addAttachPreviewName');
-
-  if (box) {
-    box.textContent = `📎 ${_rkPendingPhotoName} (Ready · Tap to preview)`;
-    box.className = 'attach-chip clickable';
-    box.style.display = 'inline-block';
-    box.onclick = () => {
-      if (typeof openAttachmentPreviewModal === 'function') {
-        openAttachmentPreviewModal(_rkPendingPhotoName, _rkPendingPhotoData, _rkPendingPhotoType);
-      }
-    };
-  }
-  if (nameEl) {
-    nameEl.textContent = `📎 ${_rkPendingPhotoName}`;
-  }
-  if (typeof showToast === 'function') showToast('Photo ready to save');
-}
-
-// Save Entry ஆகும்போது attachmentData கட்டாயம் save ஆகும்
-if (typeof saveEntryFromScreen === 'function' && !saveEntryFromScreen._rkPatched) {
-  const _origSave = saveEntryFromScreen;
-  saveEntryFromScreen = function (andAddNew) {
-    const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
-    const beforeLen = book && Array.isArray(book.entries) ? book.entries.length : 0;
-    _origSave.apply(this, arguments);
-    if (book && Array.isArray(book.entries) && book.entries.length > beforeLen) {
-      const savedEntry = book.entries[book.entries.length - 1];
-      if (_rkPendingPhotoData || _rkPendingPhotoName) {
-        savedEntry.attachmentName = _rkPendingPhotoName || savedEntry.attachmentName || '';
-        savedEntry.attachmentData = _rkPendingPhotoData || savedEntry.attachmentData || '';
-        savedEntry.attachmentType = _rkPendingPhotoType || savedEntry.attachmentType || 'image/jpeg';
-        if (typeof saveDB === 'function') saveDB();
-        else if (typeof saveData === 'function') saveData();
-      }
-    }
-    _rkPendingPhotoData = '';
-    _rkPendingPhotoName = '';
-    _rkPendingPhotoType = '';
-  };
-  saveEntryFromScreen._rkPatched = true;
-}
-
-// Edit Entry ஆகும்போது attachmentData கட்டாயம் update ஆகும்
-const _updateFnName =
-  typeof saveEditedEntry === 'function' ? 'saveEditedEntry' :
-  typeof updateViewingEntry === 'function' ? 'updateViewingEntry' : null;
-
-if (_updateFnName && !window[_updateFnName]._rkPatched) {
-  const _origUpd = window[_updateFnName];
-  window[_updateFnName] = function () {
-    const targetId =
-      (typeof viewingEntryId !== 'undefined' && viewingEntryId) ||
-      (typeof editingEntryId !== 'undefined' && editingEntryId) ||
-      (typeof state !== 'undefined' && state.editingEntryId) ||
-      null;
-    _origUpd.apply(this, arguments);
-    if (targetId && (_rkPendingPhotoData || _rkPendingPhotoName)) {
-      const entry = typeof getEntryById === 'function' ? getEntryById(targetId) : null;
-      if (entry) {
-        entry.attachmentName = _rkPendingPhotoName || entry.attachmentName || '';
-        entry.attachmentData = _rkPendingPhotoData || entry.attachmentData || '';
-        entry.attachmentType = _rkPendingPhotoType || entry.attachmentType || 'image/jpeg';
-        if (typeof saveDB === 'function') saveDB();
-        else if (typeof saveData === 'function') saveData();
-      }
-    }
-    _rkPendingPhotoData = '';
-    _rkPendingPhotoName = '';
-    _rkPendingPhotoType = '';
-  };
-  window[_updateFnName]._rkPatched = true;
-}
-    /* ---------- PHOTO PREVIEW: ZOOM, GALLERY SAVE, SHARE & DELETE ---------- */
-let attZoomScale = 1;
-let currentPreviewSrc = '';
-let currentPreviewName = 'attachment';
-let currentPreviewMime = '';
-let currentPreviewEntryId = null;
-
-function persistCashbookState() {
-  if (typeof saveDB === 'function') saveDB();
-  else if (typeof saveData === 'function') saveData();
-}
-
-function refreshCashbookViewsAfterAttachChange() {
-  if (typeof renderEntries === 'function') renderEntries();
-  if (currentPreviewEntryId && typeof openEntryDetailsView === 'function') {
-    const detailEl = document.getElementById('entryDetailView');
-    if (detailEl && detailEl.style.display !== 'none') {
-      openEntryDetailsView(currentPreviewEntryId);
-    }
-  }
-}
-
-function applyAttachmentZoom() {
-  const img = document.querySelector('#attPreviewStage img');
-  const lbl = document.getElementById('attZoomLabel');
-  if (img) {
-    img.style.transform = `scale(${attZoomScale})`;
-    img.style.transformOrigin = 'center center';
-    img.style.transition = 'transform 0.15s ease';
-  }
-  if (lbl) lbl.textContent = `${Math.round(attZoomScale * 100)}%`;
-}
-
-function zoomAttachmentPreview(delta) {
-  attZoomScale = Math.min(4, Math.max(0.5, Number((attZoomScale + delta).toFixed(2))));
-  applyAttachmentZoom();
-}
-
-function resetAttachmentZoom() {
-  attZoomScale = 1;
-  applyAttachmentZoom();
-}
-
-function openAttachmentPreviewModal(name, dataUrl, mimeType, entryId = null) {
-  currentPreviewName = name || 'attachment';
-  currentPreviewSrc = dataUrl || '';
-  currentPreviewMime = mimeType || '';
-  currentPreviewEntryId = entryId;
-  attZoomScale = 1;
-
-  document.getElementById('attPreviewTitle').textContent = currentPreviewName;
-  const stage = document.getElementById('attPreviewStage');
-  const zoomGroup = document.getElementById('attZoomGroup');
-  const saveBtn = document.getElementById('attSaveGalleryIconBtn');
-  const shareBtn = document.getElementById('attShareIconBtn');
-  const delBtn = document.getElementById('attDeletePhotoIconBtn');
-
-  if (delBtn) {
-    delBtn.style.display = currentPreviewEntryId ? 'inline-flex' : 'none';
-  }
-
-  if (!currentPreviewSrc) {
-    if (zoomGroup) zoomGroup.style.display = 'none';
-    if (saveBtn) saveBtn.style.display = 'none';
-    if (shareBtn) shareBtn.style.display = 'none';
-    stage.innerHTML = `
-      <div style="color:var(--muted); font-size:13px; text-align:center; padding:18px;">
-        Preview not available for this older entry.<br/>
-        Attach again to enable full preview or tap 🗑️ to remove.
-      </div>`;
-  } else {
-    if (saveBtn) saveBtn.style.display = 'inline-flex';
-    if (shareBtn) shareBtn.style.display = 'inline-flex';
-
-    const isPdf = (currentPreviewMime && currentPreviewMime.includes('pdf')) ||
-      currentPreviewName.toLowerCase().endsWith('.pdf') ||
-      currentPreviewSrc.startsWith('data:application/pdf');
-
-    if (isPdf) {
-      if (zoomGroup) zoomGroup.style.display = 'none';
-      stage.innerHTML = `<iframe src="${currentPreviewSrc}" title="PDF Preview" style="width:100%; height:60vh; border:none; border-radius:8px; background:#fff;"></iframe>`;
-    } else {
-      if (zoomGroup) zoomGroup.style.display = 'flex';
-      stage.innerHTML = `<img src="${currentPreviewSrc}" alt="${escapeAttr(currentPreviewName)}" style="max-width:100%; max-height:60vh; object-fit:contain; border-radius:8px; display:block; margin:0 auto;" />`;
-      applyAttachmentZoom();
-    }
-  }
-
-  document.getElementById('attachmentPreviewModal').classList.add('open');
-}
-
-async function buildAttachmentFileFromSrc() {
-  const res = await fetch(currentPreviewSrc);
-  const blob = await res.blob();
-  const mime = blob.type || currentPreviewMime || 'image/jpeg';
-  const fileName = currentPreviewName || 'attachment.jpg';
-  return { blob, file: new File([blob], fileName, { type: mime }) };
-}
-
-async function saveAttachmentToGallery() {
-  if (!currentPreviewSrc) return;
-  try {
-    const { blob, file } = await buildAttachmentFileFromSrc();
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: currentPreviewName
-      });
-      return;
+      win.focus();
+      win.print();
     }
 
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = currentPreviewName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    if (typeof showToast === 'function') showToast('Saved to device');
-  } catch (err) {
-    const a = document.createElement('a');
-    a.href = currentPreviewSrc;
-    a.download = currentPreviewName;
-    a.click();
-  }
-}
-
-async function shareAttachmentFile() {
-  if (!currentPreviewSrc) return;
-  try {
-    const { file } = await buildAttachmentFileFromSrc();
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-      await navigator.share({
-        title: currentPreviewName,
-        text: currentPreviewName,
-        files: [file]
-      });
-      return;
-    }
-    if (navigator.share) {
-      await navigator.share({
-        title: currentPreviewName,
-        text: currentPreviewName
-      });
-      return;
-    }
-    await saveAttachmentToGallery();
-  } catch (err) {
-    if (typeof showToast === 'function') showToast('Share cancelled or unavailable');
-  }
-}
-
-function deletePreviewAttachment() {
-  if (!currentPreviewEntryId) return;
-  const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
-  if (!book || !Array.isArray(book.entries)) return;
-
-  const entry = book.entries.find(e => String(e.id) === String(currentPreviewEntryId));
-  if (!entry) return;
-
-  entry.attachmentName = '';
-  entry.attachmentData = '';
-  entry.attachmentType = '';
-  entry.attachment = '';
-  entry.photo = '';
-
-  if (typeof pendingAttachment !== 'undefined') pendingAttachment = '';
-  if (typeof pendingAttachmentData !== 'undefined') pendingAttachmentData = '';
-  if (typeof pendingAttachmentType !== 'undefined') pendingAttachmentType = '';
-
-  persistCashbookState();
-  if (typeof closeModal === 'function') closeModal('attachmentPreviewModal');
-  refreshCashbookViewsAfterAttachChange();
-  if (typeof showToast === 'function') showToast('Photo deleted');
-}
-
-function previewEntryAttachment(entryId) {
-  const entry = typeof getEntryById === 'function' ? getEntryById(entryId) : null;
-  if (!entry) return;
-  const src = entry.attachmentData || entry.attachment || entry.photo || '';
-  const name = entry.attachmentName || entry.attachment || 'Attached Photo';
-  openAttachmentPreviewModal(name, src, entry.attachmentType || '', entryId);
-}
-    /* ---------- BULK ENTRY: EXCEL PASTE FORM UNDER BOOK TRIPLE DOT (⋮) ---------- */
-(function initCleanExcelPasteBulkEntry() {
-  function ensurePasteStyles() {
-    if (document.getElementById('rkExcelPasteOnlyStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'rkExcelPasteOnlyStyles';
-    style.textContent = `
-      .ep-card {
-        background: var(--card, rgba(22,26,42,0.92));
-        border: 1px solid rgba(255,255,255,0.12);
-        border-radius: 14px;
-        padding: 14px;
-      }
-      .ep-label {
-        display: block;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--muted, #a0a8c0);
-        margin-bottom: 6px;
-      }
-      .ep-textarea {
-        width: 100%;
-        min-height: 150px;
-        border-radius: 10px;
-        border: 1px solid rgba(124,92,255,0.45);
-        background: rgba(10,13,24,0.88);
-        color: var(--text, #fff);
-        padding: 10px;
-        font-size: 12px;
-        font-family: monospace;
-        margin-bottom: 12px;
-        box-sizing: border-box;
-      }
-      .ep-table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid rgba(255,255,255,0.12);
-        border-radius: 10px;
-        margin-bottom: 12px;
-      }
-      .ep-table {
-        width: 100%;
-        min-width: 860px;
-        border-collapse: collapse;
-        font-size: 12px;
-      }
-      .ep-table th {
-        text-align: left;
-        padding: 8px 7px;
-        font-size: 11px;
-        background: rgba(124,92,255,0.2);
-        color: var(--text, #fff);
-        border-bottom: 1px solid rgba(255,255,255,0.12);
-        white-space: nowrap;
-      }
-      .ep-table td {
-        padding: 6px 7px;
-        border-bottom: 1px solid rgba(255,255,255,0.07);
-        white-space: nowrap;
-      }
-      .ep-num { text-align: right; font-weight: 600; }
-      .ep-save-btn {
-        width: 100%;
-        padding: 13px;
-        border-radius: 11px;
-        border: none;
-        background: var(--accent, #7c5cff);
-        color: #fff;
-        font-size: 14.5px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function getActiveCashBook() {
-    if (typeof getActiveBook === 'function') {
-      const b = getActiveBook();
-      if (b) return b;
-    }
-    if (typeof state !== 'undefined' && state && state.activeBookId && typeof db !== 'undefined' && Array.isArray(db.businesses)) {
-      for (const biz of db.businesses) {
-        if (!Array.isArray(biz.books)) continue;
-        const found = biz.books.find(bk => bk.id === state.activeBookId);
-        if (found) return found;
-      }
-    }
-    if (typeof db !== 'undefined' && db && Array.isArray(db.businesses)) {
-      for (const biz of db.businesses) {
-        if (Array.isArray(biz.books) && biz.books.length) {
-          return biz.books.find(bk => String(bk.name || '').trim().toUpperCase().includes('DAY BOOK')) || biz.books[0];
-        }
-      }
-    }
-    return null;
-  }
-
-  function parseExcelRows(rawText) {
-    const defaultMember = (typeof db !== 'undefined' && db && db.profile && db.profile.name) || 'Mohamed Rislan';
-    const today = new Date().toISOString().slice(0, 10);
-    const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const rows = [];
-
-    for (const line of lines) {
-      const cells = (line.includes('\t') ? line.split('\t') : line.split(',')).map(c => c.trim());
-      if (!cells.length) continue;
-      if (/^date$/i.test(cells[0]) && /remark|category|mode|cash/i.test(line)) continue;
-
-      const date = cells[0] || today;
-      const timeLabel = cells[1] || '09:00 am';
-      const remark = cells[2] || '';
-      const member = cells[3] || defaultMember;
-      const category = cells[4] || '';
-      const paymentMode = cells[5] || 'Cash';
-      const cashIn = Math.abs(Number(String(cells[6] || '0').replace(/,/g, '')) || 0);
-      const cashOut = Math.abs(Number(String(cells[7] || '0').replace(/,/g, '')) || 0);
-
-      if (cashIn > 0) {
-        rows.push({ date, timeLabel, remark, member, category, paymentMode, type: 'IN', amount: cashIn });
-      }
-      if (cashOut > 0) {
-        rows.push({ date, timeLabel, remark, member, category, paymentMode, type: 'OUT', amount: cashOut });
-      }
-    }
-    return rows;
-  }
-
-  window.__rkAutoParseExcelForm = function () {
-    const ta = document.getElementById('epPasteInput');
-    const previewBody = document.getElementById('epPreviewTbody');
-    const countEl = document.getElementById('epRowCount');
-    if (!ta || !previewBody) return;
-
-    const parsed = parseExcelRows(ta.value);
-    const book = getActiveCashBook();
-    let running = (book && Array.isArray(book.entries))
-      ? book.entries.reduce((s, e) => s + (String(e.type || '').toUpperCase() === 'OUT' ? -Math.abs(Number(e.amount) || 0) : Math.abs(Number(e.amount) || 0)), 0)
-      : 0;
-
-    if (!parsed.length) {
-      previewBody.innerHTML = `<tr><td colspan="9" style="text-align:center; opacity:0.7;">Paste Excel rows above to see preview</td></tr>`;
-      if (countEl) countEl.textContent = '0';
-      return;
-    }
-
-    previewBody.innerHTML = parsed.map(r => {
-      running += r.type === 'OUT' ? -r.amount : r.amount;
-      return `
-        <tr>
-          <td>${r.date}</td>
-          <td>${r.timeLabel}</td>
-          <td>${r.remark}</td>
-          <td>${r.member}</td>
-          <td>${r.category}</td>
-          <td>${r.paymentMode}</td>
-          <td class="ep-num">${r.type === 'IN' ? r.amount.toLocaleString() : ''}</td>
-          <td class="ep-num">${r.type === 'OUT' ? r.amount.toLocaleString() : ''}</td>
-          <td class="ep-num">${running.toLocaleString()}</td>
-        </tr>
-      `;
-    }).join('');
-    if (countEl) countEl.textContent = String(parsed.length);
-  };
-
-  window.__rkCommitExcelFormToBook = function () {
-    const ta = document.getElementById('epPasteInput');
-    const book = getActiveCashBook();
-    if (!ta || !book) return;
-
-    const parsed = parseExcelRows(ta.value);
-    if (!parsed.length) {
-      if (typeof showToast === 'function') showToast('Paste valid Excel rows first');
-      return;
-    }
-
-    book.entries = Array.isArray(book.entries) ? book.entries : [];
-    const baseTs = Date.now();
-
-    parsed.forEach((r, idx) => {
-      if (r.category && Array.isArray(book.categories) && !book.categories.includes(r.category)) {
-        book.categories.push(r.category);
-      }
-      if (r.paymentMode && Array.isArray(book.paymentModes) && !book.paymentModes.includes(r.paymentMode)) {
-        book.paymentModes.push(r.paymentMode);
-      }
-      book.entries.push({
-        id: `ep_${baseTs}_${idx}`,
-        createdSeq: baseTs + idx,
-        type: r.type,
-        amount: r.amount,
-        date: r.date,
-        timeLabel: r.timeLabel,
-        category: r.category,
-        paymentMode: r.paymentMode,
-        contact: '',
-        customValues: {},
-        attachmentName: '',
-        member: r.member,
-        remark: r.remark
-      });
-    });
-
-    book.updatedAt = new Date().toISOString().slice(0, 10);
-    if (typeof state !== 'undefined' && state && book.id) {
-      state.activeBookId = book.id;
-    }
-    if (typeof saveData === 'function') saveData(true);
-    else if (typeof saveDB === 'function') saveDB();
-
-    const view = document.getElementById('rkExcelPasteView');
-    if (view) view.style.display = 'none';
-
-    if (typeof openBookDetail === 'function' && book.id) openBookDetail(book.id);
-    if (typeof renderEntries === 'function') renderEntries();
-    if (typeof renderBooks === 'function') renderBooks();
-    if (typeof showToast === 'function') showToast(`${parsed.length} entries added`);
-  };
-
-  window.__rkOpenExcelPasteForm = function () {
-    ensurePasteStyles();
-    if (typeof closeMoreMenu === 'function') {
-      try { closeMoreMenu(); } catch (_) {}
-    }
-
-    let view = document.getElementById('rkExcelPasteView');
-    if (!view) {
-      const container = document.querySelector('.app-shell') || document.body;
-      view = document.createElement('div');
-      view.id = 'rkExcelPasteView';
-      view.innerHTML = `
-        <div class="detail-topbar">
-          <div class="detail-left">
-            <button type="button" class="icon-btn" onclick="window.__rkCloseExcelPasteForm()">←</button>
-            <div class="detail-title">
-              <h1>Bulk Entry</h1>
-              <p id="epBookSubTitle">Excel Paste Form</p>
-            </div>
-          </div>
-        </div>
-        <div class="ep-card">
-          <label class="ep-label" for="epPasteInput">Paste Excel Form Rows (Date | Time | Remark | Entry by | Category | Mode | Cash In | Cash Out)</label>
-          <textarea id="epPasteInput" class="ep-textarea" placeholder="Paste Excel rows here..." oninput="window.__rkAutoParseExcelForm()" onchange="window.__rkAutoParseExcelForm()"></textarea>
-          <div class="ep-table-wrap">
-            <table class="ep-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Time</th>
-                  <th>Remark</th>
-                  <th>Entry by</th>
-                  <th>Category</th>
-                  <th>Mode</th>
-                  <th>Cash In</th>
-                  <th>Cash Out</th>
-                  <th>Balance</th>
-                </tr>
-              </thead>
-              <tbody id="epPreviewTbody">
-                <tr><td colspan="9" style="text-align:center; opacity:0.7;">Paste Excel rows above to see preview</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div style="font-size:12px; margin-bottom:10px; opacity:0.85;">Rows Ready: <strong id="epRowCount">0</strong></div>
-          <button type="button" class="ep-save-btn" onclick="window.__rkCommitExcelFormToBook()">Save to Cash Book</button>
-        </div>
-      `;
-      container.appendChild(view);
-    }
-
-    const book = getActiveCashBook();
-    const sub = document.getElementById('epBookSubTitle');
-    if (sub && book) sub.textContent = `Cash Book: ${book.name || 'DAY BOOK'}`;
-
-    if (typeof hideAllMainViews === 'function') hideAllMainViews();
-    document.querySelectorAll('#bookDetailView, #bookSettingsView, #entryFieldSettingsView, #dataBackupView, #reportView, #settingsView, #booksHomeView, #booksListView').forEach(el => {
-      if (el) el.style.display = 'none';
-    });
-    view.style.display = 'block';
-    const ta = document.getElementById('epPasteInput');
-    if (ta) {
-      ta.value = '';
-      setTimeout(() => ta.focus(), 50);
-    }
-    window.__rkAutoParseExcelForm();
-  };
-
-  window.__rkCloseExcelPasteForm = function () {
-    const view = document.getElementById('rkExcelPasteView');
-    if (view) view.style.display = 'none';
-    const book = getActiveCashBook();
-    if (typeof openBookDetail === 'function' && book && book.id) {
-      openBookDetail(book.id);
-    } else {
-      const detail = document.getElementById('bookDetailView');
-      if (detail) detail.style.display = 'block';
-    }
-  };
-
-  function attachBulkEntryToTripleDot() {
-    const detailView = document.getElementById('bookDetailView');
-    if (!detailView || document.getElementById('rkTripleDotBulkEntryBtn')) return;
-
-    const popups = Array.from(detailView.querySelectorAll('div, ul, nav, menu')).filter(el => {
-      if (el.id === 'rkExcelPasteView' || el === detailView) return false;
-      const items = el.querySelectorAll('button, a, .menu-item, .more-item, .menu-row-card');
-      return items.length >= 1 && items.length <= 12 && /settings|report|activity|backup|field/i.test(el.textContent || '');
-    });
-
-    const targetPopup = popups.find(el => {
-      const pos = window.getComputedStyle(el).position;
-      return pos === 'fixed' || pos === 'absolute' || el.className.toLowerCase().includes('more');
-    }) || popups[0];
-
-    if (!targetPopup) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'rkTripleDotBulkEntryBtn';
-    btn.className = 'menu-item more-item';
-    btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
-    btn.innerHTML = '<span>🗂️</span><span>Bulk Entry XL</span>';
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      window.__rkOpenExcelPasteForm();
-    };
-    targetPopup.appendChild(btn);
-  }
-
-  document.addEventListener('click', () => setTimeout(attachBulkEntryToTripleDot, 40));
-  setInterval(attachBulkEntryToTripleDot, 800);
-})();
-    /* ---------- BULK ENTRY UNDER CASH BOOK TRIPLE DOT (⋮) MENU ---------- */
-(function initBookTripleDotBulkEntry() {
-  const DEFAULT_ROWS = 6;
-
-  function ensureBulkStylesV3() {
-    ['rkBulkEntryStyles', 'rkBulkEntryStylesV2', 'rkBulkEntryStylesV3'].forEach(id => {
-      const el = document.getElementById(id);
-      if (id !== 'rkBulkEntryStylesV3' && el) el.remove();
-    });
-    if (document.getElementById('rkBulkEntryStylesV3')) return;
-
-    const style = document.createElement('style');
-    style.id = 'rkBulkEntryStylesV3';
-    style.textContent = `
-      .bulk-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .bulk-sheet-wrap {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid rgba(255,255,255,0.14);
-        border-radius: 12px;
-        background: rgba(15,18,30,0.65);
-        margin-bottom: 12px;
-      }
-      .bulk-table {
-        width: 100%;
-        min-width: 980px;
-        border-collapse: collapse;
-        font-size: 12px;
-      }
-      .bulk-table th {
-        text-align: left;
-        padding: 8px 7px;
-        font-size: 11px;
-        letter-spacing: 0.2px;
-        background: rgba(124,92,255,0.2);
-        color: var(--text, #fff);
-        font-weight: 700;
-        border-bottom: 1px solid rgba(255,255,255,0.14);
-        white-space: nowrap;
-      }
-      .bulk-table td {
-        padding: 5px 6px;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
-        vertical-align: middle;
-        white-space: nowrap;
-      }
-      .bulk-table input,
-      .bulk-table select {
-        width: 100%;
-        min-width: 84px;
-        padding: 6px 7px;
-        border-radius: 7px;
-        border: 1px solid rgba(255,255,255,0.14);
-        background: rgba(10,13,24,0.85);
-        color: var(--text, #fff);
-        font-size: 12px;
-      }
-      .bulk-table input.col-remark { min-width: 145px; }
-      .bulk-table input.col-entryby { min-width: 110px; }
-      .bulk-table input.col-amt { min-width: 86px; text-align: right; }
-      .bulk-bal-cell {
-        font-weight: 700;
-        text-align: right;
-        padding-right: 10px !important;
-      }
-      .bulk-bal-pos { color: #34d399; }
-      .bulk-bal-neg { color: #f87171; }
-      .bulk-del-btn {
-        background: rgba(239,68,68,0.16);
-        color: #f87171;
-        border: 1px solid rgba(239,68,68,0.3);
-        border-radius: 7px;
-        padding: 5px 8px;
-        cursor: pointer;
-        font-weight: 700;
-      }
-      .bulk-paste-box {
-        width: 100%;
-        min-height: 76px;
-        border-radius: 10px;
-        border: 1px solid rgba(255,255,255,0.14);
-        background: rgba(10,13,24,0.75);
-        color: var(--text, #fff);
-        padding: 9px;
-        font-size: 12px;
-        margin-bottom: 10px;
-      }
-      .bulk-summary-strip {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.1);
-        margin-bottom: 12px;
-        font-size: 12.5px;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function getCurrentBookV3() {
-    if (typeof getActiveBook === 'function') {
-      const b = getActiveBook();
-      if (b) return b;
-    }
-    if (typeof state !== 'undefined' && state && state.activeBookId && typeof db !== 'undefined' && Array.isArray(db.businesses)) {
-      for (const biz of db.businesses) {
-        if (!Array.isArray(biz.books)) continue;
-        const found = biz.books.find(bk => bk.id === state.activeBookId);
-        if (found) return found;
-      }
-    }
-    if (typeof db !== 'undefined' && db && Array.isArray(db.businesses)) {
-      for (const biz of db.businesses) {
-        if (Array.isArray(biz.books) && biz.books.length) {
-          return biz.books.find(bk => String(bk.name || '').trim().toUpperCase().includes('DAY BOOK')) || biz.books[0];
-        }
-      }
-    }
-    return null;
-  }
-
-  function getBookStartBalanceV3(book) {
-    if (!book || !Array.isArray(book.entries)) return 0;
-    return book.entries.reduce((acc, e) => {
-      const amt = Math.abs(Number(e && e.amount) || 0);
-      return String(e && e.type || '').toUpperCase() === 'OUT' ? acc - amt : acc + amt;
-    }, 0);
-  }
-
-  function getCatsAndModesV3(book) {
-    const cats = new Set(['COM', 'SHOP', 'Rifkhan', 'Petrol', 'Home Meals', 'Mom', 'Dad', 'MY']);
-    const modes = new Set(['Online', 'Cash', 'UPI', 'Bank', 'Card']);
-    if (book) {
-      (book.categories || []).forEach(c => c && cats.add(String(c)));
-      (book.paymentModes || []).forEach(m => m && modes.add(String(m)));
-      (book.entries || []).forEach(e => {
-        if (e && e.category) cats.add(String(e.category));
-        if (e && e.paymentMode) modes.add(String(e.paymentMode));
-      });
-    }
-    return {
-      categories: Array.from(cats),
-      modes: Array.from(modes)
-    };
-  }
-
-  function buildRowV3(book, preset = {}) {
-    const { categories, modes } = getCatsAndModesV3(book);
-    const today = new Date().toISOString().slice(0, 10);
-    const defaultMember = (typeof db !== 'undefined' && db && db.profile && db.profile.name) || 'Mohamed Rislan';
-
-    const dateVal = preset.date || today;
-    const timeVal = preset.time || '09:00 am';
-    const remarkVal = preset.remark || '';
-    const entryByVal = preset.entryBy || defaultMember;
-    const catVal = preset.category || 'COM';
-    const modeVal = preset.mode || 'Online';
-    const cashInVal = preset.cashIn !== undefined && preset.cashIn !== '' ? preset.cashIn : '';
-    const cashOutVal = preset.cashOut !== undefined && preset.cashOut !== '' ? preset.cashOut : '';
-
-    const catOptions = [
-      ...categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}" ${c === catVal ? 'selected' : ''}>${c}</option>`),
-      `<option value="__CUSTOM__">+ New Category...</option>`
-    ].join('');
-
-    const modeOptions = [
-      ...modes.map(m => `<option value="${m.replace(/"/g, '&quot;')}" ${m === modeVal ? 'selected' : ''}>${m}</option>`),
-      `<option value="__CUSTOM__">+ New Mode...</option>`
-    ].join('');
-
-    return `
-      <tr>
-        <td><input type="date" class="b3-date" value="${dateVal}" /></td>
-        <td><input type="text" class="b3-time" value="${timeVal}" placeholder="HH:MM am/pm" /></td>
-        <td><input type="text" class="b3-remark col-remark" value="${remarkVal.replace(/"/g, '&quot;')}" placeholder="Remark" /></td>
-        <td><input type="text" class="b3-entryby col-entryby" value="${entryByVal.replace(/"/g, '&quot;')}" placeholder="Entry by" /></td>
-        <td>
-          <select class="b3-cat" onchange="window.__rkB3CustomPick(this, 'Category')">
-            ${catOptions}
-          </select>
-        </td>
-        <td>
-          <select class="b3-mode" onchange="window.__rkB3CustomPick(this, 'Mode')">
-            ${modeOptions}
-          </select>
-        </td>
-        <td><input type="number" step="0.01" min="0" class="b3-in col-amt" value="${cashInVal}" placeholder="0" oninput="window.__rkB3Recalc()" /></td>
-        <td><input type="number" step="0.01" min="0" class="b3-out col-amt" value="${cashOutVal}" placeholder="0" oninput="window.__rkB3Recalc()" /></td>
-        <td class="bulk-bal-cell b3-bal">0</td>
-        <td><button type="button" class="bulk-del-btn" onclick="window.__rkB3DelRow(this)">✕</button></td>
-      </tr>
-    `;
-  }
-
-  function ensureBulkViewV3() {
-    ensureBulkStylesV3();
-    const existing = document.getElementById('bulkEntrySheetView');
-    if (existing) existing.remove();
-
-    const container = document.querySelector('.app-shell') || document.body;
-    const view = document.createElement('div');
-    view.id = 'bulkEntrySheetView';
-    view.style.display = 'none';
-    view.innerHTML = `
-      <div class="detail-topbar">
-        <div class="detail-left">
-          <button type="button" class="icon-btn" onclick="window.__rkCloseBulkEntryView()">←</button>
-          <div class="detail-title">
-            <h1>Bulk Entry</h1>
-            <p id="bulkTargetBookLabel">Cash Book</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-panel">
-        <div class="bulk-toolbar">
-          <button type="button" class="icon-btn" onclick="window.__rkB3AddRows(1)">+ Add Row</button>
-          <button type="button" class="icon-btn" onclick="window.__rkB3AddRows(10)">+ 10 Rows</button>
-          <button type="button" class="icon-btn" onclick="window.__rkB3TogglePaste()">📋 Paste Excel Rows</button>
-          <button type="button" class="icon-btn" onclick="window.__rkB3DownloadCsv()">⬇️ CSV Template</button>
-        </div>
-
-        <div id="b3PastePanel" style="display:none; margin-bottom:12px;">
-          <textarea id="b3PasteTextarea" class="bulk-paste-box" placeholder="Paste rows in order: Date | Time | Remark | Entry by | Category | Mode | Cash In | Cash Out"></textarea>
-          <button type="button" class="icon-btn" onclick="window.__rkB3ApplyPastedRows()">Apply Pasted Rows</button>
-        </div>
-
-        <div class="bulk-sheet-wrap">
-          <table class="bulk-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Remark</th>
-                <th>Entry by</th>
-                <th>Category</th>
-                <th>Mode</th>
-                <th>Cash In</th>
-                <th>Cash Out</th>
-                <th>Balance</th>
-                <th>Del</th>
-              </tr>
-            </thead>
-            <tbody id="bulkEntryTbody"></tbody>
-          </table>
-        </div>
-
-        <div class="bulk-summary-strip">
-          <span>Entries: <strong id="b3Count">0</strong></span>
-          <span>Cash In: <strong id="b3TotalIn">0</strong></span>
-          <span>Cash Out: <strong id="b3TotalOut">0</strong></span>
-          <span>Balance: <strong id="b3FinalBal">0</strong></span>
-        </div>
-
-        <button type="button" class="btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="window.__rkSaveBulkEntries()">
-          Save &amp; View in Cash Book
-        </button>
-      </div>
-    `;
-    container.appendChild(view);
-  }
-
-  window.__rkB3CustomPick = function (selectEl, kindLabel) {
-    if (selectEl.value !== '__CUSTOM__') return;
-    const val = (prompt(`Enter ${kindLabel} name:`) || '').trim();
-    if (!val) {
-      selectEl.selectedIndex = 0;
-      return;
-    }
-    const exists = Array.from(selectEl.options).some(o => o.value === val);
-    if (!exists) {
-      const opt = document.createElement('option');
-      opt.value = val;
-      opt.textContent = val;
-      selectEl.insertBefore(opt, selectEl.options[selectEl.options.length - 1]);
-    }
-    selectEl.value = val;
-  };
-
-  window.__rkB3Recalc = function () {
-    const book = getCurrentBookV3();
-    let running = getBookStartBalanceV3(book);
-    let count = 0;
-    let sumIn = 0;
-    let sumOut = 0;
-
-    document.querySelectorAll('#bulkEntryTbody tr').forEach(tr => {
-      const cIn = Math.abs(Number(tr.querySelector('.b3-in')?.value || 0));
-      const cOut = Math.abs(Number(tr.querySelector('.b3-out')?.value || 0));
-      if (cIn > 0 || cOut > 0) {
-        count += 1;
-        sumIn += cIn;
-        sumOut += cOut;
-        running = running + cIn - cOut;
-      }
-      const balTd = tr.querySelector('.b3-bal');
-      if (balTd) {
-        balTd.textContent = running.toLocaleString();
-        balTd.classList.remove('bulk-bal-pos', 'bulk-bal-neg');
-        balTd.classList.add(running < 0 ? 'bulk-bal-neg' : 'bulk-bal-pos');
-      }
-    });
-
-    const cEl = document.getElementById('b3Count');
-    const iEl = document.getElementById('b3TotalIn');
-    const oEl = document.getElementById('b3TotalOut');
-    const fEl = document.getElementById('b3FinalBal');
-    if (cEl) cEl.textContent = String(count);
-    if (iEl) iEl.textContent = sumIn.toLocaleString();
-    if (oEl) oEl.textContent = sumOut.toLocaleString();
-    if (fEl) fEl.textContent = running.toLocaleString();
-  };
-
-  window.__rkB3AddRows = function (n = 1) {
-    const book = getCurrentBookV3();
-    const tbody = document.getElementById('bulkEntryTbody');
-    if (!tbody) return;
-    let html = '';
-    for (let i = 0; i < n; i++) html += buildRowV3(book);
-    tbody.insertAdjacentHTML('beforeend', html);
-    window.__rkB3Recalc();
-  };
-
-  window.__rkB3DelRow = function (btn) {
-    const tr = btn.closest('tr');
-    if (tr) tr.remove();
-    const tbody = document.getElementById('bulkEntryTbody');
-    if (tbody && tbody.querySelectorAll('tr').length === 0) {
-      window.__rkB3AddRows(1);
-    } else {
-      window.__rkB3Recalc();
-    }
-  };
-
-  window.__rkB3TogglePaste = function () {
-    const panel = document.getElementById('b3PastePanel');
-    if (!panel) return;
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-  };
-
-  window.__rkB3ApplyPastedRows = function () {
-    const ta = document.getElementById('b3PasteTextarea');
-    const book = getCurrentBookV3();
-    const tbody = document.getElementById('bulkEntryTbody');
-    if (!ta || !tbody) return;
-
-    const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!lines.length) return;
-
-    const parsedHtml = lines.map(line => {
-      const parts = line.includes('\t') ? line.split('\t') : line.split(',');
-      const cols = parts.map(p => p.trim());
-      if (/^date$/i.test(cols[0] || '')) return '';
-      return buildRowV3(book, {
-        date: cols[0] || '',
-        time: cols[1] || '09:00 am',
-        remark: cols[2] || '',
-        entryBy: cols[3] || '',
-        category: cols[4] || 'COM',
-        mode: cols[5] || 'Online',
-        cashIn: cols[6] || '',
-        cashOut: cols[7] || ''
-      });
-    }).join('');
-
-    if (parsedHtml) {
-      tbody.innerHTML = parsedHtml;
-      window.__rkB3Recalc();
-      ta.value = '';
-      document.getElementById('b3PastePanel').style.display = 'none';
-    }
-  };
-
-  window.__rkB3DownloadCsv = function () {
-    const csv = [
-      'Date,Time,Remark,Entry by,Category,Mode,Cash In,Cash Out',
-      '2026-12-26,09:00 am,Rifkhn am,Mohamed Rislan,COM,Online,,55000',
-      '2026-12-26,09:15 am,Shop cash in,Mohamed Rislan,SHOP,Cash,25000,'
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'RK_CashBook_Excel_Order_Template.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  function closeBookMorePopup() {
-    if (typeof closeMoreMenu === 'function') {
-      try { closeMoreMenu(); } catch (_) {}
-    }
-    document.querySelectorAll('.more-menu-popover, .more-dropdown, .book-more-menu, [id*="moreMenu"], [class*="more-menu"]').forEach(el => {
-      if (el && el.id !== 'rkBulkEntryMenuCard') {
-        el.classList.remove('show', 'open', 'active');
-        if (el.style && (el.style.display === 'block' || el.style.display === 'flex')) {
-          el.style.display = 'none';
-        }
-      }
-    });
-  }
-
-  window.__rkSaveBulkEntries = function () {
-    const book = getCurrentBookV3();
-    if (!book) {
-      if (typeof showToast === 'function') showToast('Open a Cash Book first');
-      return;
-    }
-    book.entries = Array.isArray(book.entries) ? book.entries : [];
-    const baseTs = Date.now();
-    let added = 0;
-
-    document.querySelectorAll('#bulkEntryTbody tr').forEach((tr, idx) => {
-      const date = (tr.querySelector('.b3-date')?.value || '').trim() || new Date().toISOString().slice(0, 10);
-      const timeLabel = (tr.querySelector('.b3-time')?.value || '').trim() || '09:00 am';
-      const remark = (tr.querySelector('.b3-remark')?.value || '').trim();
-      const member = (tr.querySelector('.b3-entryby')?.value || '').trim() || ((typeof db !== 'undefined' && db.profile && db.profile.name) || 'Mohamed Rislan');
-      let category = (tr.querySelector('.b3-cat')?.value || '').trim();
-      let paymentMode = (tr.querySelector('.b3-mode')?.value || '').trim();
-      const cashIn = Math.abs(Number(tr.querySelector('.b3-in')?.value || 0));
-      const cashOut = Math.abs(Number(tr.querySelector('.b3-out')?.value || 0));
-
-      if (category === '__CUSTOM__') category = '';
-      if (paymentMode === '__CUSTOM__') paymentMode = 'Online';
-
-      if (category && Array.isArray(book.categories) && !book.categories.includes(category)) {
-        book.categories.push(category);
-      }
-      if (paymentMode && Array.isArray(book.paymentModes) && !book.paymentModes.includes(paymentMode)) {
-        book.paymentModes.push(paymentMode);
-      }
-
-      if (cashIn > 0) {
-        book.entries.push({
-          id: `b3_${baseTs}_${idx}_in_${added}`,
-          createdSeq: baseTs + added,
-          type: 'IN',
-          amount: cashIn,
-          date,
-          timeLabel,
-          category,
-          paymentMode,
-          contact: '',
-          customValues: {},
-          attachmentName: '',
-          member,
-          remark
-        });
-        added += 1;
-      }
-
-      if (cashOut > 0) {
-        book.entries.push({
-          id: `b3_${baseTs}_${idx}_out_${added}`,
-          createdSeq: baseTs + added,
-          type: 'OUT',
-          amount: cashOut,
-          date,
-          timeLabel,
-          category,
-          paymentMode,
-          contact: '',
-          customValues: {},
-          attachmentName: '',
-          member,
-          remark
-        });
-        added += 1;
-      }
-    });
-
-    if (added === 0) {
-      if (typeof showToast === 'function') showToast('Enter Cash In or Cash Out amount');
-      return;
-    }
-
-    book.updatedAt = new Date().toISOString().slice(0, 10);
-    if (typeof state !== 'undefined' && state && book.id) {
-      state.activeBookId = book.id;
-      if (state.filters) {
-        state.filters.type = 'ALL';
-        state.filters.category = 'ALL';
-        state.filters.paymentMode = 'ALL';
-        state.filters.member = 'ALL';
-        state.filters.contact = 'ALL';
-        state.filters.period = 'ALL';
-        state.filters.month = '';
-        state.filters.dateFrom = '';
-        state.filters.dateTo = '';
-        state.filters.search = '';
-      }
-    }
-
-    if (typeof logBookActivity === 'function') {
-      logBookActivity(book, `Added ${added} entries via Bulk Entry`);
-    }
-    if (typeof saveData === 'function') saveData(true);
-    else if (typeof saveDB === 'function') saveDB();
-
-    const bulkView = document.getElementById('bulkEntrySheetView');
-    if (bulkView) bulkView.style.display = 'none';
-
-    if (typeof openBookDetail === 'function' && book.id) {
-      openBookDetail(book.id);
-    }
-    if (typeof renderEntries === 'function') renderEntries();
-    if (typeof renderBooks === 'function') renderBooks();
-    if (typeof showToast === 'function') showToast(`${added} entries added to ${book.name || 'Cash Book'}`);
-  };
-
-  window.__rkOpenBulkEntryView = function () {
-    closeBookMorePopup();
-    ensureBulkViewV3();
-
-    const book = getCurrentBookV3();
-    if (typeof state !== 'undefined' && state && book && book.id) {
-      state.activeBookId = book.id;
-    }
-
-    if (typeof hideAllMainViews === 'function') hideAllMainViews();
-    document.querySelectorAll('#bookDetailView, #bookSettingsView, #entryFieldSettingsView, #dataBackupView, #reportView, #settingsView, #booksHomeView, #booksListView').forEach(el => {
-      if (el) el.style.display = 'none';
-    });
-
-    const bulkView = document.getElementById('bulkEntrySheetView');
-    if (bulkView) bulkView.style.display = 'block';
-
-    const label = document.getElementById('bulkTargetBookLabel');
-    if (label && book) {
-      label.textContent = `Cash Book: ${book.name || 'DAY BOOK'}`;
-    }
-
-    const tbody = document.getElementById('bulkEntryTbody');
-    if (tbody) {
-      tbody.innerHTML = '';
-      for (let i = 0; i < DEFAULT_ROWS; i++) {
-        tbody.insertAdjacentHTML('beforeend', buildRowV3(book));
-      }
-    }
-    window.__rkB3Recalc();
-  };
-
-  window.__rkCloseBulkEntryView = function () {
-    const bulkView = document.getElementById('bulkEntrySheetView');
-    if (bulkView) bulkView.style.display = 'none';
-    const book = getCurrentBookV3();
-    if (typeof openBookDetail === 'function' && book && book.id) {
-      openBookDetail(book.id);
-    } else if (typeof renderEntries === 'function') {
-      const detail = document.getElementById('bookDetailView');
-      if (detail) detail.style.display = 'block';
-      renderEntries();
-    }
-  };
-
-  function injectBulkEntryUnderTripleDot() {
-    const bookDetail = document.getElementById('bookDetailView');
-    if (!bookDetail) return;
-
-    const candidates = Array.from(bookDetail.querySelectorAll('div, ul, nav, menu')).filter(el => {
-      if (el.id === 'bulkEntrySheetView') return false;
-      const txt = (el.textContent || '').trim();
-      const hasBookActions = /settings|report|activity|backup|field/i.test(txt);
-      const isSmallMenu = el.querySelectorAll('button, a, .menu-row-card, .menu-item, .more-item').length >= 1 &&
-                          el.querySelectorAll('button, a, .menu-row-card, .menu-item, .more-item').length <= 12;
-      return hasBookActions && isSmallMenu && el !== bookDetail;
-    });
-
-    const menuBox = candidates.find(el => {
-      const style = window.getComputedStyle(el);
-      return style.position === 'fixed' || style.position === 'absolute' || el.className.toLowerCase().includes('more');
-    }) || candidates[0];
-
-    if (!menuBox || document.getElementById('rkBulkEntryTripleDotItem')) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'rkBulkEntryTripleDotItem';
-    btn.className = 'menu-item more-item';
-    btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
-    btn.innerHTML = '<span>📥</span><span>Day Multi</span>';
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      window.__rkOpenBulkEntryView();
-    };
-
-    menuBox.appendChild(btn);
-  }
-
-  document.addEventListener('click', () => {
-    setTimeout(injectBulkEntryUnderTripleDot, 40);
-  });
-  setInterval(injectBulkEntryUnderTripleDot, 800);
-})();
-    /* ---------- REQUIRE APP UNLOCK PIN BEFORE DELETING ALL ENTRIES ---------- */
-(function initPinProtectedDeleteAllEntries() {
-  function getStoredAppPin() {
-    const candidates = [];
-    try {
-      if (typeof db !== 'undefined' && db) {
-        if (db.pin) candidates.push(String(db.pin));
-        if (db.passcode) candidates.push(String(db.passcode));
-        if (db.appPin) candidates.push(String(db.appPin));
-        if (db.security && db.security.pin) candidates.push(String(db.security.pin));
-        if (db.settings && db.settings.pin) candidates.push(String(db.settings.pin));
-        if (db.profile && db.profile.pin) candidates.push(String(db.profile.pin));
-      }
-    } catch (_) {}
-
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i) || '';
-        if (/pin|passcode/i.test(k)) {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            const clean = raw.replace(/^"+|"+$/g, '').trim();
-            if (/^\d{4,8}$/.test(clean)) {
-              candidates.push(clean);
-            } else {
-              try {
-                const parsed = JSON.parse(raw);
-                const found = parsed && (parsed.pin || parsed.passcode || (parsed.security && parsed.security.pin));
-                if (found) candidates.push(String(found));
-              } catch (_) {}
-            }
-          }
-        }
-      }
-    } catch (_) {}
-
-    return candidates.find(v => v && v.trim().length > 0) || '';
-  }
-
-  function verifyPinForDeleteAll() {
-    const expectedPin = getStoredAppPin();
-    const entered = prompt(
-      expectedPin
-        ? 'Enter your App Lock PIN to DELETE ALL ENTRIES:'
-        : 'Enter App Lock PIN to confirm DELETE ALL ENTRIES:'
-    );
-    if (entered === null) {
-      if (typeof showToast === 'function') showToast('Delete cancelled');
-      return false;
-    }
-    const cleanEntered = String(entered).trim();
-    if (!cleanEntered) {
-      if (typeof showToast === 'function') showToast('PIN is required to delete all entries');
-      return false;
-    }
-    if (expectedPin && cleanEntered !== expectedPin) {
-      if (typeof showToast === 'function') showToast('Incorrect PIN! Delete cancelled');
-      alert('Incorrect PIN! All entries are safe.');
-      return false;
-    }
-    return true;
-  }
-
-  function wrapGlobalDeleteFunctions() {
-    const fnNames = [
-      'deleteAllEntries',
-      'clearAllEntries',
-      'confirmDeleteAllEntries',
-      'deleteBookEntries',
-      'removeAllEntries'
-    ];
-    fnNames.forEach(name => {
-      const orig = window[name];
-      if (typeof orig === 'function' && !orig.__rkPinProtected) {
-        const wrapped = function (...args) {
-          if (!verifyPinForDeleteAll()) return false;
-          return orig.apply(this, args);
-        };
-        wrapped.__rkPinProtected = true;
-        window[name] = wrapped;
-      }
-    });
-  }
-
-  function interceptDeleteAllClicks(event) {
-    const target = event.target.closest('button, a, .menu-item, .more-item, .menu-row-card, [onclick]');
-    if (!target) return;
-
-    const onclickAttr = String(target.getAttribute('onclick') || '');
-    const labelText = String(target.textContent || '').trim();
-    const matchesDeleteAll =
-      /delete\s*all\s*entr/i.test(labelText) ||
-      /clear\s*all\s*entr/i.test(labelText) ||
-      /deleteAllEntries|clearAllEntries|deleteBookEntries/i.test(onclickAttr);
-
-    if (!matchesDeleteAll || target.dataset.rkPinBypass === '1') return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    if (typeof event.stopImmediatePropagation === 'function') {
-      event.stopImmediatePropagation();
-    }
-
-    if (!verifyPinForDeleteAll()) return;
-
-    target.dataset.rkPinBypass = '1';
-    setTimeout(() => {
-      try {
-        if (onclickAttr) {
-          const fnMatch = onclickAttr.match(/([a-zA-Z0-9_$]+)\s*\(/);
-          if (fnMatch && typeof window[fnMatch[1]] === 'function') {
-            window[fnMatch[1]]();
-          } else {
-            target.click();
-          }
-        } else {
-          target.click();
-        }
-      } finally {
-        delete target.dataset.rkPinBypass;
-      }
-    }, 10);
-  }
-
-  document.addEventListener('click', interceptDeleteAllClicks, true);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wrapGlobalDeleteFunctions);
-  } else {
-    wrapGlobalDeleteFunctions();
-  }
-  setTimeout(wrapGlobalDeleteFunctions, 500);
-})();
-    /* ---------- TRIPLE DOT (⋮) -> SELECT (MULTI-SELECT DELETE / COPY / MOVE / PASTE) ---------- */
-(function initTripleDotMultiSelectActions() {
-  let selectModeActive = false;
-  let selectedEntryIds = new Set();
-  let clipboardEntries = [];
-
-  function ensureSelectStyles() {
-    if (document.getElementById('rkMultiSelectStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'rkMultiSelectStyles';
-    style.textContent = `
-      .rk-sel-bar {
-        position: sticky;
-        bottom: 10px;
-        z-index: 95;
-        display: none;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 10px 12px;
-        margin-top: 12px;
-        border-radius: 14px;
-        background: rgba(18, 22, 38, 0.96);
-        border: 1px solid rgba(124, 92, 255, 0.55);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      }
-      .rk-sel-bar.show { display: flex; }
-      .rk-sel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-      .rk-sel-btn {
-        padding: 7px 11px;
-        border-radius: 9px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.08);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .rk-sel-btn.danger {
-        background: rgba(239, 68, 68, 0.2);
-        border-color: rgba(239, 68, 68, 0.45);
-        color: #fca5a5;
-      }
-      .rk-sel-btn.primary {
-        background: var(--accent, #7c5cff);
-        border-color: transparent;
-        color: #fff;
-      }
-      .rk-row-chk {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--accent, #7c5cff);
-        cursor: pointer;
-        margin-right: 8px;
-        flex-shrink: 0;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function getActiveBookAndBusiness() {
-    if (typeof db === 'undefined' || !db || !Array.isArray(db.businesses)) return { book: null, biz: null, allBooks: [] };
-    const allBooks = [];
-    for (const biz of db.businesses) {
-      if (!Array.isArray(biz.books)) continue;
-      for (const bk of biz.books) {
-        allBooks.push({ book: bk, biz });
-      }
-    }
-
-    let currentBook = (typeof getActiveBook === 'function') ? getActiveBook() : null;
-    if (!currentBook && typeof state !== 'undefined' && state && state.activeBookId) {
-      const found = allBooks.find(item => item.book && item.book.id === state.activeBookId);
-      if (found) currentBook = found.book;
-    }
-    if (!currentBook && allBooks.length) {
-      currentBook = allBooks[0].book;
-    }
-    const match = allBooks.find(item => item.book === currentBook) || allBooks[0] || { book: null, biz: null };
-    return { book: match.book, biz: match.biz, allBooks };
-  }
-
-  function persistAndRefresh(targetBook) {
-    if (typeof saveData === 'function') saveData(true);
-    else if (typeof saveDB === 'function') saveDB();
-
-    if (typeof state !== 'undefined' && state && targetBook && targetBook.id) {
-      state.activeBookId = targetBook.id;
-    }
-    if (typeof renderEntries === 'function') renderEntries();
-    if (typeof renderBooks === 'function') renderBooks();
-    decorateEntryRowsWithCheckboxes();
-    updateSelectionBar();
-  }
-
-  function chooseDestinationBook(allBooks, currentBookId, titleText) {
-    const options = allBooks.filter(item => item.book && item.book.id !== currentBookId);
-    if (!options.length) {
-      if (typeof showToast === 'function') showToast('No other Cash Book available');
-      return null;
-    }
-    const listStr = options
-      .map((item, i) => `${i + 1}. ${item.book.name || 'Book'} (${item.biz && item.biz.name ? item.biz.name : 'Business'})`)
-      .join('\n');
-    const pick = prompt(`${titleText}\nEnter book number:\n${listStr}`);
-    if (!pick) return null;
-    const idx = parseInt(String(pick).trim(), 10) - 1;
-    if (isNaN(idx) || idx < 0 || idx >= options.length) {
-      if (typeof showToast === 'function') showToast('Invalid book number');
-      return null;
-    }
-    return options[idx].book;
-  }
-
-  function cloneEntriesForTarget(entries, destBook) {
-    const baseTs = Date.now();
-    return entries.map((e, i) => {
-      if (e.category && Array.isArray(destBook.categories) && !destBook.categories.includes(e.category)) {
-        destBook.categories.push(e.category);
-      }
-      if (e.paymentMode && Array.isArray(destBook.paymentModes) && !destBook.paymentModes.includes(e.paymentMode)) {
-        destBook.paymentModes.push(e.paymentMode);
-      }
-      return Object.assign({}, e, {
-        id: `sel_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
-        createdSeq: baseTs + i
-      });
-    });
-  }
-
-  function ensureSelectionBar() {
-    ensureSelectStyles();
-    const detailView = document.getElementById('bookDetailView');
-    if (!detailView) return null;
-    let bar = document.getElementById('rkMultiSelectBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'rkMultiSelectBar';
-      bar.className = 'rk-sel-bar';
-      bar.innerHTML = `
-        <strong id="rkSelCountLabel" style="font-size:12.5px;">0 selected</strong>
-        <div class="rk-sel-actions">
-          <button type="button" class="rk-sel-btn" onclick="window.__rkSelSelectAll()">All</button>
-          <button type="button" class="rk-sel-btn" onclick="window.__rkSelCopy()">Copy</button>
-          <button type="button" class="rk-sel-btn" onclick="window.__rkSelMove()">Move</button>
-          <button type="button" class="rk-sel-btn primary" onclick="window.__rkSelPaste()">Paste</button>
-          <button type="button" class="rk-sel-btn danger" onclick="window.__rkSelDelete()">Delete</button>
-          <button type="button" class="rk-sel-btn" onclick="window.__rkSelExit()">Done</button>
-        </div>
-      `;
-      detailView.appendChild(bar);
-    }
-    return bar;
-  }
-
-  function updateSelectionBar() {
-    const bar = ensureSelectionBar();
-    if (!bar) return;
-    const pasteBtn = bar.querySelector('button[onclick*="rkSelPaste"]');
-    if (pasteBtn) {
-      pasteBtn.style.display = clipboardEntries.length > 0 ? 'inline-block' : 'none';
-    }
-    const label = document.getElementById('rkSelCountLabel');
-    if (label) {
-      const clipNote = clipboardEntries.length ? ` | Copied: ${clipboardEntries.length}` : '';
-      label.textContent = `${selectedEntryIds.size} selected${clipNote}`;
-    }
-    bar.classList.toggle('show', selectModeActive || clipboardEntries.length > 0);
-  }
-
-  function decorateEntryRowsWithCheckboxes() {
-    const detailView = document.getElementById('bookDetailView');
-    if (!detailView) return;
-    const { book } = getActiveBookAndBusiness();
-    const entries = (book && Array.isArray(book.entries)) ? book.entries : [];
-
-    const rows = Array.from(detailView.querySelectorAll('[data-entry-id], .entry-item, .entry-card, .tx-row'));
-    rows.forEach((row, idx) => {
-      const existingChk = row.querySelector('.rk-row-chk');
-      if (!selectModeActive) {
-        if (existingChk) existingChk.remove();
-        return;
-      }
-      const entryId = row.getAttribute('data-entry-id') || (entries[idx] && entries[idx].id) || `idx_${idx}`;
-      row.setAttribute('data-rk-entry-key', entryId);
-
-      if (!existingChk) {
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.className = 'rk-row-chk';
-        chk.checked = selectedEntryIds.has(entryId);
-        chk.addEventListener('click', e => e.stopPropagation());
-        chk.addEventListener('change', () => {
-          if (chk.checked) selectedEntryIds.add(entryId);
-          else selectedEntryIds.delete(entryId);
-          updateSelectionBar();
-        });
-        row.prepend(chk);
-      } else {
-        existingChk.checked = selectedEntryIds.has(entryId);
-      }
-    });
-  }
-
-  window.__rkSelToggleMode = function () {
-    if (typeof closeMoreMenu === 'function') {
-      try { closeMoreMenu(); } catch (_) {}
-    }
-    selectModeActive = !selectModeActive;
-    if (!selectModeActive) selectedEntryIds.clear();
-    decorateEntryRowsWithCheckboxes();
-    updateSelectionBar();
-  };
-
-  window.__rkSelExit = function () {
-    selectModeActive = false;
-    selectedEntryIds.clear();
-    decorateEntryRowsWithCheckboxes();
-    updateSelectionBar();
-  };
-
-  window.__rkSelSelectAll = function () {
-    const detailView = document.getElementById('bookDetailView');
-    if (!detailView) return;
-    const keys = Array.from(detailView.querySelectorAll('[data-rk-entry-key]')).map(el => el.getAttribute('data-rk-entry-key'));
-    if (selectedEntryIds.size === keys.length && keys.length > 0) {
-      selectedEntryIds.clear();
-    } else {
-      keys.forEach(k => selectedEntryIds.add(k));
-    }
-    decorateEntryRowsWithCheckboxes();
-    updateSelectionBar();
-  };
-
-  window.__rkSelDelete = function () {
-    if (!selectedEntryIds.size) return;
-    const { book } = getActiveBookAndBusiness();
-    if (!book || !Array.isArray(book.entries)) return;
-    if (!confirm(`Delete ${selectedEntryIds.size} selected entries?`)) return;
-
-    book.entries = book.entries.filter((e, idx) => {
-      const key = e.id || `idx_${idx}`;
-      return !selectedEntryIds.has(key);
-    });
-    selectedEntryIds.clear();
-    persistAndRefresh(book);
-    if (typeof showToast === 'function') showToast('Selected entries deleted');
-  };
-
-  window.__rkSelCopy = function () {
-    if (!selectedEntryIds.size) return;
-    const { book } = getActiveBookAndBusiness();
-    if (!book || !Array.isArray(book.entries)) return;
-
-    clipboardEntries = book.entries.filter((e, idx) => {
-      const key = e.id || `idx_${idx}`;
-      return selectedEntryIds.has(key);
-    }).map(e => Object.assign({}, e));
-
-    updateSelectionBar();
-    if (typeof showToast === 'function') showToast(`${clipboardEntries.length} entries copied. Open target book & tap Paste.`);
-  };
-
-  window.__rkSelMove = function () {
-    if (!selectedEntryIds.size) return;
-    const { book, allBooks } = getActiveBookAndBusiness();
-    if (!book || !Array.isArray(book.entries)) return;
-
-    const destBook = chooseDestinationBook(allBooks, book.id, `Move ${selectedEntryIds.size} selected entries to:`);
-    if (!destBook) return;
-    destBook.entries = Array.isArray(destBook.entries) ? destBook.entries : [];
-
-    const moving = book.entries.filter((e, idx) => selectedEntryIds.has(e.id || `idx_${idx}`));
-    book.entries = book.entries.filter((e, idx) => !selectedEntryIds.has(e.id || `idx_${idx}`));
-    destBook.entries.push(...cloneEntriesForTarget(moving, destBook));
-
-    selectedEntryIds.clear();
-    persistAndRefresh(book);
-    if (typeof showToast === 'function') showToast(`${moving.length} entries moved to ${destBook.name}`);
-  };
-
-  window.__rkSelPaste = function () {
-    if (!clipboardEntries.length) return;
-    const { book } = getActiveBookAndBusiness();
-    if (!book) return;
-    book.entries = Array.isArray(book.entries) ? book.entries : [];
-    book.entries.push(...cloneEntriesForTarget(clipboardEntries, book));
-    persistAndRefresh(book);
-    if (typeof showToast === 'function') showToast(`${clipboardEntries.length} entries pasted into ${book.name}`);
-  };
-
-  function injectSelectOptionIntoTripleDot() {
-    const detailView = document.getElementById('bookDetailView');
-    if (!detailView || document.getElementById('rkTripleDotSelectBtn')) return;
-
-    const popups = Array.from(detailView.querySelectorAll('div, ul, nav, menu')).filter(el => {
-      if (el.id === 'rkMultiSelectBar' || el === detailView) return false;
-      const items = el.querySelectorAll('button, a, .menu-item, .more-item, .menu-row-card');
-      return items.length >= 1 && items.length <= 12 && /settings|report|activity|backup|field|bulk/i.test(el.textContent || '');
-    });
-
-    const menuBox = popups.find(el => {
-      const pos = window.getComputedStyle(el).position;
-      return pos === 'fixed' || pos === 'absolute' || el.className.toLowerCase().includes('more');
-    }) || popups[0];
-
-    if (!menuBox) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'rkTripleDotSelectBtn';
-    btn.className = 'menu-item more-item';
-    btn.style.cssText = 'display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; text-align:left; background:transparent; color:inherit; border:none; cursor:pointer; font-size:13.5px; font-weight:600;';
-    btn.innerHTML = '<span>☑️</span><span>Select</span>';
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      window.__rkSelToggleMode();
-    };
-    menuBox.appendChild(btn);
-  }
-
-  document.addEventListener('click', () => {
-    setTimeout(() => {
-      injectSelectOptionIntoTripleDot();
-      decorateEntryRowsWithCheckboxes();
-    }, 50);
-  });
-  setInterval(() => {
-    injectSelectOptionIntoTripleDot();
-    decorateEntryRowsWithCheckboxes();
-  }, 900);
-})();
-    /* ---------- FIX: UPDATE & SYNC INSTANT SAVE + AUTO BACK + PHOTO PERSIST ---------- */
-(function () {
-  function getTargetEntryIdForEdit() {
-    if (typeof state !== 'undefined' && state && state.editingEntryId) return state.editingEntryId;
-    if (typeof editingEntryId !== 'undefined' && editingEntryId) return editingEntryId;
-    if (typeof viewingEntryId !== 'undefined' && viewingEntryId) return viewingEntryId;
-    return null;
-  }
-
-  function goBackAfterEditSave(entryId) {
-    // 1. Entry Details View இருந்தால் அங்கே செல்லும்; இல்லையென்றால் Book Detail View-க்கு பேக் ஆகும்
-    if (entryId && typeof openEntryDetailView === 'function') {
-      try {
-        openEntryDetailView(entryId);
-        return;
-      } catch (e) {}
-    }
-    if (typeof closeEditEntryView === 'function') {
-      try {
-        closeEditEntryView();
-        return;
-      } catch (e) {}
-    }
-    if (typeof state !== 'undefined' && state && state.activeBookId && typeof openBookDetail === 'function') {
-      openBookDetail(state.activeBookId);
-    }
-  }
-
-  function triggerNonBlockingSync() {
-    setTimeout(() => {
-      try {
-        if (typeof syncNowToFirebase === 'function') {
-          syncNowToFirebase(true);
-        } else if (typeof pushToFirebaseNow === 'function') {
-          pushToFirebaseNow(true);
-        }
-      } catch (e) {}
-    }, 150);
-  }
-
-  if (typeof window.saveEditedEntry === 'function' && !window.saveEditedEntry._rkBackFix) {
-    const _origSaveEdited = window.saveEditedEntry;
-    window.saveEditedEntry = function () {
-      const targetId = getTargetEntryIdForEdit();
-
-      // தற்காலிக போட்டோ தரவைப் பாதுகாப்பாக எடுத்துக் கொள்கிறோம்
-      const hasNewPhoto =
-        (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
-        (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
-        (typeof state !== 'undefined' && state && state.editAttachment);
-
-      try {
-        _origSaveEdited.apply(this, arguments);
-      } catch (err) {
-        console.error('saveEditedEntry error:', err);
-      }
-
-      try {
-        const book = typeof getActiveBook === 'function' ? getActiveBook() : null;
-        if (book && Array.isArray(book.entries) && targetId) {
-          const entry = book.entries.find(e => String(e.id) === String(targetId));
-          if (entry && hasNewPhoto) {
-            const name =
-              (typeof _rkPendingPhotoName !== 'undefined' && _rkPendingPhotoName) ||
-              (state && state.editAttachment && state.editAttachment.name) ||
-              entry.attachmentName ||
-              'photo.jpg';
-            const dataUrl =
-              (typeof _rkPendingPhotoData !== 'undefined' && _rkPendingPhotoData) ||
-              (state && state.editAttachment && (state.editAttachment.dataUrl || state.editAttachment.attachmentData)) ||
-              entry.attachmentData ||
-              '';
-            const mime =
-              (typeof _rkPendingPhotoType !== 'undefined' && _rkPendingPhotoType) ||
-              (state && state.editAttachment && (state.editAttachment.mime || state.editAttachment.type)) ||
-              entry.attachmentType ||
-              'image/jpeg';
-
-            entry.attachmentName = name;
-            entry.attachmentType = mime;
-            if (dataUrl) {
-              entry.attachmentData = dataUrl;
-              if (typeof entry.attachment === 'object' && entry.attachment !== null) {
-                entry.attachment.name = name;
-                entry.attachment.mime = mime;
-                entry.attachment.dataUrl = dataUrl;
-              }
-            }
-          }
-        }
-
-        if (typeof saveData === 'function') saveData(true);
-        else if (typeof saveDB === 'function') saveDB();
-
-        if (typeof _rkPendingPhotoData !== 'undefined') _rkPendingPhotoData = '';
-        if (typeof _rkPendingPhotoName !== 'undefined') _rkPendingPhotoName = '';
-        if (typeof _rkPendingPhotoType !== 'undefined') _rkPendingPhotoType = '';
-      } catch (e) {}
-
-      if (typeof showToast === 'function') showToast('Updated');
-
-      // உடனே பேக் ஆகி திரை மாறுகிறது
-      goBackAfterEditSave(targetId);
-
-      // Sync பின்னணியில் மட்டும் மெதுவாக ஓடும்
-      triggerNonBlockingSync();
-    };
-    window.saveEditedEntry._rkBackFix = true;
-  }
-})();
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function escapeHTML(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeAttr(str) { return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+
+    initPinScreen();
   </script>
 </body>
 </html>
