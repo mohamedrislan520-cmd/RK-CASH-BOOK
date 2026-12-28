@@ -7522,5 +7522,174 @@ function previewEntryAttachment(entryId) {
   }
 })();
 </script>
+  <script>
+(function () {
+  const RK_PIN_STORAGE_KEY = 'rk_cashbook_pin_v1';
+  let rkPinCurrent = '';
+  let rkPinStep = 1;
+  let rkPinFirst = '';
+
+  function rkGetSavedPin() {
+    return (localStorage.getItem(RK_PIN_STORAGE_KEY) || '').trim();
+  }
+
+  function rkRenderDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((dot, i) => {
+      if (i < rkPinCurrent.length) {
+        dot.classList.add('filled');
+        dot.classList.add('active');
+      } else {
+        dot.classList.remove('filled');
+        dot.classList.remove('active');
+      }
+    });
+  }
+
+  function rkSetPinMessage(title, subtitle, errorText) {
+    const tEl = document.getElementById('pinTitle');
+    const sEl = document.getElementById('pinSubtitle');
+    const eEl = document.getElementById('pinError');
+    if (tEl && title) tEl.textContent = title;
+    if (sEl && subtitle) sEl.textContent = subtitle;
+    if (eEl) eEl.textContent = errorText || '';
+  }
+
+  function rkUnlockNow() {
+    rkPinCurrent = '';
+    rkPinStep = 1;
+    rkPinFirst = '';
+    rkRenderDots();
+    rkSetPinMessage('', '', '');
+
+    if (typeof isUnlocked !== 'undefined') {
+      try { isUnlocked = true; } catch (_) {}
+    }
+
+    const lockEl = document.getElementById('pinLockScreen');
+    const appEl = document.getElementById('mainAppWrap');
+    if (lockEl) lockEl.style.display = 'none';
+    if (appEl) appEl.style.display = 'block';
+
+    if (typeof refreshBarsVisibility === 'function') {
+      try { refreshBarsVisibility(); } catch (_) {}
+    }
+    if (typeof renderBooks === 'function') {
+      try { renderBooks(); } catch (_) {}
+    }
+  }
+
+  function rkCheckPinComplete() {
+    const saved = rkGetSavedPin();
+
+    if (!saved) {
+      if (rkPinStep === 1) {
+        rkPinFirst = rkPinCurrent;
+        rkPinCurrent = '';
+        rkPinStep = 2;
+        rkRenderDots();
+        rkSetPinMessage('Confirm 4-Digit PIN', 'Re-enter the same 4 digits to confirm', '');
+        return;
+      }
+
+      if (rkPinCurrent === rkPinFirst) {
+        localStorage.setItem(RK_PIN_STORAGE_KEY, rkPinCurrent);
+        rkUnlockNow();
+      } else {
+        rkPinCurrent = '';
+        rkPinStep = 1;
+        rkPinFirst = '';
+        rkRenderDots();
+        rkSetPinMessage('Create 4-Digit PIN', 'Set a private 4-digit passcode', 'PINs did not match. Try again.');
+      }
+      return;
+    }
+
+    if (rkPinCurrent === saved) {
+      rkUnlockNow();
+    } else {
+      rkPinCurrent = '';
+      rkRenderDots();
+      rkSetPinMessage('Enter 4-Digit PIN', 'Only you can unlock this CashBook', 'Incorrect PIN. Try again.');
+    }
+  }
+
+  window.initPinScreen = function () {
+    rkPinCurrent = '';
+    rkPinStep = 1;
+    rkPinFirst = '';
+    rkRenderDots();
+
+    const saved = rkGetSavedPin();
+    if (!saved) {
+      rkSetPinMessage('Create 4-Digit PIN', 'Set a private 4-digit passcode for your CashBook', '');
+    } else {
+      rkSetPinMessage('Enter 4-Digit PIN', 'Only you can unlock this CashBook', '');
+    }
+
+    const lockEl = document.getElementById('pinLockScreen');
+    const appEl = document.getElementById('mainAppWrap');
+    if (lockEl) lockEl.style.display = 'flex';
+    if (appEl) appEl.style.display = 'none';
+
+    if (typeof refreshBarsVisibility === 'function') {
+      try { refreshBarsVisibility(); } catch (_) {}
+    }
+  };
+
+  window.pressDigit = function (digit) {
+    if (rkPinCurrent.length >= 4) return;
+    rkPinCurrent += String(digit).trim();
+    rkRenderDots();
+    rkSetPinMessage('', '', '');
+    if (rkPinCurrent.length === 4) {
+      setTimeout(rkCheckPinComplete, 100);
+    }
+  };
+
+  window.backspacePin = function () {
+    if (!rkPinCurrent.length) return;
+    rkPinCurrent = rkPinCurrent.slice(0, -1);
+    rkRenderDots();
+    rkSetPinMessage('', '', '');
+  };
+
+  window.clearPinInput = function () {
+    rkPinCurrent = '';
+    rkRenderDots();
+    rkSetPinMessage('', '', '');
+  };
+
+  // Keypad பட்டன்களில் onclick இல்லாவிட்டாலும் தானாக இணைக்க fallback
+  function rkBindKeypadFallback() {
+    const pad = document.getElementById('pinKeypad') || document.getElementById('pinLockScreen');
+    if (!pad || pad.dataset.rkBound === '1') return;
+    pad.dataset.rkBound = '1';
+    pad.addEventListener('click', function (e) {
+      const btn = e.target.closest('button');
+      if (!btn || btn.hasAttribute('onclick')) return;
+      const txt = (btn.textContent || '').trim();
+      if (/^[0-9]$/.test(txt)) {
+        window.pressDigit(txt);
+      } else if (/⌫|back/i.test(txt)) {
+        window.backspacePin();
+      } else if (/clear|c$/i.test(txt)) {
+        window.clearPinInput();
+      }
+    });
+  }
+
+  function rkStartPin() {
+    rkBindKeypadFallback();
+    window.initPinScreen();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', rkStartPin);
+  } else {
+    rkStartPin();
+  }
+})();
+</script>
 </body>
 </html>
